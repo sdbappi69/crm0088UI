@@ -1,0 +1,34 @@
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+/** Where /api is forwarded in dev. Override with API_PROXY_TARGET when the backend runs elsewhere. */
+const API_TARGET = process.env.API_PROXY_TARGET || 'http://localhost:8081'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [react()],
+  // Each e2e dev server sets its own cache (E2E_VITE_CACHE_DIR), so several servers on this project never
+  // invalidate each other's optimized dependencies mid-run ("Failed to fetch dynamically imported module").
+  cacheDir: process.env.E2E_VITE_CACHE_DIR || 'node_modules/.vite',
+  server: {
+    port: 5174,
+    // When the Spring Boot backend runs locally (VITE_USE_MOCKS=false),
+    // calls to /api are forwarded to it, so there are no CORS issues in dev.
+    proxy: {
+      '/api': {
+        target: API_TARGET,
+        changeOrigin: true,
+        // The proxy is a server-to-server call, so CORS does not apply. Dropping the browser's Origin header
+        // keeps Spring's CORS check (app.cors.allowed-origins) from rejecting POST/PUT when the dev server runs
+        // on another port, for example the e2e servers.
+        configure: (proxy) => {
+          proxy.on('proxyReq', (req) => req.removeHeader('origin'))
+        },
+      },
+    },
+  },
+  build: {
+    // antd + React core is about 320 KB gzipped; pages and the mock API load on demand.
+    chunkSizeWarningLimit: 1100,
+  },
+})

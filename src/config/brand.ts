@@ -1,0 +1,58 @@
+/**
+ * Branding from the build environment, so a project started from the seed changes its name, color and logo
+ * without code changes:
+ *   VITE_APP_NAME     shown in the header, the sign-in pages and document.title (default "Tax0088")
+ *   VITE_BRAND_COLOR  antd colorPrimary, a hex color such as #0d9488 (default teal)
+ *   VITE_LOGO_URL     an image URL for the logo; empty uses the built-in mark with the first letter of the name
+ *
+ * This file has no imports, so unit tests and Node scripts can load it directly.
+ */
+
+export const DEFAULT_APP_NAME = 'Tax0088'
+export const DEFAULT_BRAND_COLOR = '#0d9488'
+
+const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i
+
+/** The color when it is a valid #rgb or #rrggbb hex value, otherwise the default. Always #rrggbb, lower case. */
+export function normalizeColor(value: string | undefined | null): string {
+  const v = (value ?? '').trim()
+  if (!HEX.test(v)) return DEFAULT_BRAND_COLOR
+  const h = v.slice(1).toLowerCase()
+  return h.length === 3 ? `#${h[0]}${h[0]}${h[1]}${h[1]}${h[2]}${h[2]}` : `#${h}`
+}
+
+/** Mixes a #rrggbb color with white; amount 0 keeps it, 1 gives white. Used for the dark-theme primary. */
+export function lighten(hex: string, amount: number): string {
+  const c = normalizeColor(hex)
+  const a = Math.min(1, Math.max(0, amount))
+  const ch = (i: number) => {
+    const v = parseInt(c.slice(i, i + 2), 16)
+    return Math.round(v + (255 - v) * a)
+      .toString(16)
+      .padStart(2, '0')
+  }
+  return `#${ch(1)}${ch(3)}${ch(5)}`
+}
+
+export interface Brand {
+  name: string
+  color: string
+  /** Lighter primary that reads well on dark backgrounds. */
+  colorDark: string
+  logoUrl: string
+}
+
+export function readBrand(vars: { VITE_APP_NAME?: string; VITE_BRAND_COLOR?: string; VITE_LOGO_URL?: string }): Brand {
+  const color = normalizeColor(vars.VITE_BRAND_COLOR)
+  return {
+    name: (vars.VITE_APP_NAME ?? '').trim() || DEFAULT_APP_NAME,
+    color,
+    colorDark: color === DEFAULT_BRAND_COLOR ? '#2dd4bf' : lighten(color, 0.35),
+    logoUrl: (vars.VITE_LOGO_URL ?? '').trim(),
+  }
+}
+
+export const brand: Brand = readBrand(import.meta.env ?? {})
+
+/** The assistant's display name, for example "Tax0088 AI". */
+export const ASSISTANT_NAME = `${brand.name} AI`

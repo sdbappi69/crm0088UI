@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { fixed } from '../../theme/tokens'
 import { http } from '../../api/http'
 import { enc, q } from '../../api/endpoints'
 import type { Page, SignatureAuditTrail, SignatureRequest, SignatureRequestInput, SignatureStatus } from '../../api/types'
@@ -32,7 +33,7 @@ export const SIG_STATUS: Record<SignatureStatus, { label: string; color: string 
 export const SIGNER_STATUS = { PENDING: { label: 'Not opened', color: 'default' }, VIEWED: { label: 'Opened', color: 'blue' }, SIGNED: { label: 'Signed', color: 'green' }, DECLINED: { label: 'Declined', color: 'red' } } as const
 export const FIELD_LABEL = { SIGNATURE: 'Signature', INITIALS: 'Initials', DATE: 'Date', TEXT: 'Text' } as const
 /** One color per signer, used for their fields. */
-export const SIGNER_COLORS = ['#0d9488', '#7c3aed', '#d97706', '#2563eb', '#db2777', '#059669']
+export const SIGNER_COLORS = fixed.signerColors
 
 /** Form 8879 needs extra care (R10.8). */
 export const isForm8879 = (name: string, docType: string | null) => docType === 'FORM_8879' || /8879/.test(name)

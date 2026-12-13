@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { fixed } from '../../theme/tokens'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams } from 'react-router'
 import { Alert, App, Button, Card, Checkbox, Empty, Input, List, Modal, Result, Segmented, Space, Spin, Tag, Typography } from 'antd'
@@ -221,7 +222,7 @@ function PadDialog({ title, onClose, onDone }: { title: string; onClose: () => v
       c.width = c.offsetWidth * ratio
       c.height = c.offsetHeight * ratio
       c.getContext('2d')?.scale(ratio, ratio)
-      pad.current = new SignaturePad(c, { penColor: '#0b1f4d', backgroundColor: 'rgba(0,0,0,0)' })
+      pad.current = new SignaturePad(c, { penColor: fixed.signatureInk, backgroundColor: fixed.transparent })
       pad.current.addEventListener('endStroke', () => setEmpty(pad.current?.isEmpty() ?? true))
     })
     return () => {
@@ -271,7 +272,7 @@ function textToPng(text: string): string {
   c.height = 120
   const ctx = c.getContext('2d')
   if (!ctx) return ''
-  ctx.fillStyle = '#0b1f4d'
+  ctx.fillStyle = fixed.signatureInk
   ctx.font = 'italic 56px "Brush Script MT", "Segoe Script", "Snell Roundhand", cursive'
   ctx.textBaseline = 'middle'
   ctx.fillText(text, 12, 64, 576)

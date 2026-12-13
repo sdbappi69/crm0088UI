@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { Empty, Typography } from 'antd'
-import { PageHeader } from '../../components/PageHeader'
+import { PageHeader } from '../../components/ui/PageHeader'
 import { useTerms } from '../terms/useTerm'
 import { useDocument } from './api'
 import { ClientPicker } from '../clients/ClientPicker'

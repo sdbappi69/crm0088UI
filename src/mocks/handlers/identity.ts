@@ -16,7 +16,7 @@ import type {
   UserStatus,
   WorkflowTemplate,
 } from '../../api/types'
-import { brand } from '../../config/brand'
+import { brand, DEFAULT_BRAND_COLOR } from '../../config/brand'
 import { db, newId, nowIso, type Db, type UserRec } from '../db'
 import { ALL_PERMISSIONS } from '../permissions'
 import { activeSupport, audit, bool, conflict, firm, firmId, forbidden, invalid, notFound, paged, permissionsOf, problem, requireAny, requirePerm, route, rule, sorted, str, terms, user, type Ctx } from '../server'
@@ -267,7 +267,7 @@ route('PUT', '/settings/firm', ({ body }) => {
   if (!(upload.maxFileMb >= 1 && upload.maxFileMb <= 2048)) errors.push('upload.maxFileMb: must be between 1 and 2048')
   if (!(upload.maxFiles >= 1 && upload.maxFiles <= 500)) errors.push('upload.maxFiles: must be between 1 and 500')
   const color = b.branding?.brandColor
-  if (color && !/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(color)) errors.push('branding.brandColor: must be a hex color such as #0d9488')
+  if (color && !/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(color)) errors.push(`branding.brandColor: must be a hex color such as ${DEFAULT_BRAND_COLOR}`)
   if (errors.length) invalid(errors)
   f.name = name
   f.industry = industry

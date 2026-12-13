@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { AutoComplete, Input } from 'antd'
-import { SearchOutlined } from '@ant-design/icons'
 import { useTerms } from '../terms/useTerm'
 import { useClients } from './api'
 import { clientOptionLabel, useDebounced } from './search'
 
-/** Header search across the clients the user may see (R2.6). Shows number, name and last 4 only. */
-export function GlobalClientSearch() {
+/**
+ * Header search across the clients the user may see (R2.6). Shows number, name and last 4 only. onDone runs after a
+ * pick, or on blur while empty (the phone header collapses the search back to its icon).
+ */
+export function GlobalClientSearch({ onDone }: { onDone?: () => void } = {}) {
   const t = useTerms()
   const navigate = useNavigate()
   const [q, setQ] = useState('')
@@ -21,12 +23,16 @@ export function GlobalClientSearch() {
       onSelect={(id: string) => {
         setQ('')
         navigate(`/clients/${id}`)
+        onDone?.()
+      }}
+      onBlur={() => {
+        if (!q) onDone?.()
       }}
       notFoundContent={dq.length >= 2 && !list.isFetching ? 'No matches' : undefined}
       popupMatchSelectWidth={340}
-      className="p-global-search"
+      className="app-global-search"
     >
-      <Input prefix={<SearchOutlined />} placeholder={`Search ${t.lc.clients}`} aria-label={`Search ${t.lc.clients}`} allowClear />
+      <Input placeholder={`Search ${t.lc.clients}`} aria-label={`Search ${t.lc.clients}`} allowClear />
     </AutoComplete>
   )
 }

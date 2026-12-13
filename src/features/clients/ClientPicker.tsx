@@ -6,7 +6,7 @@ import { clientOptionLabel, useDebounced } from './search'
 import type { Client } from '../../api/types'
 
 /** Searchable client select (number, name, email, last 4). Results are scoped to the clients the user may see. */
-export function ClientPicker({ value, label, onChange, style, placeholder }: { value?: string; label?: string; onChange: (id: string | undefined, c?: Client) => void; style?: CSSProperties; placeholder?: string }) {
+export function ClientPicker({ value, label, onChange, style, className, placeholder }: { value?: string; label?: string; onChange: (id: string | undefined, c?: Client) => void; style?: CSSProperties; className?: string; placeholder?: string }) {
   const t = useTerms()
   const [q, setQ] = useState('')
   const dq = useDebounced(q)
@@ -25,6 +25,7 @@ export function ClientPicker({ value, label, onChange, style, placeholder }: { v
       options={options}
       onChange={(v) => onChange(v, items.find((c) => c.id === v))}
       style={style}
+      className={className}
       notFoundContent={list.isFetching ? 'Searching...' : 'No matches'}
     />
   )

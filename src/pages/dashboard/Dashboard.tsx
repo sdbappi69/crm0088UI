@@ -1,72 +1,172 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { DatePicker, Empty, InputNumber, List, Segmented, Select, Space, Table, Typography } from 'antd'
+import { DatePicker, InputNumber, Segmented, Select, Skeleton, Table } from 'antd'
+import {
+  AuditOutlined,
+  CalendarOutlined,
+  CheckCircleOutlined,
+  ClockCircleOutlined,
+  EditOutlined,
+  ExclamationCircleOutlined,
+  FileAddOutlined,
+  FileSearchOutlined,
+  HistoryOutlined,
+  MessageOutlined,
+  ProjectOutlined,
+  RightOutlined,
+  TeamOutlined,
+  CheckSquareOutlined,
+} from '@ant-design/icons'
 import dayjs from 'dayjs'
-import { PageHeader } from '../../components/PageHeader'
 import { useAuth } from '../../auth/AuthProvider'
 import { useCan } from '../../auth/permissions'
+import { canOpenUrl } from '../../auth/routePermissions'
 import { useFmt } from '../../utils/format'
 import { useServiceTypes, useUsers } from '../../features/admin/api'
 import { ClientPicker } from '../../features/clients/ClientPicker'
 import { useAdminDashboard, useMyDashboard } from '../../features/engagements/api'
 import { STATUS_LABEL, TASK_STATUSES } from '../../features/engagements/workflow'
 import { useTerms } from '../../features/terms/useTerm'
+import { StatCard } from '../../components/ui/StatCard'
+import { StatusTag } from '../../components/ui/StatusTag'
+import { EmptyState } from '../../components/ui/EmptyState'
+import { UserAvatar } from '../../components/ui/UserAvatar'
 import type { AdminDashboard, AdminDashboardQuery, DashboardListRow, TaskStatus } from '../../api/types'
+import type { Tone } from '../../theme/tokens'
 
 /** R13: the firm dashboard for DASHBOARD_ADMIN, and everyone's own dashboard. */
 export default function Dashboard() {
-  const { me } = useAuth()
   const isAdmin = useCan('DASHBOARD_ADMIN')
   const [params, setParams] = useSearchParams()
   const view = isAdmin && params.get('view') !== 'me' ? 'firm' : 'me'
-  return (
-    <>
-      <PageHeader
-        title={`Welcome, ${me?.user.name.split(' ')[0] ?? ''}`}
-        subtitle={me?.firm?.name}
-        actions={isAdmin && (
-          <Segmented aria-label="Dashboard" value={view} onChange={(v) => setParams(v === 'me' ? { view: 'me' } : {}, { replace: true })} options={[{ value: 'firm', label: 'Firm' }, { value: 'me', label: 'My work' }]} />
-        )}
-      />
-      {view === 'firm' ? <AdminView /> : <MyView />}
-    </>
+  const toggle = isAdmin && (
+    <Segmented aria-label="Dashboard" value={view} onChange={(v) => setParams(v === 'me' ? { view: 'me' } : {}, { replace: true })} options={[{ value: 'firm', label: 'Firm' }, { value: 'me', label: 'My work' }]} />
   )
+  return view === 'firm' ? <AdminView toggle={toggle} /> : <MyView toggle={toggle} />
 }
 
-function Tile({ label, value, to, tone }: { label: string; value: number | undefined; to?: string; tone?: 'danger' | 'warn' }) {
-  const body = (
-    <>
-      <div className={`dash-tile-value${tone && value ? ` dash-${tone}` : ''}`}>{value ?? '-'}</div>
-      <div className="dash-tile-label">{label}</div>
-    </>
-  )
-  return to ? <Link to={to} className="dash-tile p-card">{body}</Link> : <div className="dash-tile p-card">{body}</div>
+/** "Good morning" by the hour of the (possibly frozen) clock. */
+function greetingWord(hour: number) {
+  return hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
 }
 
-function RowList({ title, rows, empty }: { title: string; rows: DashboardListRow[] | undefined; empty: string }) {
-  const f = useFmt()
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
+
+/** The page header of the dashboard: serif greeting, a sub line from the counts, the view switch and filters. */
+function Greeting({ review, overdue, toggle, filters }: { review?: number; overdue?: number; toggle: ReactNode; filters?: ReactNode }) {
+  const { me } = useAuth()
+  const [hour] = useState(() => new Date().getHours())
+  const first = me?.user.name.split(' ')[0] ?? ''
+  const sub =
+    review === undefined || overdue === undefined
+      ? ' '
+      : review + overdue === 0
+        ? 'Nothing needs review and nothing is overdue.'
+        : `${plural(review, 'task')} ${review === 1 ? 'needs' : 'need'} review, ${overdue} overdue.`
   return (
-    <section className="p-card dash-list" aria-label={title}>
-      <Typography.Title level={5} style={{ marginTop: 0 }}>{title}</Typography.Title>
-      <List
-        size="small"
-        dataSource={rows ?? []}
-        locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={empty} /> }}
-        renderItem={(r) => (
-          <List.Item>
-            <div style={{ minWidth: 0 }}>
-              <Link to={r.link}>{r.title}</Link>
-              {r.subtitle && <div><Typography.Text type="secondary" style={{ fontSize: 12 }}>{r.subtitle}</Typography.Text></div>}
-            </div>
-            {r.at && <Typography.Text type="secondary" style={{ fontSize: 12, whiteSpace: 'nowrap' }}>{r.at.length > 10 ? f.dateTime(r.at) : f.date(r.at)}</Typography.Text>}
-          </List.Item>
-        )}
-      />
+    <section className="app-tray dash-section" aria-labelledby="dash-greeting">
+      <div className="dash-greeting">
+        <div className="dash-greeting-text">
+          <span className="app-eyebrow">{me?.firm?.name ?? 'Dashboard'}</span>
+          <h1 className="app-h1" id="dash-greeting">
+            {greetingWord(hour)}, {first}
+          </h1>
+          <p className="dash-greeting-sub tabular">{sub}</p>
+        </div>
+        {toggle}
+      </div>
+      {filters}
     </section>
   )
 }
 
-function AdminView() {
+type ListKind = 'review' | 'overdue' | 'deadline' | 'request' | 'document' | 'completed' | 'activity' | 'task' | 'message'
+
+const LIST: Record<ListKind, { icon: ReactNode; tag?: { tone: Tone; label: string; icon?: ReactNode } }> = {
+  review: { icon: <AuditOutlined />, tag: { tone: 'review', label: 'Review' } },
+  overdue: { icon: <ExclamationCircleOutlined />, tag: { tone: 'danger', label: 'Overdue' } },
+  deadline: { icon: <CalendarOutlined /> },
+  request: { icon: <FileSearchOutlined />, tag: { tone: 'info', label: 'Open' } },
+  document: { icon: <FileAddOutlined /> },
+  completed: { icon: <CheckCircleOutlined />, tag: { tone: 'success', label: 'Completed' } },
+  activity: { icon: <HistoryOutlined /> },
+  task: { icon: <CheckSquareOutlined /> },
+  message: { icon: <MessageOutlined /> },
+}
+
+/** A list card: title, "View all" link, 56 px rows with an icon, two lines, a status and a chevron. */
+function RowList({ title, rows, empty, kind, viewAll, loading }: { title: string; rows: DashboardListRow[] | undefined; empty: string; kind: ListKind; viewAll?: string; loading?: boolean }) {
+  const { me } = useAuth()
+  const f = useFmt()
+  const id = `dash-${title.replace(/\W+/g, '-').toLowerCase()}`
+  const meta = LIST[kind]
+  return (
+    <section className="app-surface dash-list" aria-labelledby={id}>
+      <div className="dash-list-head">
+        <h2 id={id}>{title}</h2>
+        {viewAll && canOpenUrl(viewAll, me?.permissions ?? []) && (
+          <Link to={viewAll} aria-label={`View all ${title.toLowerCase()}`}>
+            View all
+          </Link>
+        )}
+      </div>
+      {loading ? (
+        <div className="dash-rows"><Skeleton active paragraph={{ rows: 3 }} title={false} /></div>
+      ) : !rows?.length ? (
+        <EmptyState compact art={kind === 'document' ? 'folder' : kind === 'message' ? 'inbox' : 'document'} title={empty} description={null} />
+      ) : (
+        <ul className="dash-rows">
+          {rows.map((r) => (
+            <li key={r.id}>
+              <Link to={r.link} className="dash-row">
+                {kind === 'activity' ? (
+                  <UserAvatar id={r.title.split(':')[0]} name={r.title.split(':')[0]} size="md" />
+                ) : (
+                  <span className={`dash-row-icon${meta.tag ? ` app-tone-${meta.tag.tone}` : ''}`} aria-hidden>
+                    {meta.icon}
+                  </span>
+                )}
+                <span className="dash-row-main">
+                  <span className="dash-row-title">{r.title}</span>
+                  {(r.subtitle || r.at) && (
+                    <span className="dash-row-sub">
+                      {r.subtitle}
+                      {r.subtitle && r.at ? ' · ' : ''}
+                      {r.at && kind !== 'overdue' ? (r.at.length > 10 ? f.dateTime(r.at) : f.date(r.at)) : null}
+                    </span>
+                  )}
+                </span>
+                <span className="dash-row-meta">
+                  {kind === 'overdue' && r.at && (
+                    <span className="dash-overdue">
+                      <ClockCircleOutlined aria-hidden /> {f.date(r.at)}
+                    </span>
+                  )}
+                  {meta.tag && kind !== 'overdue' && <StatusTag tone={meta.tag.tone}>{meta.tag.label}</StatusTag>}
+                  <RightOutlined className="dash-row-chev" aria-hidden />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+/** Workload bar: the employee's open total against the busiest employee, with the number beside it. */
+function Bar({ value, max }: { value: number; max: number }) {
+  return (
+    <span className="dash-bar">
+      <span className="dash-bar-track" aria-hidden>
+        <span className="dash-bar-fill" style={{ width: `${max ? Math.round((value / max) * 100) : 0}%` }} />
+      </span>
+      <span className="dash-bar-num">{value}</span>
+    </span>
+  )
+}
+
+function AdminView({ toggle }: { toggle: ReactNode }) {
   const t = useTerms()
   const users = useUsers({ status: 'ACTIVE', size: 200 })
   const services = useServiceTypes()
@@ -75,77 +175,85 @@ function AdminView() {
   const set = (patch: Partial<AdminDashboardQuery>) => setQ((p) => ({ ...p, ...patch }))
   const c: Partial<AdminDashboard['counts']> = d.data?.counts ?? {}
   const lists = d.data?.lists
+  const workload = d.data?.workload ?? []
+  const max = Math.max(0, ...workload.map((w) => w.total))
+  const loading = d.isPending
+  const filters = (
+    <div className="dash-filters" role="group" aria-label="Dashboard filters">
+      <Select allowClear showSearch={{ optionFilterProp: 'label' }} placeholder="Every employee" aria-label="Employee" className="dash-filter-employee" value={q.employeeId} onChange={(v) => set({ employeeId: v })} options={(users.data?.items ?? []).filter((u) => u.kind === 'STAFF').map((u) => ({ value: u.id, label: u.name }))} />
+      <ClientPicker value={q.clientId} onChange={(v) => set({ clientId: v })} className="dash-filter-client" placeholder={`Every ${t.lc.client}`} />
+      <Select allowClear placeholder="Every service" aria-label="Service" className="dash-filter-service" value={q.serviceType} onChange={(v) => set({ serviceType: v })} options={(services.data ?? []).map((s) => ({ value: s.key, label: s.name }))} />
+      <DatePicker.RangePicker aria-label="Date range" allowEmpty={[true, true]} onChange={(r) => set({ from: r?.[0] ? dayjs(r[0]).format('YYYY-MM-DD') : undefined, to: r?.[1] ? dayjs(r[1]).format('YYYY-MM-DD') : undefined })} />
+      <InputNumber placeholder={t.year} aria-label={t.year} min={1990} max={2100} className="dash-filter-year" value={q.year} onChange={(v) => set({ year: v ?? undefined })} />
+      <Select<TaskStatus> allowClear placeholder="Any status" aria-label="Status" className="dash-filter-status" value={q.status} onChange={(v) => set({ status: v })} options={TASK_STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] }))} />
+    </div>
+  )
   return (
     <>
-      <div className="p-card" style={{ marginBottom: 16 }}>
-        <Space wrap aria-label="Dashboard filters">
-          <Select allowClear showSearch={{ optionFilterProp: 'label' }} placeholder="Every employee" aria-label="Employee" style={{ width: 190 }} value={q.employeeId} onChange={(v) => set({ employeeId: v })} options={(users.data?.items ?? []).filter((u) => u.kind === 'STAFF').map((u) => ({ value: u.id, label: u.name }))} />
-          <ClientPicker value={q.clientId} onChange={(v) => set({ clientId: v })} style={{ width: 230 }} placeholder={`Every ${t.lc.client}`} />
-          <Select allowClear placeholder="Every service" aria-label="Service" style={{ width: 180 }} value={q.serviceType} onChange={(v) => set({ serviceType: v })} options={(services.data ?? []).map((s) => ({ value: s.key, label: s.name }))} />
-          <DatePicker.RangePicker aria-label="Date range" allowEmpty={[true, true]} onChange={(r) => set({ from: r?.[0] ? dayjs(r[0]).format('YYYY-MM-DD') : undefined, to: r?.[1] ? dayjs(r[1]).format('YYYY-MM-DD') : undefined })} />
-          <InputNumber placeholder={t.year} aria-label={t.year} min={1990} max={2100} style={{ width: 110 }} value={q.year} onChange={(v) => set({ year: v ?? undefined })} />
-          <Select<TaskStatus> allowClear placeholder="Any status" aria-label="Status" style={{ width: 170 }} value={q.status} onChange={(v) => set({ status: v })} options={TASK_STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] }))} />
-        </Space>
+      <Greeting review={c.awaitingReview} overdue={c.overdueTasks} toggle={toggle} filters={filters} />
+      <div className="dash-tiles" aria-busy={loading}>
+        <StatCard featured label={`Open ${t.lc.engagements}`} value={c.openEngagements ?? '-'} sub={c.upcomingDeadlines14d !== undefined ? `${plural(c.upcomingDeadlines14d, 'deadline')} in 14 days` : undefined} to="/engagements" icon={<ProjectOutlined />} loading={loading} />
+        <StatCard label={`Active ${t.lc.clients}`} value={c.activeClients ?? '-'} to="/clients?status=ACTIVE" icon={<TeamOutlined />} loading={loading} />
+        <StatCard label="Awaiting review" value={c.awaitingReview ?? '-'} to="/engagements?status=READY_FOR_REVIEW" icon={<AuditOutlined />} tone={c.awaitingReview ? 'warning' : undefined} loading={loading} />
+        <StatCard label="Overdue tasks" value={c.overdueTasks ?? '-'} to="/tasks" icon={<ExclamationCircleOutlined />} tone={c.overdueTasks ? 'danger' : undefined} loading={loading} />
+        <StatCard label="New documents (7 days)" value={c.newDocuments7d ?? '-'} to="/documents" icon={<FileAddOutlined />} loading={loading} />
+        <StatCard label="Outstanding requests" value={c.outstandingRequests ?? '-'} to="/requests" icon={<FileSearchOutlined />} loading={loading} />
+        <StatCard label={`Unread ${t.lc.client} messages`} value={c.unreadClientMessages ?? '-'} to="/messages?unread=true" icon={<MessageOutlined />} tone={c.unreadClientMessages ? 'warning' : undefined} loading={loading} />
+        <StatCard label="Pending signatures" value={c.pendingSignatures ?? '-'} to="/signatures" icon={<EditOutlined />} loading={loading} />
+        <StatCard label="Deadlines in 14 days" value={c.upcomingDeadlines14d ?? '-'} to="/engagements" icon={<CalendarOutlined />} loading={loading} />
+        <StatCard label="Completed" value={c.completedEngagements ?? '-'} to="/engagements?status=COMPLETED" icon={<CheckCircleOutlined />} loading={loading} />
       </div>
-      <div className="dash-tiles" aria-busy={d.isPending}>
-        <Tile label={`Active ${t.lc.clients}`} value={c.activeClients} to="/clients?status=ACTIVE" />
-        <Tile label={`Open ${t.lc.engagements}`} value={c.openEngagements} to="/engagements" />
-        <Tile label="New documents (7 days)" value={c.newDocuments7d} to="/documents" />
-        <Tile label="Outstanding requests" value={c.outstandingRequests} to="/requests" />
-        <Tile label={`Unread ${t.lc.client} messages`} value={c.unreadClientMessages} to="/messages?unread=true" tone="warn" />
-        <Tile label="Pending signatures" value={c.pendingSignatures} to="/signatures" />
-        <Tile label="Awaiting review" value={c.awaitingReview} to="/engagements?status=READY_FOR_REVIEW" tone="warn" />
-        <Tile label="Overdue tasks" value={c.overdueTasks} to="/tasks" tone="danger" />
-        <Tile label="Deadlines in 14 days" value={c.upcomingDeadlines14d} to="/engagements" />
-        <Tile label="Completed" value={c.completedEngagements} to="/engagements?status=COMPLETED" />
+      <div className="dash-lists dash-section">
+        <RowList kind="review" title="Awaiting review" rows={lists?.awaitingReview} empty="Nothing waiting for review" viewAll="/engagements?status=READY_FOR_REVIEW" loading={loading} />
+        <RowList kind="overdue" title="Overdue tasks" rows={lists?.overdueTasks} empty="Nothing overdue" viewAll="/tasks" loading={loading} />
+        <RowList kind="deadline" title="Upcoming deadlines" rows={lists?.upcomingDeadlines} empty="No deadlines in the next 14 days" viewAll="/engagements" loading={loading} />
+        <RowList kind="request" title="Outstanding requests" rows={lists?.outstandingRequests} empty="No open requests" viewAll="/requests" loading={loading} />
+        <RowList kind="document" title="New documents" rows={lists?.newDocuments} empty="No new documents this week" viewAll="/documents" loading={loading} />
+        <RowList kind="completed" title={`Completed ${t.lc.engagements}`} rows={lists?.completedEngagements} empty="Nothing completed in this range" viewAll="/engagements?status=COMPLETED" loading={loading} />
+        <RowList kind="activity" title="Recent activity" rows={lists?.recentActivity} empty="No activity" viewAll="/settings?tab=audit" loading={loading} />
       </div>
-      <section className="p-card" style={{ marginBottom: 16 }} aria-labelledby="dash-workload">
-        <Typography.Title level={5} id="dash-workload" style={{ marginTop: 0 }}>Workload</Typography.Title>
+      <section className="app-surface dash-section" aria-labelledby="dash-workload">
+        <div className="app-section-head">
+          <h2 className="app-h3" id="dash-workload">Workload</h2>
+        </div>
         <Table
-          size="small"
+          size="middle"
           rowKey="userId"
-          loading={d.isPending}
+          loading={loading}
           pagination={false}
-          scroll={{ x: 560 }}
-          dataSource={d.data?.workload ?? []}
+          scroll={{ x: 640 }}
+          dataSource={workload}
           columns={[
-            { title: 'Employee', render: (_, r) => <Link to={`/employees/${r.userId}`}>{r.name}</Link> },
+            { title: 'Employee', render: (_, r) => <Link to={`/employees/${r.userId}`} className="app-cell-two"><UserAvatar id={r.userId} name={r.name} size="sm" /><span className="app-strong">{r.name}</span></Link> },
             { title: 'Assigned', dataIndex: 'assigned', width: 100, align: 'right' },
             { title: 'In progress', dataIndex: 'inProgress', width: 110, align: 'right' },
             { title: 'Awaiting review', dataIndex: 'awaitingReview', width: 140, align: 'right' },
-            { title: 'Overdue', dataIndex: 'overdue', width: 100, align: 'right', render: (v: number) => (v ? <Typography.Text type="danger">{v}</Typography.Text> : v) },
-            { title: 'Total open', dataIndex: 'total', width: 110, align: 'right' },
+            { title: 'Overdue', dataIndex: 'overdue', width: 100, align: 'right', render: (v: number) => (v ? <span className="dash-overdue"><ClockCircleOutlined aria-hidden /> {v}</span> : v) },
+            { title: 'Total open', dataIndex: 'total', width: 200, render: (v: number) => <Bar value={v} max={max} /> },
           ]}
         />
       </section>
-      <div className="dash-lists">
-        <RowList title="Awaiting review" rows={lists?.awaitingReview} empty="Nothing waiting for review" />
-        <RowList title="Overdue tasks" rows={lists?.overdueTasks} empty="Nothing overdue" />
-        <RowList title="Upcoming deadlines" rows={lists?.upcomingDeadlines} empty="No deadlines in the next 14 days" />
-        <RowList title="Outstanding requests" rows={lists?.outstandingRequests} empty="No open requests" />
-        <RowList title="New documents" rows={lists?.newDocuments} empty="No new documents this week" />
-        <RowList title={`Completed ${t.lc.engagements}`} rows={lists?.completedEngagements} empty="Nothing completed in this range" />
-        <RowList title="Recent activity" rows={lists?.recentActivity} empty="No activity" />
-      </div>
     </>
   )
 }
 
-function MyView() {
+function MyView({ toggle }: { toggle: ReactNode }) {
   const d = useMyDashboard()
   const c = d.data?.counts
+  const loading = d.isPending
   return (
     <>
+      <Greeting review={c?.reviews} overdue={c?.overdue} toggle={toggle} />
       <div className="dash-tiles">
-        <Tile label="My open tasks" value={c?.openTasks} to="/tasks" />
-        <Tile label="Overdue" value={c?.overdue} to="/tasks" tone="danger" />
-        <Tile label="Reviews for me" value={c?.reviews} to="/tasks" tone="warn" />
-        <Tile label="Unread messages" value={c?.unreadMessages} to="/messages?unread=true" />
+        <StatCard featured label="My open tasks" value={c?.openTasks ?? '-'} to="/tasks" icon={<CheckSquareOutlined />} loading={loading} />
+        <StatCard label="Overdue" value={c?.overdue ?? '-'} to="/tasks" icon={<ExclamationCircleOutlined />} tone={c?.overdue ? 'danger' : undefined} loading={loading} />
+        <StatCard label="Reviews for me" value={c?.reviews ?? '-'} to="/tasks" icon={<AuditOutlined />} tone={c?.reviews ? 'warning' : undefined} loading={loading} />
+        <StatCard label="Unread messages" value={c?.unreadMessages ?? '-'} to="/messages?unread=true" icon={<MessageOutlined />} loading={loading} />
       </div>
       <div className="dash-lists">
-        <RowList title="My open tasks" rows={d.data?.openTasks} empty="Nothing open. Nice work." />
-        <RowList title="Overdue" rows={d.data?.overdue} empty="Nothing overdue" />
-        <RowList title="Reviews for me" rows={d.data?.reviews} empty="No reviews waiting" />
+        <RowList kind="task" title="My open tasks" rows={d.data?.openTasks} empty="Nothing open. Nice work." viewAll="/tasks" loading={loading} />
+        <RowList kind="overdue" title="Overdue" rows={d.data?.overdue} empty="Nothing overdue" viewAll="/tasks" loading={loading} />
+        <RowList kind="review" title="Reviews for me" rows={d.data?.reviews} empty="No reviews waiting" viewAll="/tasks" loading={loading} />
       </div>
     </>
   )

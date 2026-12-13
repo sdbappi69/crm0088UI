@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { App, Button, Empty, List, Segmented, Switch, Table, Tabs, Tag, Typography } from 'antd'
-import { PageHeader } from '../../components/PageHeader'
+import { PageHeader } from '../../components/ui/PageHeader'
 import { useNotificationMutations, useNotificationPrefs, useNotifications, notificationsApi, notificationKeys } from './api'
 import { NOTIFICATION_LABEL, NOTIFICATION_TYPES } from './labels'
 import { useFmt } from '../../utils/format'

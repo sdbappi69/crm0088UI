@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { palette } from '../theme/tokens'
 import { DEFAULT_APP_NAME, DEFAULT_BRAND_COLOR, lighten, normalizeColor, readBrand } from './brand'
 
 describe('brand', () => {
@@ -6,7 +7,7 @@ describe('brand', () => {
     const b = readBrand({})
     expect(b.name).toBe(DEFAULT_APP_NAME)
     expect(b.color).toBe(DEFAULT_BRAND_COLOR)
-    expect(b.colorDark).toBe('#2dd4bf')
+    expect(b.colorDark).toBe(palette.dark.brand.toLowerCase())
     expect(b.logoUrl).toBe('')
   })
 

@@ -1,105 +1,287 @@
-import { theme, type ThemeConfig } from 'antd'
-import { brand as appBrand } from '../config/brand'
+/**
+ * Tidewater: the design tokens of the app. This is the ONLY file in src with raw color values (npm run lint:colors
+ * enforces it). Everything else reads these through the antd theme (antdTheme.ts) or the --app-* CSS custom
+ * properties (cssVars.ts, global.css).
+ *
+ * Concept: Georgia coast. A deep harbor teal brand accent, a navy ink for text and primary actions, cool mist
+ * neutrals. Teal rather than green so the brand is never confused with success states.
+ *
+ * Every text pair is at least 5:1 and every input border and focus ring at least 3:1 (src/theme/contrast.test.ts).
+ * This file has no imports so Node scripts and unit tests can load it directly.
+ */
 
-/** Theme colors. primary comes from VITE_BRAND_COLOR (src/config/brand.ts). */
-export const brand = {
-  primary: appBrand.color,
-  primaryDark: appBrand.colorDark, // lighter, reads better on dark backgrounds
-  accent: '#6366f1', // indigo, used for AI highlights
-  ai: '#7c3aed',
-}
+export const DEFAULT_BRAND = '#0B6875'
 
-/** WCAG relative luminance and contrast of two #rrggbb colors. */
-const lum = (hex: string) => {
-  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
-  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
-}
-export const contrast = (a: string, b: string) => {
-  const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p)
-  return (x + 0.05) / (y + 0.05)
-}
-const mix = (hex: string, to: string, t: number) =>
-  `#${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - t) + parseInt(to.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('')}`
+/** Status and feedback tones: fg is text or icon color on its own bg (and on the surfaces). */
+export const TONES = ['neutral', 'brand', 'info', 'success', 'warning', 'danger', 'review'] as const
+export type Tone = (typeof TONES)[number]
+
+const light = {
+  canvas: '#F3F6F7',
+  tray: '#E7EEF0',
+  surface: '#FFFFFF',
+  elevated: '#FFFFFF',
+  surfaceSubtle: '#F7F9FA',
+  ink: '#0D2230',
+  text: '#1A2E3A',
+  text2: '#475B66',
+  text3: '#52656F',
+  brand: DEFAULT_BRAND,
+  brandHover: '#095561',
+  brandSoft: '#DCEEF0',
+  /** Fill of the primary button and its text. Ink in light mode. */
+  primaryFill: '#0D2230',
+  primaryFillHover: '#17394A',
+  primaryText: '#FFFFFF',
+  hairline: '#DCE4E8',
+  // The reference #8496A0 reaches only 2.8:1 on the canvas; darkened just enough for 3:1 on canvas and tray.
+  inputBorder: '#7A8B95',
+  /** Translucent overlays for hover states on the surfaces. */
+  hoverOverlay: 'rgba(13,34,48,.04)',
+  tone: {
+    neutral: { fg: '#3D505A', bg: '#E9EEF0' },
+    brand: { fg: DEFAULT_BRAND, bg: '#DCEEF0' },
+    info: { fg: '#2A57B0', bg: '#E5EDFA' },
+    success: { fg: '#18703F', bg: '#E2F2E8' },
+    warning: { fg: '#8A4F00', bg: '#FCEFD9' },
+    danger: { fg: '#B0261C', bg: '#FBE7E5' },
+    review: { fg: '#5B3DB5', bg: '#EEE9FB' },
+  },
+  sidebar: {
+    bg: '#0D2230',
+    text: '#C3D3D9',
+    activeBg: '#17394A',
+    activeText: '#FFFFFF',
+    label: '#7FD3D0',
+    hover: 'rgba(255,255,255,.06)',
+    divider: 'rgba(255,255,255,.10)',
+  },
+  /** Focus ring on the ink sidebar and on the gradient. */
+  focusOnDark: '#7FD3D0',
+  scrollbar: '#B8C6CD',
+} as const
+
+const dark = {
+  canvas: '#091319',
+  tray: '#0E1B22',
+  surface: '#12212A',
+  elevated: '#182A34',
+  surfaceSubtle: '#15252E',
+  ink: '#E6EEF1',
+  text: '#E6EEF1',
+  text2: '#A6B7BE',
+  text3: '#8FA2AA',
+  brand: '#5BC6C4',
+  brandHover: '#7FD3D0',
+  brandSoft: '#123B42',
+  primaryFill: '#5BC6C4',
+  primaryFillHover: '#7FD3D0',
+  primaryText: '#05262B',
+  hairline: '#22343E',
+  inputBorder: '#5A6F79',
+  hoverOverlay: 'rgba(255,255,255,.04)',
+  tone: {
+    neutral: { fg: '#C2CFD5', bg: '#1E2E37' },
+    brand: { fg: '#5BC6C4', bg: '#123B42' },
+    info: { fg: '#8DB4F5', bg: '#15284A' },
+    success: { fg: '#5FCB8F', bg: '#0F3324' },
+    warning: { fg: '#F2B35B', bg: '#3A2A10' },
+    danger: { fg: '#FF8C82', bg: '#3D1714' },
+    review: { fg: '#B8A5F6', bg: '#261F42' },
+  },
+  sidebar: {
+    bg: '#060E13',
+    text: '#A6B7BE',
+    activeBg: '#123B42',
+    activeText: '#E6EEF1',
+    label: '#7FD3D0',
+    hover: 'rgba(255,255,255,.05)',
+    divider: 'rgba(255,255,255,.08)',
+  },
+  focusOnDark: '#7FD3D0',
+  scrollbar: '#2C404B',
+} as const
+
+export type Mode = 'light' | 'dark'
+type Widen<T> = { [K in keyof T]: T[K] extends string ? string : Widen<T[K]> }
+export type Palette = Widen<typeof light>
+
+export const palette: { light: Palette; dark: Palette } = { light, dark }
+
+/** Literal palette values, for tests that check exact declared pairs. */
+export const declaredPalette = { light, dark } as const
+
+/** White text, used on the gradient and on ink fills. */
+export const WHITE = '#FFFFFF'
+export const BLACK = '#000000'
 
 /**
- * The brand color adjusted until text in it (links, the selected menu item) and white text on it (primary buttons)
- * reach 5:1 in light mode, or until it reads at 5:1 on the dark surface. Any firm color stays recognizable.
+ * The signature gradient "Tidewater". The CSS builds it from the brand (fill) color with color-mix in oklab, so a
+ * firm's brand flows into it: each stop mixes the base with `toward` by `amount`. reference is the design
+ * reference for the default brand; contrast.test.ts checks white text on both.
  */
-export function accessiblePrimary(hex: string, isDark: boolean): string {
-  const bg = isDark ? '#121a21' : '#ffffff'
-  let c = hex
-  for (let i = 0; i < 20 && contrast(c, bg) < 5; i++) c = mix(c, isDark ? '#ffffff' : '#000000', 0.08)
-  return c
+export const gradient = {
+  angle: 135,
+  deep: '#0D2230',
+  stops: [
+    { at: 0, toward: 'white', amount: 0.04 },
+    { at: 45, toward: 'deep', amount: 0.14 },
+    { at: 100, toward: 'deep', amount: 0.86 },
+  ],
+  reference: ['#106F79', '#0E5F6C', '#0D2A3A'],
+  /** Ledger-line texture and glow on the sign-in panel (white at low opacity). */
+  rule: 'rgba(255,255,255,.06)',
+  glow: 'rgba(127,211,208,.22)',
+} as const
+
+/** Glass surfaces: dark mode hero surfaces and chips on the gradient only. */
+export const glass = {
+  bg: 'rgba(255,255,255,.06)',
+  bgStrong: 'rgba(255,255,255,.12)',
+  border: 'rgba(255,255,255,.10)',
+  blur: '12px',
+} as const
+
+/** Initials avatar tones (fg, bg), picked by a stable hash of the user id. */
+export const avatarTones = {
+  light: [
+    { fg: '#0B5560', bg: '#D6EEEF' },
+    { fg: '#3A3F99', bg: '#E3E5FA' },
+    { fg: '#7A3B0B', bg: '#F8E6D6' },
+    { fg: '#1F6B3A', bg: '#DDF1E3' },
+    { fg: '#6A2F6E', bg: '#F3E2F4' },
+    { fg: '#4A5560', bg: '#E6EAED' },
+  ],
+  dark: [
+    { fg: '#9FE3DF', bg: '#123B42' },
+    { fg: '#B9BEFA', bg: '#232659' },
+    { fg: '#F5C79A', bg: '#3E2611' },
+    { fg: '#9EDDB3', bg: '#143A22' },
+    { fg: '#E6B3EA', bg: '#3A1C3D' },
+    { fg: '#C9D3DA', bg: '#26333B' },
+  ],
+} as const
+
+/**
+ * Colors that do not follow the theme: printed paper (white paper, black ink in every theme), find highlights,
+ * the e-signature ink, signer colors in the field placer and the colors of generated demo files.
+ */
+export const fixed = {
+  paper: { bg: '#FFFFFF', ink: '#000000', muted: '#444444', rule: '#999999', line: '#CCCCCC', error: '#B91C1C' },
+  paperShadow: '0 1px 3px rgba(15,23,42,.16), 0 8px 24px rgba(15,23,42,.10)',
+  paperShadowDark: '0 1px 3px rgba(0,0,0,.5), 0 10px 30px rgba(0,0,0,.45)',
+  findHit: '#FDE68A',
+  findCurrent: '#F59E0B',
+  findCurrentOutline: '#B45309',
+  findCurrentText: '#111111',
+  cellHit: 'rgba(253,230,138,.6)',
+  findingError: { border: '#DC2626', bg: 'rgba(220,38,38,.07)' },
+  findingWarning: { border: '#D97706', bg: 'rgba(217,119,6,.08)' },
+  findingFocus: 'rgba(37,99,235,.5)',
+  sigMine: { border: '#D97706', bg: 'rgba(253,230,138,.45)', text: '#92400E' },
+  sigDone: { border: '#059669', bg: 'rgba(16,185,129,.15)', text: '#065F46' },
+  sigFieldFocus: '#111827',
+  sigFieldShadow: '0 1px 3px rgba(0,0,0,.3)',
+  signatureInk: '#0B1F4D',
+  transparent: 'rgba(0,0,0,0)',
+  /** Field colors per signer in the e-signature field placer (each paired with a 13% tint of itself). */
+  signerColors: ['#0B6875', '#5B3DB5', '#8A4F00', '#2A57B0', '#A0275E', '#18703F'],
+  /** Demo data: the second demo firm (law) gets its own brand so per-firm branding is visible. */
+  demoFirmBrand: { harbor: '#7A3B0B' },
+  /** pdf-lib colors (0..1 RGB) of the generated demo PDFs. */
+  mockPdf: {
+    band: [0.04, 0.41, 0.46],
+    white: [1, 1, 1],
+    body: [0.1, 0.1, 0.12],
+    rule: [0.2, 0.2, 0.2],
+    caption: [0.4, 0.4, 0.4],
+    signature: [0.05, 0.1, 0.35],
+  },
+} as const
+
+export const fonts = {
+  sans: "'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+  serif: "'Fraunces Variable', Georgia, 'Times New Roman', serif",
+  wordmark: "'Outfit Variable', 'Plus Jakarta Sans Variable', system-ui, sans-serif",
+  mono: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+  paper: 'Helvetica, Arial, sans-serif',
+  serifVariation: "'SOFT' 50, 'WONK' 0",
+} as const
+
+interface TypeStyle {
+  family: 'sans' | 'serif' | 'wordmark'
+  size: number
+  line: number
+  weight: number
+  tracking: string
+  upper?: boolean
 }
 
-const font =
-  "'Inter Variable', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+/** Type scale: size and line height in px. */
+export const typography = {
+  display: { family: 'serif', size: 44, line: 52, weight: 500, tracking: '-0.02em' },
+  h1: { family: 'serif', size: 32, line: 40, weight: 500, tracking: '-0.015em' },
+  h1Mobile: { family: 'serif', size: 28, line: 36, weight: 500, tracking: '-0.015em' },
+  h2: { family: 'serif', size: 22, line: 30, weight: 500, tracking: '-0.01em' },
+  h3: { family: 'sans', size: 16, line: 24, weight: 600, tracking: '0' },
+  body: { family: 'sans', size: 14, line: 22, weight: 400, tracking: '0' },
+  bodyStrong: { family: 'sans', size: 14, line: 22, weight: 600, tracking: '0' },
+  label: { family: 'sans', size: 13, line: 18, weight: 600, tracking: '0' },
+  small: { family: 'sans', size: 12, line: 18, weight: 500, tracking: '0' },
+  tableHead: { family: 'sans', size: 12, line: 16, weight: 600, tracking: '0.06em', upper: true },
+  eyebrow: { family: 'sans', size: 11, line: 16, weight: 700, tracking: '0.14em', upper: true },
+  kpi: { family: 'serif', size: 36, line: 40, weight: 500, tracking: '-0.02em' },
+  wordmark: { family: 'wordmark', size: 18, line: 24, weight: 500, tracking: '-0.01em' },
+} as const satisfies Record<string, TypeStyle>
 
-export function buildTheme(isDark: boolean, compact: boolean): ThemeConfig {
-  const algorithm = [isDark ? theme.darkAlgorithm : theme.defaultAlgorithm]
-  if (compact) algorithm.push(theme.compactAlgorithm)
-  const bgLayout = isDark ? '#0b1116' : '#f4f6f8'
-  const bgContainer = isDark ? '#121a21' : '#ffffff'
-  const border = isDark ? '#22303a' : '#e6eaee'
-  const primary = accessiblePrimary(isDark ? brand.primaryDark : brand.primary, isDark)
-  return {
-    algorithm,
-    cssVar: { key: 'tax0088' },
-    hashed: false,
-    token: {
-      colorPrimary: primary,
-      colorInfo: isDark ? '#38bdf8' : '#0369a1',
-      colorLink: primary,
-      colorSuccess: isDark ? '#4ade80' : '#15803d',
-      colorWarning: isDark ? '#fbbf24' : '#b45309',
-      colorError: isDark ? '#f87171' : '#b91c1c',
-      // Secondary and placeholder text at 4.5:1 or better on both surfaces (WCAG AA).
-      colorTextDescription: isDark ? '#9fb0bd' : '#55636f',
-      colorTextTertiary: isDark ? '#9fb0bd' : '#55636f',
-      colorTextPlaceholder: isDark ? '#8a9cab' : '#64727e',
-      // Dark mode buttons put dark text on the light primary.
-      ...(isDark ? { colorTextLightSolid: '#0b1116' } : {}),
-      colorBgLayout: bgLayout,
-      colorBgContainer: bgContainer,
-      colorBgElevated: isDark ? '#16212a' : '#ffffff',
-      colorBorderSecondary: border,
-      colorBorder: isDark ? '#2b3b47' : '#d7dde3',
-      colorTextBase: isDark ? '#e6edf2' : '#0f1b24',
-      fontFamily: font,
-      fontSize: 14,
-      borderRadius: 10,
-      borderRadiusLG: 14,
-      controlHeight: compact ? 30 : 36,
-      boxShadowTertiary: isDark ? '0 1px 2px rgba(0,0,0,.4)' : '0 1px 2px rgba(16,24,40,.05)',
-    },
-    components: {
-      Layout: {
-        bodyBg: bgLayout,
-        headerBg: bgContainer,
-        siderBg: bgContainer,
-        headerHeight: 60,
-        headerPadding: '0 20px',
-      },
-      Menu: {
-        itemBg: 'transparent',
-        subMenuItemBg: 'transparent',
-        itemBorderRadius: 8,
-        itemMarginInline: 8,
-        itemHeight: compact ? 34 : 40,
-        itemSelectedBg: `color-mix(in srgb, ${primary} ${isDark ? 12 : 7}%, transparent)`,
-        itemSelectedColor: primary,
-        itemHoverBg: isDark ? 'rgba(255,255,255,.05)' : 'rgba(15,27,36,.04)',
-        activeBarBorderWidth: 0,
-        iconSize: 16,
-        groupTitleColor: isDark ? '#8a9cab' : '#64727e',
-      },
-      Card: { headerFontSize: 15 },
-      Table: {
-        headerBg: isDark ? '#16212a' : '#f8fafb',
-        headerColor: isDark ? '#9fb0bd' : '#5b6b78',
-        rowHoverBg: isDark ? '#17222b' : '#f6f9fa',
-        borderColor: border,
-      },
-    },
-  }
-}
+export const space = { 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 8: 32, 10: 40, 12: 48, 16: 64 } as const
+
+export const radius = { xs: 6, sm: 8, md: 10, lg: 16, xl: 20, tray: 24, pill: 999, logo: 12 } as const
+
+export const shadow = {
+  light: {
+    sm: '0 1px 2px rgba(13,34,48,.06), 0 1px 1px rgba(13,34,48,.04)',
+    md: '0 8px 24px -8px rgba(13,34,48,.14), 0 2px 6px rgba(13,34,48,.05)',
+    lg: '0 24px 48px -16px rgba(13,34,48,.22)',
+  },
+  dark: {
+    sm: 'inset 0 1px 0 rgba(255,255,255,.04)',
+    md: 'inset 0 1px 0 rgba(255,255,255,.04)',
+    lg: '0 24px 48px -16px rgba(0,0,0,.5)',
+  },
+} as const
+
+export const motion = {
+  duration: 160,
+  easing: 'cubic-bezier(.2,.8,.2,1)',
+  lift: '-2px',
+} as const
+
+export const layout = {
+  controlHeight: 40,
+  controlHeightSM: 32,
+  controlHeightLG: 48,
+  pageMaxWidth: 1440,
+  pagePadding: 32,
+  pagePaddingMobile: 16,
+  sidebarWidth: 248,
+  sidebarCollapsed: 72,
+  headerHeight: 64,
+  menuItemHeight: 40,
+  menuIconSize: 18,
+  avatar: 32,
+  iconChip: 36,
+  focusWidth: 2,
+  focusOffset: 2,
+  indicatorWidth: 3,
+  bottomNavHeight: 64,
+  searchMaxWidth: 480,
+  measure: '64ch',
+  measureNarrow: '44ch',
+} as const
+
+/** Values the index.html no-flash script hard-codes (a unit test keeps them equal to these). */
+export const noFlash = {
+  light: { canvas: light.canvas, text: light.text },
+  dark: { canvas: dark.canvas, text: dark.text },
+} as const

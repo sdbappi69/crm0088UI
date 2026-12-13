@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router'
-import { Badge, Button, Dropdown, Empty, Spin, Typography } from 'antd'
+import { Badge, Button, Dropdown, Spin, Typography } from 'antd'
+import { EmptyState } from '../../components/ui/EmptyState'
 import { BellOutlined } from '@ant-design/icons'
 import { useNotificationMutations, useNotifications, useUnreadCount } from './api'
 import { fromNow } from '../../utils/format'
@@ -26,11 +27,11 @@ export function NotificationBell({ allLink }: { allLink: string }) {
             </Button>
           </div>
           {list.isPending ? (
-            <div style={{ padding: 24, textAlign: 'center' }}>
+            <div className="app-center app-empty-compact">
               <Spin />
             </div>
           ) : items.length === 0 ? (
-            <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Nothing new." />
+            <EmptyState compact art="inbox" title="Nothing new" description="You are all caught up." />
           ) : (
             <ul className="p-bell-list">
               {items.map((x) => (
@@ -43,8 +44,8 @@ export function NotificationBell({ allLink }: { allLink: string }) {
                       if (x.link) navigate(x.link)
                     }}
                   >
-                    <span className="p-truncate" style={{ fontWeight: x.readAt ? 400 : 600 }}>{x.title}</span>
-                    <Typography.Text type="secondary" style={{ fontSize: 12 }}>{fromNow(x.createdAt)}</Typography.Text>
+                    <span className={`p-truncate ${x.readAt ? 'app-regular' : 'app-strong'}`}>{x.title}</span>
+                    <Typography.Text type="secondary" className="app-small">{fromNow(x.createdAt)}</Typography.Text>
                   </button>
                 </li>
               ))}
@@ -58,7 +59,7 @@ export function NotificationBell({ allLink }: { allLink: string }) {
         </div>
       )}
     >
-      <Button type="text" aria-label={n ? `Notifications, ${n} unread` : 'Notifications'} icon={<Badge count={n} size="small" overflowCount={99}><BellOutlined style={{ fontSize: 17 }} /></Badge>} />
+      <Button className="app-round-btn" aria-label={n ? `Notifications, ${n} unread` : 'Notifications'} icon={<Badge count={n} size="small" overflowCount={99}><BellOutlined className="app-bell-icon" /></Badge>} />
     </Dropdown>
   )
 }

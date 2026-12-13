@@ -1,11 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { App as AntApp, ConfigProvider } from 'antd'
-import enUS from 'antd/locale/en_US'
 import type { UserPreferences } from '../api/types'
-import { buildTheme } from './tokens'
-import { brand } from '../config/brand'
 
 /**
+ * User preferences (theme mode, density, sidebar, date format). The theme itself is applied by ThemeProvider.
+ *
  * Preferences are stored per user (tax0088.prefs.<userId>). tax0088.prefs.active mirrors whatever is applied right
  * now, so the early script in index.html can set the theme before React loads; signed out it holds the
  * defaults (theme System). tax0088.prefs is the old shared entry, moved to the next user who signs in.
@@ -102,11 +100,6 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     })
   }, [])
 
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light')
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark ? '#0b1116' : brand.color)
-  }, [isDark])
-
   const update = useCallback((patch: Partial<UserPreferences>) => setPrefs((p) => ({ ...p, ...patch })), [setPrefs])
   /** True once the user changed a preference since signing in: a slower server answer must not undo it. */
   const edited = useRef(false)
@@ -150,15 +143,10 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     }, SAVE_DEBOUNCE_MS)
   }, [setPrefs])
 
-  const themeConfig = useMemo(() => buildTheme(isDark, prefs.compact), [isDark, prefs.compact])
   const value = useMemo(() => ({ prefs, isDark, update, save, hydrate, bindUser, setServerSaver }), [prefs, isDark, update, save, hydrate, bindUser, setServerSaver])
 
   return (
-    <PrefsContext.Provider value={value}>
-      <ConfigProvider theme={themeConfig} locale={enUS}>
-        <AntApp>{children}</AntApp>
-      </ConfigProvider>
-    </PrefsContext.Provider>
+    <PrefsContext.Provider value={value}>{children}</PrefsContext.Provider>
   )
 }
 

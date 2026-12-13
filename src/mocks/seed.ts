@@ -26,6 +26,7 @@ import { setSeeder, type Db, type DocRec, type FirmRec, type SeedFile, type User
 import { DEFAULT_MATRIX, SYSTEM_ROLE_KEYS, SYSTEM_ROLE_NAME, type SystemRoleKey } from './permissions'
 import { blindIndex, createClientFolders, createEngagement, digits, displayNameOf, ensureYearFolder, newItem, record, rollUp, roleIdByKey, sealTin, setEngagementState, stageTask, templateFor } from './domain'
 import { contentTypeOf, sha256Hex } from './files'
+import { fixed } from '../theme/tokens'
 import { DEMO_FIRM_NAME, SECOND_FIRM_NAME } from './demoUsers'
 
 const DAY = 86_400_000
@@ -212,7 +213,7 @@ function firmConfig(d: Db, f: FirmRec) {
   d.ai[fid] = defaultAiSettings()
 }
 
-function firm(id: string, name: string, industry: Industry, color: string, conflict: boolean): FirmRec {
+function firm(id: string, name: string, industry: Industry, color: string | null, conflict: boolean): FirmRec {
   return {
     id,
     name,
@@ -383,8 +384,9 @@ async function seed(d: Db) {
   docSeq = 0
   const year = thisYear()
   const prev = year - 1
-  const prime = firm('f-prime', DEMO_FIRM_NAME, 'ACCOUNTING', '#0d9488', false)
-  const harbor = firm('f-harbor', SECOND_FIRM_NAME, 'LAW', '#1d4ed8', true)
+  // Prime Point uses the default brand (null: the build's VITE_BRAND_COLOR); Harbor has its own so branding shows.
+  const prime = firm('f-prime', DEMO_FIRM_NAME, 'ACCOUNTING', null, false)
+  const harbor = firm('f-harbor', SECOND_FIRM_NAME, 'LAW', fixed.demoFirmBrand.harbor, true)
   d.firms.push(prime, harbor)
   firmConfig(d, prime)
   firmConfig(d, harbor)

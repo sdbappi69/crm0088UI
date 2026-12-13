@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { fixed } from '../../../theme/tokens'
 import { Button, InputNumber, Space, Tooltip, Typography } from 'antd'
 import { LeftOutlined, RightOutlined, RotateRightOutlined, ZoomInOutlined, ZoomOutOutlined } from '@ant-design/icons'
 import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist'
@@ -108,7 +109,7 @@ function PdfPage({ doc, page, zoom, rotation, label }: { doc: PDFDocumentProxy; 
       const off = document.createElement('canvas')
       off.width = Math.round(vp.width)
       off.height = Math.round(vp.height)
-      task = pg.render({ canvas: off, viewport: vp, background: '#ffffff' })
+      task = pg.render({ canvas: off, viewport: vp, background: fixed.paper.bg })
       task.promise.then(() => {
         if (!alive || !canvas.current) return
         const cv = canvas.current

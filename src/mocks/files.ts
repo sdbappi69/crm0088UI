@@ -4,6 +4,9 @@
  * Generators run on first read of a seeded version, which keeps seeding instant.
  */
 import { idb } from './idb'
+import { fixed } from '../theme/tokens'
+
+const MOCK_PDF = fixed.mockPdf
 import type { SeedFile } from './db'
 
 const memory = new Map<string, Blob>()
@@ -81,16 +84,16 @@ export async function makePdf(title: string, lines: string[], pages = 1): Promis
   doc.setTitle(title)
   for (let p = 0; p < pages; p++) {
     const page = doc.addPage([612, 792])
-    page.drawRectangle({ x: 0, y: 742, width: 612, height: 50, color: rgb(0.05, 0.58, 0.53) })
-    page.drawText(title, { x: 48, y: 760, size: 18, font: bold, color: rgb(1, 1, 1) })
+    page.drawRectangle({ x: 0, y: 742, width: 612, height: 50, color: rgb(...MOCK_PDF.band) })
+    page.drawText(title, { x: 48, y: 760, size: 18, font: bold, color: rgb(...MOCK_PDF.white) })
     let y = 700
     for (const line of lines) {
-      page.drawText(line, { x: 48, y, size: 12, font, color: rgb(0.1, 0.1, 0.12) })
+      page.drawText(line, { x: 48, y, size: 12, font, color: rgb(...MOCK_PDF.body) })
       y -= 22
     }
-    page.drawRectangle({ x: 48, y: 140, width: 220, height: 0.8, color: rgb(0.2, 0.2, 0.2) })
-    page.drawText('Signature', { x: 48, y: 126, size: 9, font, color: rgb(0.4, 0.4, 0.4) })
-    page.drawText(`Page ${p + 1} of ${pages}`, { x: 500, y: 40, size: 9, font, color: rgb(0.4, 0.4, 0.4) })
+    page.drawRectangle({ x: 48, y: 140, width: 220, height: 0.8, color: rgb(...MOCK_PDF.rule) })
+    page.drawText('Signature', { x: 48, y: 126, size: 9, font, color: rgb(...MOCK_PDF.caption) })
+    page.drawText(`Page ${p + 1} of ${pages}`, { x: 500, y: 40, size: 9, font, color: rgb(...MOCK_PDF.caption) })
   }
   return doc.save()
 }

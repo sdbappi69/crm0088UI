@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { fixed } from '../theme/tokens'
 import { Button, Space, Tooltip } from 'antd'
 import { CompressOutlined, ZoomInOutlined, ZoomOutOutlined } from '@ant-design/icons'
 import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist'
@@ -148,7 +149,7 @@ function PageCanvas({ doc, page, region, scale, onDrawn }: { doc: PDFDocumentPro
       const off = document.createElement('canvas')
       off.width = Math.round(region.w * s)
       off.height = Math.round(region.h * s)
-      task = pg.render({ canvas: off, viewport, background: '#ffffff' })
+      task = pg.render({ canvas: off, viewport, background: fixed.paper.bg })
       task.promise
         .then(() => {
           if (!alive || !ref.current) return

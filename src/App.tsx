@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { RouterProvider } from 'react-router'
 import { PreferencesProvider } from './theme/PreferencesProvider'
 import { PreferencesSync } from './theme/PreferencesSync'
+import { ThemeProvider } from './theme/ThemeProvider'
 import { AuthProvider } from './auth/AuthProvider'
 import { router } from './router'
 import { ApiError } from './api/http'
@@ -26,9 +27,11 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <PreferencesProvider>
         <AuthProvider>
-          <PreferencesSync />
-          <ApiStatusBanner />
-          <RouterProvider router={router} />
+          <ThemeProvider>
+            <PreferencesSync />
+            <ApiStatusBanner />
+            <RouterProvider router={router} />
+          </ThemeProvider>
         </AuthProvider>
       </PreferencesProvider>
     </QueryClientProvider>

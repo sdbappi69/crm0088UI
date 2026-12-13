@@ -1,7 +1,7 @@
 import { useNavigate, useParams, useSearchParams, Link } from 'react-router'
 import { App, Button, Descriptions, Popconfirm, Result, Select, Space, Table, Tag, Timeline, Tooltip, Typography } from 'antd'
 import { BellOutlined, CheckCircleOutlined, CloseCircleOutlined, CloudDownloadOutlined, PlusOutlined } from '@ant-design/icons'
-import { PageHeader } from '../../components/PageHeader'
+import { PageHeader } from '../../components/ui/PageHeader'
 import { useCan } from '../../auth/permissions'
 import { useApiError } from '../../api/errors'
 import { saveBlob } from '../../api/http'

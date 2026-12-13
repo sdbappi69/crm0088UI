@@ -174,7 +174,16 @@ route('POST', '/documents', async ({ body }: Ctx) => {
   const c = scopedClient(body?.clientId)
   const folder = db().folders.find((f) => f.id === body?.folderId && f.clientId === c.id) ?? notFound('Folder')
   if (!canSeeFolder(user(), folder.id)) notFound('Folder')
-  const files: File[] = Array.isArray(body?.files) ? body.files : []
+  return storeUploads(c, folder, Array.isArray(body?.files) ? body.files : [], {
+    engagementId: str(body?.engagementId) || null, requestItemId: str(body?.requestItemId) || null, docType: str(body?.docType) || null, visibility: body?.visibility === 'INTERNAL' ? 'INTERNAL' : 'CLIENT',
+  })
+})
+
+/**
+ * Validates and stores uploaded files for one client folder (staff upload, portal upload, request items). Callers
+ * check who may upload where; this applies the firm's limits, blocked types, duplicate detection and the scan.
+ */
+export async function storeUploads(c: { id: string; firmId: string }, folder: Folder, files: File[], opts: { engagementId?: string | null; requestItemId?: string | null; docType?: string | null; visibility?: Visibility }) {
   const limits = firm().upload
   if (!files.length) invalid(['files: pick at least one file'])
   if (files.length > limits.maxFiles) invalid([`files: at most ${limits.maxFiles} files at once`])
@@ -197,19 +206,37 @@ route('POST', '/documents', async ({ body }: Ctx) => {
     const key = `doc:${id}:v1`
     await putBlob(key, f)
     const rec: DocRec = {
-      id, firmId: c.firmId, clientId: c.id, folderId: folder.id, engagementId: str(body?.engagementId) || null, requestItemId: str(body?.requestItemId) || null,
-      name: f.name, contentType: typeFor(f), sizeBytes: f.size, docType: str(body?.docType) || null, tags: [],
-      visibility: internal || body?.visibility === 'INTERNAL' ? 'INTERNAL' : 'CLIENT', currentVersion: 1,
+      id, firmId: c.firmId, clientId: c.id, folderId: folder.id, engagementId: opts.engagementId ?? null, requestItemId: opts.requestItemId ?? null,
+      name: f.name, contentType: typeFor(f), sizeBytes: f.size, docType: opts.docType ?? null, tags: [],
+      visibility: internal || opts.visibility === 'INTERNAL' ? 'INTERNAL' : 'CLIENT', currentVersion: 1,
       versions: [{ version: 1, sizeBytes: f.size, sha256: sha, uploadedBy: u.id, uploadedByName: u.name, uploadedAt: nowIso(), scanStatus: scan(f.name) }],
       duplicateOfId: dup?.id ?? null, releasedToClient: false, deletedAt: null, deletedBy: null, commentsCount: 0, blobKeys: { 1: key },
     }
     db().documents.push(rec)
-    audit('DOCUMENT_UPLOAD', rec.name, { entityId: rec.id, clientId: c.id, documentId: rec.id, detail: `${folder.path}${dup ? ' (duplicate)' : ''}` })
-    if (rec.versions[0].scanStatus === 'INFECTED') audit('DOCUMENT_QUARANTINED', rec.name, { entityId: rec.id, clientId: c.id, documentId: rec.id, detail: 'Virus scan flagged the file' })
+    audit('DOCUMENT_UPLOAD', rec.name, { entityId: rec.id, clientId: c.id, documentId: rec.id, firmId: c.firmId, detail: `${folder.path}${dup ? ' (duplicate)' : ''}` })
+    if (rec.versions[0].scanStatus === 'INFECTED') audit('DOCUMENT_QUARANTINED', rec.name, { entityId: rec.id, clientId: c.id, documentId: rec.id, firmId: c.firmId, detail: 'Virus scan flagged the file' })
     items.push(toDoc(rec))
   }
   return { items, duplicates }
-})
+}
+
+/** Stores a file the system made (signed PDF, certificate). Visible to the client unless the folder is internal. */
+export async function storeGenerated(clientId: string, folderId: string, name: string, bytes: Uint8Array, opts: { released?: boolean; docType?: string | null; engagementId?: string | null }): Promise<DocRec> {
+  const c = db().clients.find((x) => x.id === clientId) ?? notFound('Client')
+  const id = newId('d')
+  const key = `doc:${id}:v1`
+  const blob = new Blob([bytes as BlobPart], { type: 'application/pdf' })
+  await putBlob(key, blob)
+  const internal = effectiveFolder(folderId).visibility === 'INTERNAL'
+  const rec: DocRec = {
+    id, firmId: c.firmId, clientId, folderId, engagementId: opts.engagementId ?? null, requestItemId: null, name, contentType: 'application/pdf', sizeBytes: blob.size,
+    docType: opts.docType ?? null, tags: [], visibility: internal ? 'INTERNAL' : 'CLIENT', currentVersion: 1,
+    versions: [{ version: 1, sizeBytes: blob.size, sha256: await sha256Hex(blob), uploadedBy: 'system', uploadedByName: 'System', uploadedAt: nowIso(), scanStatus: 'CLEAN' }],
+    duplicateOfId: null, releasedToClient: !internal && !!opts.released, deletedAt: null, deletedBy: null, commentsCount: 0, blobKeys: { 1: key },
+  }
+  db().documents.push(rec)
+  return rec
+}
 
 route('GET', '/documents/:id', ({ params }) => toDoc(scopedDoc(params.id, true)))
 

@@ -139,7 +139,7 @@ export default function DocumentViewer({ id, onClose, portal = false }: { id: st
   )
 }
 
-function Preview({ kind, blob, name }: { kind: PreviewKind; blob: Blob; name: string }) {
+export function Preview({ kind, blob, name }: { kind: PreviewKind; blob: Blob; name: string }) {
   const bytes = useQuery({ queryKey: ['blob-bytes', name, blob.size, kind], queryFn: async () => (kind === 'pdf' ? new Uint8Array(await blob.arrayBuffer()) : null), enabled: kind === 'pdf', staleTime: Infinity, gcTime: 0 })
   const text = useQuery({ queryKey: ['blob-text', name, blob.size, kind], queryFn: () => blob.text(), enabled: kind === 'text' || kind === 'csv', staleTime: Infinity, gcTime: 0 })
   switch (kind) {

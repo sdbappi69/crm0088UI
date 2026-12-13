@@ -32,7 +32,7 @@ const contacts = (v: unknown) =>
     .filter((x) => x.value)
 
 /** Applies a create or update body to a record. Returns validation errors. */
-function apply(c: ClientRec, b: Record<string, any>, creating: boolean): string[] { // eslint-disable-line @typescript-eslint/no-explicit-any
+export function applyClientFields(c: ClientRec, b: Record<string, any>, creating: boolean): string[] { // eslint-disable-line @typescript-eslint/no-explicit-any
   const errors: string[] = []
   if (c.type === 'INDIVIDUAL') {
     const i = { ...(c.individual ?? { firstName: '', lastName: '' }), ...(b.individual ?? {}) }
@@ -134,7 +134,7 @@ route('POST', '/clients', ({ body }) => {
     id: newId('c'), firmId: fid, clientNumber: '', type, displayName: '', status: 'ACTIVE', individual: null, business: null, emails: [], phones: [], addresses: [],
     assignedUserIds: [], tags: [], serviceTypeKeys: [], customFields: {}, caseNumber: null, portalUserIds: [], createdAt: at, updatedAt: at, tinSecret: null, tinHash: null, conflict: null,
   }
-  const errors = apply(c, { assignedUserIds: [user().id], ...body }, true)
+  const errors = applyClientFields(c, { assignedUserIds: [user().id], ...body }, true)
   if (errors.length) invalid(errors)
   if (c.tinHash && db().clients.some((x) => x.firmId === fid && x.tinHash === c.tinHash)) conflict('A client with this SSN or EIN already exists.', [], { field: type === 'BUSINESS' ? 'ein' : 'ssn' })
   c.clientNumber = clientNumber(fid)
@@ -151,7 +151,7 @@ route('PUT', '/clients/:id', ({ params, body }) => {
   requirePerm('CLIENTS_EDIT')
   const c = scopedClient(params.id)
   const draft: ClientRec = structuredClone(c)
-  const errors = apply(draft, body ?? {}, false)
+  const errors = applyClientFields(draft, body ?? {}, false)
   if (errors.length) invalid(errors)
   if (draft.tinHash && draft.tinHash !== c.tinHash && db().clients.some((x) => x.firmId === c.firmId && x.id !== c.id && x.tinHash === draft.tinHash)) conflict('Another client has this SSN or EIN.')
   const changed = Object.keys(body ?? {}).filter((k) => !['ssn', 'ein'].includes(k))
@@ -291,6 +291,13 @@ route('GET', '/clients/:id/timeline', ({ params, query }) => {
 
 /* ---------- portal users ---------- */
 
+/** Portal users linked to a client (matches the backend's PortalUserDto). */
+route('GET', '/clients/:id/portal-users', ({ params }) => {
+  const c = scopedClient(params.id)
+  const items = c.portalUserIds.map((id) => db().users.find((u) => u.id === id)).filter(Boolean).map((u) => ({ id: u!.id, email: u!.email, name: u!.name, status: u!.status }))
+  return { items, page: 0, size: items.length, total: items.length }
+})
+
 route('POST', '/clients/:id/portal-users', ({ params, body }) => {
   requirePerm('CLIENTS_EDIT')
   const c = scopedClient(params.id)
@@ -321,7 +328,7 @@ route('DELETE', '/clients/:id/portal-users/:userId', ({ params }) => {
 
 /* ---------- conflict check (R2.8) ---------- */
 
-function findMatches(c: ClientRec): ConflictMatch[] {
+export function findMatches(c: ClientRec): ConflictMatch[] {
   const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !['llc', 'inc', 'the', 'and', 'corp'].includes(w))
   const mine = new Set(words(c.displayName))
   const emails = new Set(c.emails.map((e) => e.value.toLowerCase()))

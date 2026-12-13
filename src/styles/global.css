@@ -402,3 +402,63 @@ mark.p-find-hit.p-find-current { background: #f59e0b; outline: 2px solid #b45309
 .p-grid-mono .p-grid-row > span { border-right: 0; white-space: pre; overflow: visible; }
 .p-cell-hit { background: rgba(253, 230, 138, 0.6); }
 .p-cell-current { background: #f59e0b; color: #111; }
+
+/* Milestone 3: messages */
+.p-messages { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 16px; height: calc(100vh - 200px); min-height: 480px; }
+.p-messages-list { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.p-conv-list { flex: 1; overflow: auto; margin-top: 4px; }
+.p-conv-list .ant-list-item { padding: 8px 10px; border-radius: 8px; }
+.p-conv-list .ant-list-item:hover { background: var(--p-hover, rgba(0, 0, 0, 0.04)); }
+.p-conv-active { background: var(--p-bg-subtle, rgba(13, 148, 136, 0.08)); }
+.p-messages-thread { display: flex; flex-direction: column; min-height: 0; }
+.p-thread { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.p-thread-head { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; }
+.p-thread-back { display: none; }
+.p-thread-body { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 8px 2px; }
+.p-msg { max-width: 78%; align-self: flex-start; background: var(--p-bg-subtle, var(--p-bg)); border: 1px solid var(--p-border); border-radius: 10px; padding: 8px 12px; }
+.p-msg-mine { align-self: flex-end; background: rgba(13, 148, 136, 0.08); }
+.p-msg-meta { font-size: 12px; color: var(--p-text-2); margin-bottom: 2px; }
+.p-msg-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.p-composer { border-top: 1px solid var(--p-border); padding-top: 8px; }
+@media (max-width: 900px) {
+  .p-messages { grid-template-columns: 1fr; height: auto; }
+  .p-messages-open .p-messages-list { display: none; }
+  .p-messages:not(.p-messages-open) .p-messages-thread { display: none; }
+  .p-thread-back { display: inline-flex; }
+  .p-messages-thread { min-height: 70vh; }
+  .p-msg { max-width: 92%; }
+}
+
+/* Milestone 3: e-signatures */
+.p-sig-field { position: absolute; pointer-events: auto; border: 2px dashed; border-radius: 4px; cursor: move; touch-action: none; display: flex; align-items: center; padding: 0 6px; font: 600 11px/1.2 system-ui, sans-serif; user-select: none; }
+.p-sig-field:focus-visible, .p-sig-field-selected { outline: 2px solid #111827; outline-offset: 1px; border-style: solid; }
+.p-sig-field-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; flex: 1; }
+.p-sig-field-x { position: absolute; top: -12px; right: -12px; width: 22px !important; height: 22px !important; min-width: 0 !important; border-radius: 50% !important; background: #fff !important; box-shadow: 0 1px 3px rgba(0,0,0,.3); display: none !important; }
+.p-sig-field:hover .p-sig-field-x, .p-sig-field-selected .p-sig-field-x { display: inline-flex !important; }
+.p-sig-field-resize { position: absolute; right: -5px; bottom: -5px; width: 12px; height: 12px; background: currentColor; border-radius: 2px; cursor: nwse-resize; }
+.p-sig-mine { position: absolute; pointer-events: auto; border: 2px solid #d97706; background: rgba(253, 230, 138, 0.45); border-radius: 4px; display: flex; align-items: center; justify-content: center; font: 600 11px system-ui, sans-serif; color: #92400e; cursor: pointer; }
+.p-sig-mine.p-done { background: rgba(16, 185, 129, 0.15); border-color: #059669; color: #065f46; }
+.p-sig-mine img { max-width: 100%; max-height: 100%; }
+.p-sig-pad { border: 1px solid var(--p-border); border-radius: 8px; background: #fff; width: 100%; height: 160px; touch-action: none; display: block; }
+.p-sig-editor { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 16px; align-items: start; }
+.p-sig-tools { position: sticky; top: 76px; }
+.p-sig-doc { min-width: 0; max-height: 75vh; overflow: auto; }
+@media (max-width: 900px) { .p-sig-editor { grid-template-columns: 1fr; } .p-sig-tools { position: static; } }
+.p-onboard { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; background: var(--p-bg); }
+.p-onboard-card { width: 100%; max-width: 460px; }
+.p-onboard-logo { max-height: 48px; max-width: 200px; }
+
+/* Milestone 3: portal screens (built for 375 px first) */
+.p-portal-page { max-width: 880px; margin: 0 auto; width: 100%; min-width: 0; }
+.p-portal-page .ant-card { min-width: 0; }
+.p-portal-page .ant-steps-item-title { font-size: 12px; }
+.p-stage-label { font-size: 11px; }
+.p-portal-pdf { border: 1px solid var(--p-border); border-radius: 8px; padding: 8px; overflow: hidden; }
+.p-portal-thread { min-height: 40vh; max-height: 60vh; }
+.p-portal-page.p-thread { display: flex; flex-direction: column; }
+.p-sig-mine { border-width: 2px; padding: 0; }
+@media (max-width: 575px) {
+  .p-portal-page .ant-steps-horizontal .ant-steps-item-title { display: none; }
+  .p-portal-page .ant-list-item { flex-wrap: wrap; }
+  .p-portal-page .ant-segmented { max-width: 100%; }
+}

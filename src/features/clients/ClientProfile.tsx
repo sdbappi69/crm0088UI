@@ -10,7 +10,7 @@ import { useApiError } from '../../api/errors'
 import { useFmt, fromNow } from '../../utils/format'
 import { useCustomFields, useServiceTypes, useUsers } from '../admin/api'
 import { useTerms } from '../terms/useTerm'
-import { clientsApi, useClient, useClientMutation, useClientNotes, useClients, useConflict, useRelationships, useTimeline } from './api'
+import { clientsApi, useClient, useClientMutation, useClientNotes, useClients, useConflict, usePortalUsers, useRelationships, useTimeline } from './api'
 import { ClientForm } from './ClientForm'
 import { TinField } from './TinField'
 import { CLIENT_STATUS_COLOR, CLIENT_STATUS_LABEL, ENTITY_LABEL, RELATIONSHIP_LABEL } from './labels'
@@ -256,7 +256,7 @@ function Relationships({ c }: { c: Client }) {
 
 /** R6.2, R6.6: client logins linked to this profile. */
 function PortalUsers({ c }: { c: Client }) {
-  const users = useUsers({ size: 100 })
+  const users = usePortalUsers(c.id)
   const [open, setOpen] = useState(false)
   const [form] = Form.useForm<{ email: string; name: string }>()
   const link = useClientMutation((b: { email: string; name: string }) => clientsApi.linkPortalUser(c.id, b))
@@ -275,7 +275,7 @@ function PortalUsers({ c }: { c: Client }) {
             const u = users.data?.items.find((x) => x.id === id)
             return (
               <List.Item actions={[<Guard key="u" p="CLIENTS_EDIT" hide><Popconfirm title="Remove portal access to this profile?" onConfirm={() => unlink.mutateAsync(id).catch((e) => showError(e))}><Button size="small" type="link" danger>Remove</Button></Popconfirm></Guard>]}>
-                <span>{u?.name ?? 'Portal user'} {u?.status === 'INVITED' && <Tag color="blue">Invited</Tag>}</span>
+                <span>{u?.name ?? 'Portal user'} <Typography.Text type="secondary">{u?.email}</Typography.Text> {u?.status === 'INVITED' && <Tag color="blue">Invited</Tag>}</span>
               </List.Item>
             )
           }}

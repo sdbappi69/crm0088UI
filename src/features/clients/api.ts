@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { http } from '../../api/http'
 import { enc, q } from '../../api/endpoints'
-import type { Client, ClientInput, ClientNote, ClientQuery, ClientStatus, ConflictCheckResult, Page, Relationship, TimelineEntry } from '../../api/types'
+import type { PortalUser, Client, ClientInput, ClientNote, ClientQuery, ClientStatus, ConflictCheckResult, Page, Relationship, TimelineEntry } from '../../api/types'
 
 /** Clients (R2). Full SSN or EIN goes out only on create or update and comes back only from revealTin. */
 export const clientsApi = {
@@ -20,6 +20,7 @@ export const clientsApi = {
   updateNote: (id: string, noteId: string, body: { body?: string; pinned?: boolean }) => http.put<ClientNote>(`/clients/${enc(id)}/notes/${enc(noteId)}`, body),
   removeNote: (id: string, noteId: string) => http.delete<void>(`/clients/${enc(id)}/notes/${enc(noteId)}`),
   timeline: (id: string, types?: string[]) => http.get<TimelineEntry[]>(`/clients/${enc(id)}/timeline`, q({ types: types?.length ? types.join(',') : undefined })),
+  portalUsers: (id: string) => http.get<Page<PortalUser>>(`/clients/${enc(id)}/portal-users`),
   linkPortalUser: (id: string, body: { email: string; name: string }) => http.post<Client>(`/clients/${enc(id)}/portal-users`, body),
   unlinkPortalUser: (id: string, userId: string) => http.delete<Client>(`/clients/${enc(id)}/portal-users/${enc(userId)}`),
   conflictCheck: (id: string) => http.post<ConflictCheckResult>(`/clients/${enc(id)}/conflict-check`),
@@ -51,3 +52,5 @@ export function useClientMutation<V, R>(fn: (v: V) => Promise<R>) {
     },
   })
 }
+
+export const usePortalUsers = (id: string | undefined) => useQuery({ queryKey: clientKeys.sub(id ?? '', 'portal-users'), queryFn: () => clientsApi.portalUsers(id!), enabled: !!id })

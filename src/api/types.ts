@@ -95,6 +95,14 @@ export interface MeFirm {
   idleTimeoutMinutes: number
 }
 
+/** GET /api/clients/{id}/portal-users */
+export interface PortalUser {
+  id: string
+  email: string
+  name: string
+  status: UserStatus
+}
+
 export interface PortalProfile {
   clientId: string
   displayName: string

@@ -1021,11 +1021,15 @@ export interface LoginRecord {
 export interface ExportJob {
   id: string
   status: 'QUEUED' | 'RUNNING' | 'READY' | 'EXPIRED' | 'FAILED'
-  createdAt?: ISODateTime
-  createdBy?: string
-  readyAt?: ISODateTime | null
-  expiresAt?: ISODateTime | null
-  sizeBytes?: number | null
+  requestedByName: string
+  sizeBytes: number
+  recordCount: number
+  fileCount: number
+  error: string | null
+  createdAt: ISODateTime
+  completedAt: ISODateTime | null
+  /** The download works until this time (24 hours after completion). */
+  expiresAt: ISODateTime | null
 }
 
 export interface PlatformFirm {

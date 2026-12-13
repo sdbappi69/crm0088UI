@@ -30,7 +30,7 @@ export function RequestForm({ onClose, onSaved, clientId, engagementId }: { onCl
   }
   return (
     <Drawer open onClose={onClose} title="New document request" size={640} destroyOnHidden extra={<Space><Button onClick={onClose}>Cancel</Button><Button type="primary" loading={create.isPending} onClick={submit}>Send request</Button></Space>}>
-      <Form form={form} layout="vertical" preserve={false} requiredMark="optional" initialValues={{ clientId, items: [{ name: '', required: true }], reminder: { enabled: true, everyDays: 7, afterDueEveryDays: 3, max: 5 } }}>
+      <Form form={form} layout="vertical" preserve={false} requiredMark="optional" initialValues={{ clientId, items: [{ name: '', required: true }], reminder: { enabled: true, everyDays: 7, afterDueEveryDays: 3, max: 6 } }}>
         <Form.Item name="clientId" label={t.client} rules={[{ required: true, message: `Pick a ${t.lc.client}` }]}>
           <ClientPicker onChange={(v) => form.setFieldValue('clientId', v)} style={{ width: '100%' }} />
         </Form.Item>

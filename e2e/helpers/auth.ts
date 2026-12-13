@@ -35,7 +35,7 @@ export async function signOut(page: Page) {
       const plain = page.getByRole('button', { name: 'Sign out' })
       if (await plain.isVisible()) await plain.click({ timeout: 3000 })
       else {
-        await page.getByRole('button', { name: 'Account menu' }).click({ timeout: 3000 })
+        await page.getByRole('button', { name: /account menu/i }).click({ timeout: 3000 })
         await page.getByRole('menuitem', { name: 'Sign out' }).click({ timeout: 3000 })
       }
     }

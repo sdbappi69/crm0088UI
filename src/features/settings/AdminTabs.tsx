@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { App, Button, DatePicker, Form, Input, Modal, Popconfirm, Select, Space, Switch, Table, Tag, Typography } from 'antd'
 import { DeleteOutlined, PlusOutlined, WarningFilled } from '@ant-design/icons'
 import dayjs, { type Dayjs } from 'dayjs'
+import { ClientPicker } from '../clients/ClientPicker'
+import { useDocuments } from '../documents/api'
 import { adminKeys, docTypesApi, supportGrantsApi, useAudit, useDocTypes, useInvalidating, useLogins, useSupportGrants, useUsers } from '../admin/api'
 import { useApiError } from '../../api/errors'
 import { useFmt } from '../../utils/format'
@@ -154,16 +156,16 @@ export function AuditTab({ initial }: { initial?: AuditQuery }) {
   const [query, setQuery] = useState<AuditQuery>({ page: 0, size: 25, ...initial })
   const q = useAudit(query)
   const users = useUsers({ size: 100 })
+  const docs = useDocuments({ clientId: query.clientId, size: 200, recursive: true }, !!query.clientId)
   const f = useFmt()
   const set = (patch: Partial<AuditQuery>) => setQuery((p) => ({ ...p, ...patch, page: 0 }))
   return (
     <div>
       <Space wrap style={{ marginBottom: 12 }}>
-        <Select allowClear showSearch optionFilterProp="label" placeholder="Anyone" aria-label="Person" style={{ width: 200 }} value={query.actorId} onChange={(v) => set({ actorId: v })} options={(users.data?.items ?? []).map((u) => ({ value: u.id, label: u.name }))} />
+        <Select allowClear showSearch={{ optionFilterProp: 'label' }} placeholder="Anyone" aria-label="Person" style={{ width: 200 }} value={query.actorId} onChange={(v) => set({ actorId: v })} options={(users.data?.items ?? []).map((u) => ({ value: u.id, label: u.name }))} />
         <Select
           allowClear
-          showSearch
-          optionFilterProp="label"
+          showSearch={{ optionFilterProp: 'label' }}
           placeholder="Any action"
           aria-label="Action"
           style={{ width: 240 }}
@@ -176,8 +178,18 @@ export function AuditTab({ initial }: { initial?: AuditQuery }) {
           value={query.from && query.to ? [dayjs(query.from), dayjs(query.to)] : null}
           onChange={(r) => set({ from: (r?.[0] as Dayjs | null)?.format('YYYY-MM-DD'), to: (r?.[1] as Dayjs | null)?.format('YYYY-MM-DD') })}
         />
-        {query.clientId && <Tag closable onClose={() => set({ clientId: undefined })}>One client</Tag>}
-        {query.documentId && <Tag closable onClose={() => set({ documentId: undefined })}>One document</Tag>}
+        <ClientPicker value={query.clientId} onChange={(v) => set({ clientId: v, documentId: undefined })} style={{ width: 230 }} placeholder="Any client" />
+        <Select
+          allowClear
+          showSearch={{ optionFilterProp: 'label' }}
+          placeholder={query.clientId ? 'Any document' : 'Pick a client first'}
+          aria-label="Document"
+          disabled={!query.clientId}
+          style={{ width: 240 }}
+          value={query.documentId}
+          onChange={(v) => set({ documentId: v })}
+          options={(docs.data?.items ?? []).map((d) => ({ value: d.id, label: d.name }))}
+        />
       </Space>
       <Table<AuditEvent>
         rowKey="id"

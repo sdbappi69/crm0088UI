@@ -7,7 +7,7 @@ const YEAR = String(new Date().getUTCFullYear())
 
 /** Reads the mock store in the page (dev and e2e builds only). */
 
-test('an individual client is created with a masked SSN and gets the default folders (R2.1, R2.3, R4.2)', async ({ page }) => {
+test('an individual client is created with a masked SSN and gets the default folders (R2.1, R2.6, R4.1)', async ({ page }) => {
   await signInAs(page, OWNER)
   await page.goto('/clients')
   await page.getByRole('button', { name: /New client/ }).click()
@@ -46,7 +46,7 @@ test('an individual client is created with a masked SSN and gets the default fol
   await expect(tree.getByText(new RegExp(YEAR))).toBeVisible()
 })
 
-test('two files upload into a year folder, then the PDF and the image open in the viewer (R3.1, R5.2, R5.3)', async ({ page }) => {
+test('two files upload into a year folder, then the PDF and the image open in the viewer (R3.1, R5.1, R5.2)', async ({ page }) => {
   await signInAs(page, OWNER)
   await page.goto('/clients/c-jamie?tab=documents')
   const side = page.locator('.p-docs-side')
@@ -78,7 +78,7 @@ test('two files upload into a year folder, then the PDF and the image open in th
   await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(2)
 })
 
-test('the same content uploaded again is flagged as a copy (R3.4)', async ({ page }) => {
+test('the same content uploaded again is flagged as a copy (R3.2)', async ({ page }) => {
   await signInAs(page, OWNER)
   await page.goto('/clients/c-jamie?tab=documents')
   await page.locator('.p-docs-side').getByText('Permanent', { exact: true }).click()
@@ -115,7 +115,7 @@ test('a client never gets an internal document, even by id (R6.7)', async ({ pag
   await expect(page).toHaveURL(/\/portal/)
 })
 
-test('the global search finds a client by the last four digits only (R2.6)', async ({ page }) => {
+test('the global search finds a client by the last four digits only (R2.5)', async ({ page }) => {
   await signInAs(page, OWNER)
   const search = page.getByLabel('Search clients')
   await search.fill('0198')
@@ -126,7 +126,7 @@ test('the global search finds a client by the last four digits only (R2.6)', asy
   await expect(page).toHaveURL(/\/clients\/c-jamie/)
 })
 
-test('Word and Excel files preview in the browser with find; old .xls is download only (R5.4, R5.5, D7)', async ({ page }) => {
+test('Word and Excel files preview in the browser with find; old .xls is download only (R5.1, R5.3, D7)', async ({ page }) => {
   await signInAs(page, OWNER)
   await page.goto('/clients/c-jamie?tab=documents')
   const main = page.locator('.p-docs-main')
@@ -155,7 +155,7 @@ test('Word and Excel files preview in the browser with find; old .xls is downloa
   await expect(viewer.getByRole('button', { name: /Download/ }).first()).toBeVisible()
 })
 
-test('print needs the print permission: an associate can download but not print (R5.8)', async ({ page }) => {
+test('print needs the print permission: an associate can download but not print (R1.4, R5.5)', async ({ page }) => {
   await signInAs(page, ASSOCIATE)
   await page.goto('/clients/c-carter-llc?tab=documents')
   await page.locator('.p-docs-main').getByRole('button', { name: /^Profit and loss \d{4}\.xlsx$/ }).click()

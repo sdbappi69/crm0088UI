@@ -14,7 +14,7 @@ const LIVE: [HttpMethod, string][] = [
 
   // Identity, users, roles, firm settings
   ['GET', '/roles'], ['POST', '/roles'], ['PUT', '/roles/:id'], ['DELETE', '/roles/:id'],
-  ['GET', '/users'], ['POST', '/users'], ['PUT', '/users/:id'], ['POST', '/users/:id/status'], ['GET', '/users/:id/activity'],
+  ['GET', '/users'], ['GET', '/users/:id'], ['POST', '/users'], ['PUT', '/users/:id'], ['POST', '/users/:id/status'], ['GET', '/users/:id/activity'],
   ['GET', '/settings/firm'], ['PUT', '/settings/firm'],
   ...crud('/settings/custom-fields'),
   ...crud('/settings/service-types'),
@@ -33,7 +33,7 @@ const LIVE: [HttpMethod, string][] = [
   ['GET', '/clients/:id/relationships'], ['POST', '/clients/:id/relationships'], ['DELETE', '/clients/:id/relationships/:relId'],
   ['GET', '/clients/:id/notes'], ['POST', '/clients/:id/notes'], ['PUT', '/clients/:id/notes/:noteId'], ['DELETE', '/clients/:id/notes/:noteId'],
   ['GET', '/clients/:id/timeline'],
-  ['POST', '/clients/:id/portal-users'], ['DELETE', '/clients/:id/portal-users/:userId'],
+  ['GET', '/clients/:id/portal-users'], ['POST', '/clients/:id/portal-users'], ['DELETE', '/clients/:id/portal-users/:userId'],
   ['POST', '/clients/:id/conflict-check'], ['POST', '/clients/:id/conflict-check/decision'],
 
   // Folders and documents
@@ -65,7 +65,7 @@ const LIVE: [HttpMethod, string][] = [
 
   // Onboarding
   ['POST', '/onboarding/invitations'], ['GET', '/onboarding/invitations'], ['POST', '/onboarding/invitations/:id/revoke'], ['POST', '/onboarding/invitations/:id/resend'],
-  ['GET', '/onboarding'],
+  ['GET', '/onboarding'], ['GET', '/onboarding/:id'], ['POST', '/onboarding/:id/complete'], ['POST', '/onboarding/:id/cancel'],
   ['GET', '/public/onboarding/:token'], ['POST', '/public/onboarding/:token/register'],
 
   // Portal
@@ -73,7 +73,7 @@ const LIVE: [HttpMethod, string][] = [
   ['GET', '/portal/clients/:clientId/folders'], ['GET', '/portal/clients/:clientId/documents'], ['POST', '/portal/clients/:clientId/documents'], ['GET', '/portal/documents/:id/content'],
   ['GET', '/portal/clients/:clientId/engagements'],
   ['GET', '/portal/clients/:clientId/requests'], ['POST', '/portal/requests/:id/items/:itemId/upload'],
-  ['GET', '/portal/clients/:clientId/conversations'], ['GET', '/portal/conversations/:id/messages'], ['POST', '/portal/conversations/:id/messages'], ['POST', '/portal/conversations/:id/read'],
+  ['GET', '/portal/clients/:clientId/conversations'], ['POST', '/portal/clients/:clientId/conversations'], ['GET', '/portal/conversations/:id/messages'], ['POST', '/portal/conversations/:id/messages'], ['POST', '/portal/conversations/:id/read'],
   ['GET', '/portal/clients/:clientId/signatures'], ['GET', '/portal/signatures/:id'], ['GET', '/portal/signatures/:id/document'],
   ['POST', '/portal/signatures/:id/consent'], ['POST', '/portal/signatures/:id/sign'], ['POST', '/portal/signatures/:id/decline'],
   ['GET', '/portal/clients/:clientId/onboarding'], ['GET', '/portal/onboarding/:id/questionnaire'], ['POST', '/portal/onboarding/:id/answers'],

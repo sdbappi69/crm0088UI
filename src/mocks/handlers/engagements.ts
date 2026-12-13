@@ -158,7 +158,7 @@ route('POST', '/engagements/:id/actions/:action', ({ params, body }: Ctx) => {
       if (!items.length) invalid(['items: add at least one document to request'])
       const r = {
         id: newId('rq'), firmId: e.firmId, clientId: e.clientId, engagementId: e.id, title: t?.name ?? `Documents for ${e.engagementNumber}`, instructions: reason || null,
-        dueDate: addDays(today(), 14), status: 'OPEN' as const, items: items.map(newItem), reminder: { enabled: true, everyDays: 7, afterDueEveryDays: 3, max: 5, sentCount: 0, lastSentAt: null }, createdBy: u.id, createdAt: nowIso(),
+        dueDate: addDays(today(), 14), status: 'OPEN' as const, items: items.map(newItem), reminder: { enabled: true, everyDays: 7, afterDueEveryDays: 3, max: 6, sentCount: 0, lastSentAt: null }, createdBy: u.id, createdAt: nowIso(),
       }
       db().requests.push(r)
       const resumeUser = e.assigneeUserId ?? u.id

@@ -1,9 +1,10 @@
 # Tax0088 UI
 
-A reusable React front end to start new multi-tenant business apps from. It has the app shell, mock and Microsoft
-Entra sign-in, roles and permissions, Light/Dark/System theme, an API layer that runs against a mock API or the
-real backend, Settings (users and roles, audit log, AI), an optional AI assistant, and one example module,
-**Notes**, to copy when you add your own.
+The Tax0088 Phase 1 web app for accounting, law and other professional firms: a staff app (clients, engagements
+and workflow, tasks, documents with an in-browser viewer, secure messages, document requests, e-signatures,
+onboarding, dashboards, settings) and a mobile-first client portal. Built on the Seed0088 starter: app shell, dev
+sign-in, roles and permissions, Light/Dark/System theme, and an API layer that runs against a mock API in the
+browser or the real backend. The AI module from the seed is switched off for Phase 1.
 
 The matching backend is `../tax0088API` (Spring Boot, MongoDB).
 
@@ -17,8 +18,9 @@ npm run dev
 ```
 
 Open http://localhost:5174. Mock mode is the default: no backend needed, data lives in the browser. Sign in with
-any password; pick **Demo as** on the sign-in page to try each role (`owner@`, `admin@`, `manager@`,
-`viewer@tax0088.test`).
+any password; pick **Demo as** on the sign-in page to try each role (`owner@demo.local`, `admin@demo.local`,
+`supervisor@demo.local`, `caseworker@demo.local`, `associate@demo.local`, `intern@demo.local`, the client
+`client@demo.local`, and `platform@demo.local` for the platform administrator).
 
 Checks:
 
@@ -28,12 +30,13 @@ npm run typecheck
 npm test
 npm run build
 npm run check:assistant
+npm run audit:prod
 npx playwright test
 ```
 
 `npm test` runs the Vitest unit tests (`src/**/*.test.ts`). `npx playwright test` starts its own dev servers
-(the dev port plus 10 and plus 11, whatever `.env.local` says) and runs `e2e/` in mock mode, including a phone-sized run of the
-Notes test and a build with every flag off. `E2E_LIVE=1 npx playwright test --project=live` is reserved for tests
+(the dev port plus 10 and plus 11, whatever `.env.local` says) and runs `e2e/` in mock mode on production preview builds, including a 375 px
+portal run and a build with every flag off. `E2E_LIVE=1 npx playwright test --project=live` is reserved for tests
 against a running backend (add `e2e/live.spec.ts`).
 
 ## Architecture
@@ -122,27 +125,64 @@ The assistant navigates and explains; it never changes data. After changing the 
 or `src/assistant/intents.ts`, run `npm run check:assistant`: it checks ids, permissions, `data-assist` targets and
 routes, and regenerates `src/assistant/catalog.generated.json` (committed, used by mock mode).
 
-## How to add a module (copy Notes)
+## Phase 1 screens
 
-Say you want **Clients**, after adding it to the backend (see the API README).
+Every staff route checks its permissions in `src/auth/routePermissions.ts` (the menu hides what a role cannot open;
+the API enforces the same rules). Client portal routes need a CLIENT account and show only that client's linked
+profiles, never internal items.
 
-1. **Types and API.** Add `Client` and `ClientInput` to `src/api/types.ts`, the backend DTO to
-   `src/api/adapters/backend.ts` with a mapper like `adapters/notes.ts`, and `clientsApi` to `src/api/endpoints.ts`.
-   Add query keys and hooks (`useClients`, `useClient`, `useClientMutations`) to `src/api/hooks.ts`.
-2. **Live routes.** List the new backend routes in `src/api/liveRoutes.ts`; anything not listed is answered by the
-   mock API.
-3. **Mock API.** Add demo records to `src/mocks/seed.ts` and handlers to `src/mocks/handlers.ts` that follow the
-   backend rules (permission checks, validation, paging, audit), like the notes handlers.
-4. **Permissions.** Add the new permissions to `Permission` in `types.ts` and to `src/mocks/permissions.ts`
-   (with the verb used in "Your role can't ..."). Add the routes to `src/auth/routePermissions.ts`.
-5. **Pages.** Copy `src/pages/notes/` (list with search and paging in the URL, detail, form) and add the routes
-   to `src/router.tsx` and the menu item to `src/layouts/nav.tsx`. Wrap edit and delete buttons in
-   `<Guard p="CLIENTS_EDIT">`.
-6. **AI (optional).** Wrap AI parts in `<AiOnly feature="...">` and AI buttons in `<AiGate feature="...">`.
-7. **Assistant (optional).** Add the intents to `src/assistant/intents.ts` (path and context), mark targets with
-   `data-assist="..."`, then run `npm run check:assistant`.
-8. **Tests.** Unit tests next to the code (`*.test.ts`, see `src/mocks/notes.test.ts`) and an e2e spec in `e2e/`
-   (see `e2e/notes.spec.ts`).
+Staff app:
+
+- `/dashboard`: firm dashboard (KPI tiles, workload, lists) with DASHBOARD_ADMIN; everyone else sees their own work.
+- `/clients`, `/clients/:id`: CLIENTS_VIEW (only assigned clients unless CLIENTS_VIEW_ALL). Create and edit need
+  CLIENTS_EDIT; revealing a full SSN or EIN needs CLIENTS_REVEAL_TIN and is audited.
+- `/engagements`, `/engagements/:id`: ENGAGEMENTS_VIEW. List and board by stage; creating needs ENGAGEMENTS_EDIT.
+  Workflow buttons appear only when the step is allowed now and the role has its permission (TASKS_EDIT,
+  TASKS_REVIEW for approve and reject, TASKS_ASSIGN for reassign, REQUESTS_MANAGE for document requests,
+  WORKFLOW_OVERRIDE for override).
+- `/tasks`: TASKS_VIEW. My open tasks by due date, status changes (TASKS_EDIT), subtasks, checklists, transfer.
+  "Everyone" needs TASKS_ASSIGN.
+- `/documents`, `/documents/:id`: DOCS_VIEW. Internal files need DOCS_VIEW_INTERNAL; upload, edit, download,
+  print and delete each have their own permission. The viewer previews PDF, images, Word, Excel, CSV and text.
+- `/messages`, `/messages/:id`: MESSAGES_CLIENT, MESSAGES_INTERNAL or MESSAGES_ADMIN_ACCESS.
+- `/requests`, `/requests/:id`: CLIENTS_VIEW to see; REQUESTS_MANAGE to create, review, remind and cancel.
+- `/signatures`, `/signatures/new`, `/signatures/:id`: SIGNATURES_MANAGE.
+- `/onboarding`: ONBOARDING_MANAGE.
+- `/employees`, `/employees/:id`: USERS_MANAGE.
+- `/notifications`, `/account`: any staff user.
+- `/settings`: each tab has its own permission (firm, service types, document types and the Data tab:
+  SETTINGS_MANAGE; roles: ROLES_MANAGE; folder templates: FOLDERS_MANAGE; workflows: WORKFLOW_TEMPLATES_MANAGE;
+  message templates: MESSAGE_TEMPLATES_MANAGE; questionnaires: ONBOARDING_MANAGE; support access:
+  SUPPORT_ACCESS_MANAGE; sign-ins and audit log: AUDIT_VIEW). Data export inside the Data tab needs DATA_EXPORT.
+
+Client portal (`/portal/...`, CLIENT accounts): home, documents, requests, messages, signatures, profile and
+onboarding. Public: `/onboard/:token` (invitation link, no sign-in).
+
+### Mocks or the live API
+
+- Mock mode (default, `VITE_USE_MOCKS=true`): `npm run dev`. The whole API runs in the browser with demo data in
+  IndexedDB. Sign in as `owner@demo.local`, `admin@demo.local`, `supervisor@demo.local`, `caseworker@demo.local`,
+  `associate@demo.local`, `intern@demo.local` or the client `client@demo.local` (any password).
+- Live API: start `../tax0088API` on port 8081, then run with `VITE_USE_MOCKS=false npm run dev`. Vite forwards
+  `/api` to http://localhost:8081. Routes listed in `src/api/liveRoutes.ts` go to the backend; with
+  `VITE_MOCK_FALLBACK=false` nothing falls back to demo data.
+- Dependency check of the shipped packages: `npm run audit:prod` (`npm audit --omit=dev`).
+
+## How to add a module
+
+Follow the engagements module (`src/features/engagements/`) as the example.
+
+1. **Types and API.** Add the types to `src/api/types.ts` and an API object with query keys and hooks in the
+   feature folder (see `features/engagements/api.ts`). Mutations use `useMut` so lists refresh.
+2. **Live routes.** List the backend routes in `src/api/liveRoutes.ts`; anything not listed is answered by the mock
+   API while `VITE_MOCK_FALLBACK` is not `false`.
+3. **Mock API.** Add handlers in `src/mocks/handlers/` that follow the backend rules: permission checks, firm and
+   client scoping (`scopedClient`, `accessibleClientIds`), validation, paging and audit.
+4. **Permissions.** Add new permissions to `Permission` in `types.ts` and `src/mocks/permissions.ts`, and the routes
+   to `src/auth/routePermissions.ts`.
+5. **Pages.** Add the lazy page to `src/pages/lazyPages.ts`, the route to `src/router.tsx` and the menu item to
+   `src/layouts/nav.tsx`.
+6. **Tests.** Unit tests next to the code (`*.test.ts`) and an e2e spec in `e2e/`.
 
 ## Start a new project from the seed
 

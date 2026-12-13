@@ -142,9 +142,9 @@ function AppShell() {
             <NotificationBell allLink="/notifications" />
             <ThemeSwitcher />
             <Dropdown menu={userMenu} trigger={['click']} placement="bottomRight">
-              <Button type="text" style={{ height: 40, paddingInline: 6 }} aria-label="Account menu">
+              <Button type="text" style={{ height: 40, paddingInline: 6 }}>
                 <Space size={8}>
-                  <Avatar size={30} style={{ background: 'var(--p-primary)' }}>{me?.user.name?.[0] ?? 'U'}</Avatar>
+                  <Avatar size={30} className="p-initial" data-initial={me?.user.name?.[0] ?? 'U'} style={{ background: 'var(--p-primary)' }} />
                   {screens.xl && (
                     <span style={{ textAlign: 'left', lineHeight: 1.2, display: 'inline-block', maxWidth: 220, verticalAlign: 'middle' }}>
                       <span style={{ display: 'block', fontWeight: 600, fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{me?.user.name}</span>
@@ -152,6 +152,7 @@ function AppShell() {
                     </span>
                   )}
                 </Space>
+                <span className="p-sr-only">{screens.xl ? ', account menu' : 'Account menu'}</span>
               </Button>
             </Dropdown>
           </Space>

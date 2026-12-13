@@ -1,4 +1,5 @@
 import { db, newId, nowIso, type Db, type DocRec } from '../db'
+import { letterSigned } from './onboarding'
 import { accessibleClientIds, audit, firm, firmId, invalid, notFound, notify, paged, requirePerm, route, rule, scopedClient, str, user, BinaryResult, type Ctx } from '../server'
 import { ensureYearFolder, yearSubfolder } from '../domain'
 import { sha256Hex } from '../files'
@@ -277,6 +278,7 @@ route('POST', '/portal/signatures/:id/decline', async ({ params, body }: Ctx) =>
 
 /** Stamps every field onto the source PDF, adds the completion certificate and files both in "Signed documents". */
 async function complete(s: SigRec) {
+  letterSigned(s.clientId, s.id)
   const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib')
   const src = db().documents.find((d) => d.id === s.sourceDocumentId) as DocRec
   const pdf = await PDFDocument.load(await (await bytesOf(src, s.sourceVersion)).arrayBuffer())

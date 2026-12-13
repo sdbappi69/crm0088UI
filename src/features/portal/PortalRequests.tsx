@@ -52,7 +52,7 @@ export default function PortalRequests() {
                     {i.documentNames.length > 0 && <div style={{ fontSize: 12, marginTop: 4 }}>Sent: {i.documentNames.join(', ')}</div>}
                     {canUpload && (
                       <Upload multiple showUploadList={false} disabled={!!busy} beforeUpload={(file, files) => { if (file === files[0]) void upload(r.id, i.id, files as File[]); return false }}>
-                        <Button size="small" icon={<UploadOutlined />} style={{ marginTop: 6 }} aria-label={`Upload ${i.name}`}>{i.status === 'PENDING' ? 'Upload' : 'Upload again'}</Button>
+                        <Button size="small" icon={<UploadOutlined />} style={{ marginTop: 6 }} aria-label={`${i.status === 'PENDING' ? 'Upload' : 'Upload again'}: ${i.name}`}>{i.status === 'PENDING' ? 'Upload' : 'Upload again'}</Button>
                       </Upload>
                     )}
                     {busy?.item === i.id && <Progress size="small" percent={Math.round(busy.p * 100)} />}

@@ -15,7 +15,10 @@ export const AUDIT_ACTIONS: Record<string, string> = {
   WORKFLOW_OVERRIDE: 'Workflow overridden',
   SUPPORT_ACCESS: 'Platform support access',
   EXPORT_STARTED: 'Data export started',
+  EXPORT_READY: 'Data export ready',
   EXPORT_DOWNLOADED: 'Data export downloaded',
+  ENGAGEMENT_CREATED: 'Engagement created',
+  ENGAGEMENT_COMPLETED: 'Engagement completed',
   RETENTION_DISPOSED: 'Documents disposed (retention)',
 }
 

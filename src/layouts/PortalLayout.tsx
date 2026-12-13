@@ -104,8 +104,9 @@ function PortalShell() {
               },
             }}
           >
-            <Button type="text" aria-label="Account menu" style={{ paddingInline: 4 }}>
-              <Avatar size={30} style={{ background: firm?.branding.brandColor ?? 'var(--p-primary)' }}>{me?.user.name?.[0]}</Avatar>
+            <Button type="text" style={{ paddingInline: 4 }}>
+              <span className="p-sr-only">Account menu</span>
+              <Avatar size={30} className="p-initial" data-initial={me?.user.name?.[0] ?? ''} style={{ background: firm?.branding.brandColor ?? 'var(--p-primary)' }} />
             </Button>
           </Dropdown>
         </Space>

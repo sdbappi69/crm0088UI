@@ -88,7 +88,7 @@ test('changing the industry changes the words in the menu (D8)', async ({ page, 
   await expect(page.getByRole('menu', { name: 'Main menu' }).getByRole('menuitem', { name: 'Matters' })).toBeVisible()
 })
 
-test('idle timeout warns a minute early and signs out (R14.2)', async ({ page }) => {
+test('idle timeout warns a minute early and signs out (R14.4)', async ({ page }) => {
   await page.clock.install()
   await signInAs(page, OWNER)
   // The shell (and its idle timer) must be up before time jumps.

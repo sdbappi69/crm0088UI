@@ -68,7 +68,7 @@ function RequestsList() {
             { title: 'Request', render: (_, r) => <Link to={`/requests/${r.id}`} onClick={(e) => e.stopPropagation()}>{r.title}</Link> },
             { title: t.client, dataIndex: 'clientName' },
             { title: 'Status', width: 130, render: (_, r) => <Tag color={REQUEST_STATUS[r.status].color}>{REQUEST_STATUS[r.status].label}</Tag> },
-            { title: 'Received', width: 150, render: (_, r) => <Progress size="small" percent={progress(r)} format={() => `${r.items.filter((i) => i.status === 'ACCEPTED').length}/${r.items.length}`} /> },
+            { title: 'Received', width: 150, render: (_, r) => <Progress size="small" aria-label={`${r.items.filter((i) => i.status === 'ACCEPTED').length} of ${r.items.length} accepted`} percent={progress(r)} format={() => `${r.items.filter((i) => i.status === 'ACCEPTED').length}/${r.items.length}`} /> },
             { title: 'Due', width: 130, render: (_, r) => (r.dueDate ? <span style={{ color: isOverdue(r) ? 'var(--p-danger, #dc2626)' : undefined }}>{f.date(r.dueDate)}{isOverdue(r) && <Tag color="red" style={{ marginInlineStart: 6 }}>Overdue</Tag>}</span> : '') },
           ]}
         />

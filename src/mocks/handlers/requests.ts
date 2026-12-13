@@ -18,7 +18,7 @@ function scopedReq(id: string): ReqRec {
 function reminderOf(b: Record<string, unknown> | undefined, prev?: ReqRec['reminder']): ReqRec['reminder'] {
   const everyDays = Math.min(30, Math.max(1, num(b?.everyDays) ?? prev?.everyDays ?? 7))
   const afterDueEveryDays = Math.min(30, Math.max(1, num(b?.afterDueEveryDays) ?? prev?.afterDueEveryDays ?? 3))
-  const max = Math.min(20, Math.max(0, num(b?.max) ?? prev?.max ?? 5))
+  const max = Math.min(20, Math.max(0, num(b?.max) ?? prev?.max ?? 6))
   return { enabled: b?.enabled === undefined ? prev?.enabled ?? true : bool(b.enabled), everyDays, afterDueEveryDays, max, sentCount: prev?.sentCount ?? 0, lastSentAt: prev?.lastSentAt ?? null }
 }
 

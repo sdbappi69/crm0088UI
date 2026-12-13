@@ -417,7 +417,7 @@ export function retentionDue() {
       const last = [c.updatedAt, ...docs.map(uploadedAtOf)].sort().pop()!.slice(0, 10)
       return { clientId: c.id, displayName: c.displayName, clientNumber: c.clientNumber, status: c.status, reason: `No activity since ${last}; the firm keeps records ${years} years`, dueSince: last, documentCount: docs.length }
     })
-    .filter((r) => r.dueSince < cutoff)
+    .filter((r) => r.dueSince < cutoff && r.documentCount > 0)
 }
 
 route('GET', '/retention/due', () => {

@@ -39,6 +39,15 @@ function step(o: ObRec, key: (typeof STEPS)[number]) {
   if (last && o.status !== 'CANCELLED') o.status = last
 }
 
+/** R11.4: when a client signs during onboarding, the engagement letter step is done. */
+export function letterSigned(clientId: string, signatureId: string) {
+  for (const o of db().onboardings.filter((x) => x.clientId === clientId && x.status !== 'CANCELLED' && x.status !== 'COMPLETED')) {
+    if (o.steps.find((x) => x.key === 'LETTER_SIGNED')?.done) continue
+    o.signatureId = signatureId
+    step(o, 'LETTER_SIGNED')
+  }
+}
+
 /** The invite link. The token is shown once here and in the email; the server keeps only its hash. */
 const linkFor = (token: string) => `${location.origin}/onboard/${token}`
 
@@ -243,7 +252,7 @@ route('POST', '/portal/onboarding/:id/answers', ({ params, body }: Ctx) => {
   if (inv?.requestTemplateId && !o.requestId) {
     const t = db().requestTemplates.find((x) => x.id === inv.requestTemplateId)
     if (t) {
-      const r = { id: newId('rq'), firmId: o.firmId, clientId: c.id, engagementId: o.engagementId, title: t.name, instructions: 'Upload each item below. You can come back any time.', dueDate: addDays(nowIso(), 21), status: 'OPEN' as const, items: t.items.map(newItem), reminder: { enabled: true, everyDays: 7, afterDueEveryDays: 3, max: 5, sentCount: 0, lastSentAt: null }, createdBy: inv.createdBy ?? '', createdAt: nowIso() }
+      const r = { id: newId('rq'), firmId: o.firmId, clientId: c.id, engagementId: o.engagementId, title: t.name, instructions: 'Upload each item below. You can come back any time.', dueDate: addDays(nowIso(), 21), status: 'OPEN' as const, items: t.items.map(newItem), reminder: { enabled: true, everyDays: 7, afterDueEveryDays: 3, max: 6, sentCount: 0, lastSentAt: null }, createdBy: inv.createdBy ?? '', createdAt: nowIso() }
       db().requests.push(r)
       o.requestId = r.id
       step(o, 'DOCS_REQUESTED')

@@ -18,7 +18,7 @@ export function PreferencesSync() {
       setServerSaver(null)
       return
     }
-    bindUser(me.id)
+    bindUser(me.user.id)
     let cancelled = false
     setServerSaver((p) => meApi.savePreferences(p))
     meApi

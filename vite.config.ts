@@ -10,6 +10,9 @@ export default defineConfig({
   // Each e2e dev server sets its own cache (E2E_VITE_CACHE_DIR), so several servers on this project never
   // invalidate each other's optimized dependencies mid-run ("Failed to fetch dynamically imported module").
   cacheDir: process.env.E2E_VITE_CACHE_DIR || 'node_modules/.vite',
+  // Pre-bundle the lazily imported libraries (mock files, viewers) so the dev server never re-optimizes and
+  // reloads open pages in the middle of a session or an e2e run.
+  optimizeDeps: { include: ['pdf-lib', 'xlsx', 'jszip', 'docx-preview', 'signature_pad', 'papaparse', 'dayjs'] },
   server: {
     port: 5174,
     // When the Spring Boot backend runs locally (VITE_USE_MOCKS=false),

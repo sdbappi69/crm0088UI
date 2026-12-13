@@ -161,7 +161,7 @@ async function mock<T>(method: HttpMethod, path: string, body: unknown, query?: 
  * call is appended (method, path, JSON body). The body of PUT /settings/ai/key is never recorded.
  */
 function recordForTests(method: HttpMethod, path: string, body: unknown) {
-  if (!import.meta.env.DEV) return
+  if (!(import.meta.env.DEV || import.meta.env.VITE_E2E_HOOKS === 'true')) return
   const log = (window as unknown as { __tax0088Requests?: { method: string; path: string; body?: string }[] }).__tax0088Requests
   if (!log) return
   const secret = method === 'PUT' && path.startsWith('/settings/ai/key')
@@ -212,21 +212,67 @@ async function requestRaw<T>(method: HttpMethod, path: string, options: { body?:
   return (text ? JSON.parse(text) : undefined) as T
 }
 
-/** multipart/form-data upload (Spring: @RequestParam("file") MultipartFile file). */
+/** A file answer from the mock server (src/mocks/server.ts BinaryResult): passed through untouched. */
+interface MockBinary {
+  blob: Blob
+  fileName: string
+  contentType: string
+}
+const isBinary = (x: unknown): x is MockBinary => !!x && typeof x === 'object' && (x as MockBinary).blob instanceof Blob
+
+/** multipart/form-data upload of one file (Spring: @RequestParam("file") MultipartFile file). */
 export function upload<T>(path: string, file: File, fields: Record<string, string> = {}): Promise<T> {
-  return watched(path, () => uploadRaw<T>(path, file, fields))
+  return uploadFiles<T>(path, [file], fields, { field: 'file' })
 }
 
-async function uploadRaw<T>(path: string, file: File, fields: Record<string, string>): Promise<T> {
-  const t = transportFor('POST', path)
-  if (t === 'mock') return mock<T>('POST', path, { fileName: file.name, size: file.size, file, ...fields })
-  if (t === 'unavailable') unavailable('POST', path)
+export interface UploadOptions {
+  /** Form field name for the files: "files" (repeated) for POST /documents, "file" for single uploads. */
+  field?: string
+  /** 0 to 1 for the whole request. */
+  onProgress?: (fraction: number) => void
+  signal?: AbortSignal
+}
 
-  const form = new FormData()
-  form.append('file', file)
-  Object.entries(fields).forEach(([k, v]) => form.append(k, v))
-  const res = await send(path, { method: 'POST', headers: await baseHeaders('application/json'), body: form })
-  return (await res.json()) as T
+/**
+ * multipart/form-data upload of several files with progress (XMLHttpRequest, because fetch has no upload
+ * progress). In mock mode the File objects go to the mock handler as they are, with synthetic progress.
+ */
+export function uploadFiles<T>(path: string, files: File[], fields: Record<string, string | undefined | null> = {}, opts: UploadOptions = {}): Promise<T> {
+  return watched(path, async () => {
+    const field = opts.field ?? 'files'
+    const clean = Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined && v !== null && v !== '')) as Record<string, string>
+    recordForTests('POST', path, { files: files.map((f) => f.name), ...clean })
+    const t = transportFor('POST', path)
+    if (t === 'unavailable') unavailable('POST', path)
+    if (t === 'mock') {
+      opts.onProgress?.(0.3)
+      const res = await mock<T>('POST', path, { ...clean, [field]: files })
+      opts.onProgress?.(1)
+      return res
+    }
+    const form = new FormData()
+    files.forEach((f) => form.append(field, f, f.name))
+    Object.entries(clean).forEach(([k, v]) => form.append(k, v))
+    const headers = await baseHeaders('application/json')
+    return new Promise<T>((resolve, reject) => {
+      const xhr = new XMLHttpRequest()
+      xhr.open('POST', `${env.apiBaseUrl}${path}`)
+      Object.entries(headers).forEach(([k, v]) => xhr.setRequestHeader(k, v))
+      xhr.upload.onprogress = (e) => e.lengthComputable && opts.onProgress?.(e.loaded / e.total)
+      xhr.onerror = () => {
+        setReachable(false)
+        reject(new ApiError(0, `Cannot reach the API at ${env.apiBaseUrl}.`, undefined, { network: true }))
+      }
+      xhr.onload = async () => {
+        setReachable(true)
+        const res = new Response(xhr.responseText, { status: xhr.status, headers: { 'Content-Type': xhr.getResponseHeader('Content-Type') ?? '' } })
+        if (!res.ok) return reject(await problemError(res))
+        resolve((xhr.responseText ? JSON.parse(xhr.responseText) : undefined) as T)
+      }
+      opts.signal?.addEventListener('abort', () => xhr.abort())
+      xhr.send(form)
+    })
+  })
 }
 
 /** File name from Content-Disposition (RFC 6266 filename* first, then filename). */
@@ -244,16 +290,23 @@ export function fileNameFrom(disposition: string | null, fallback: string): stri
   return plain ? plain[1].trim() : fallback
 }
 
-/** GET a file. The mock API answers { fileName, content } for the same route. */
-export async function download(path: string, fallbackName: string): Promise<{ blob: Blob; fileName: string }> {
-  const t = transportFor('GET', path)
-  if (t === 'mock') {
-    const r = await mock<{ fileName?: string; content: string; contentType?: string }>('GET', path, undefined)
-    return { blob: new Blob([r.content], { type: r.contentType ?? 'text/plain' }), fileName: r.fileName ?? fallbackName }
-  }
-  if (t === 'unavailable') unavailable('GET', path)
-  const res = await send(path, { method: 'GET', headers: await baseHeaders('*/*') })
-  return { blob: await res.blob(), fileName: fileNameFrom(res.headers.get('Content-Disposition'), fallbackName) }
+/** GET (or POST with a JSON body) a file. The mock API answers with a BinaryResult for the same route. */
+export async function download(path: string, fallbackName: string, opts: { query?: Query; method?: HttpMethod; body?: unknown } = {}): Promise<{ blob: Blob; fileName: string }> {
+  return watched(path, async () => {
+    const method = opts.method ?? 'GET'
+    recordForTests(method, path, opts.body)
+    const t = transportFor(method, path)
+    if (t === 'mock') {
+      const r = await mock<MockBinary | { fileName?: string; content: string; contentType?: string }>(method, path, opts.body, opts.query)
+      if (isBinary(r)) return { blob: r.blob, fileName: r.fileName || fallbackName }
+      return { blob: new Blob([r.content], { type: r.contentType ?? 'text/plain' }), fileName: r.fileName ?? fallbackName }
+    }
+    if (t === 'unavailable') unavailable(method, path)
+    const headers = await baseHeaders('*/*')
+    if (opts.body !== undefined) headers['Content-Type'] = 'application/json'
+    const res = await send(`${path}${buildQuery(opts.query)}`, { method, headers, body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined })
+    return { blob: await res.blob(), fileName: fileNameFrom(res.headers.get('Content-Disposition'), fallbackName) }
+  })
 }
 
 /** Save a Blob through the browser's download prompt. */
@@ -274,6 +327,7 @@ export const http = {
   patch: <T>(path: string, body?: unknown) => request<T>('PATCH', path, { body }),
   delete: <T>(path: string) => request<T>('DELETE', path),
   upload,
+  uploadFiles,
   download,
 }
 export { isLiveRoute } from './liveRoutes'

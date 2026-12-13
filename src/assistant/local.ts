@@ -12,7 +12,7 @@ const STOP = new Set(
   'a an the to of for in on at by my our me i im we you your please can could would will want need like show see go take let do does how what where is are be this that it its with and or some me get open view find'.split(' '),
 )
 /** Words people use for the same thing. Add your module's terms here (for example memo: 'note'). */
-const SYNONYMS: Record<string, string> = { memo: 'note', create: 'new', write: 'new', add: 'new', teammate: 'user', colleague: 'user', members: 'user' }
+const SYNONYMS: Record<string, string> = { create: 'new', write: 'new', add: 'new', teammate: 'user', colleague: 'user', members: 'user' }
 
 /** Lowercase, no accents, letter-digit codes joined ("Q-4" and "q 4" become "q4"), simple plural stemming. */
 export function normalize(text: string): string[] {
@@ -92,7 +92,6 @@ export interface LocalDeps {
 
 /** For each *_ID param type: the list intent to open when the record cannot be resolved, and its search param. */
 export const ID_FALLBACK: Partial<Record<AssistantParamType, { intent: string; searchParam?: string; noun: string }>> = {
-  NOTE_ID: { intent: 'notes.list', searchParam: 'query', noun: 'note' },
 }
 
 /** Words that pick an ENUM value. Values not listed here match their own name ("team", "audit"). */
@@ -117,8 +116,8 @@ function followUps(entry: AssistantCatalogEntry, byId: Map<string, AssistantCata
 }
 
 export const HELP_SUGGESTIONS: AssistantSuggestion[] = [
-  { label: 'Show my notes', kind: 'MESSAGE' },
-  { label: 'Write a new note', kind: 'MESSAGE' },
+  { label: 'Go to the dashboard', kind: 'MESSAGE' },
+  { label: 'Open my profile', kind: 'MESSAGE' },
   { label: 'Switch to dark mode', kind: 'MESSAGE' },
 ]
 
@@ -128,14 +127,14 @@ export function localTurn(text: string, deps: LocalDeps): AssistantChatResponse 
   const name = leftoverText(text, deps.catalog)
   const ranked = rank(text, deps.catalog, name.length > 0)
   if (!ranked.length || ranked[0].score < 3) {
-    return empty("I'm not sure where that is. Try naming a page or a task, for example \"show my notes\" or \"write a new note\".", { suggestions: HELP_SUGGESTIONS })
+    return empty("I'm not sure where that is. Try naming a page or a task, for example \"go to the dashboard\" or \"open my profile\".", { suggestions: HELP_SUGGESTIONS })
   }
   let entry = ranked[0].entry
   if (!entry.permitted) return empty('', { denied: { intent: entry.id, title: entry.title, reason: entry.deniedReason ?? "You don't have access to that." } })
 
   if (entry.id === 'help.capabilities') {
     return empty(
-      'I take you to the right page and explain the steps. I never change data myself. For example, ask me to:\n1. Show my notes\n2. Write a new note\n3. Open a note by its title\n4. Switch to dark mode',
+      'I take you to the right page and explain the steps. I never change data myself. For example, ask me to:\n1. Go to the dashboard\n2. Open settings\n3. Open my profile\n4. Switch to dark mode',
       { suggestions: HELP_SUGGESTIONS },
     )
   }

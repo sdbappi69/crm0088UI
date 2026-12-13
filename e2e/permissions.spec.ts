@@ -1,69 +1,40 @@
 import { expect, test } from '@playwright/test'
-import { ADMIN, MANAGER, OWNER, signInAs, VIEWER } from './helpers/auth.ts'
+import { ADMIN, ASSOCIATE, CASEWORKER, INTERN, OWNER, signInAs, SUPERVISOR } from './helpers/auth.ts'
 
 /**
- * Permissions in the UI, per demo role (mock mode). Expected values follow the backend matrix
- * (RolePermissions.java, copied in src/mocks/permissions.ts).
+ * Menus and settings tabs per demo role (mock mode). Expected values follow the default matrix of the shared
+ * contract (RolePermissions.java, mirrored in src/mocks/permissions.ts).
  */
+const FORBIDDEN = "You don't have access to this page. Ask your firm administrator."
+const ALL = ['Dashboard', 'Clients', 'Engagements', 'My Tasks', 'Documents', 'Messages', 'Document Requests', 'E-Signatures', 'Onboarding', 'Employees', 'Notifications', 'Settings']
 
-const FORBIDDEN = "You don't have access to this page. Ask an Owner or Admin."
-
-const ROLES = [
-  { email: OWNER, role: 'OWNER', newNote: true, tabs: { team: true, audit: true, ai: true } },
-  { email: ADMIN, role: 'ADMIN', newNote: true, tabs: { team: true, audit: true, ai: true } },
-  { email: MANAGER, role: 'MANAGER', newNote: true, tabs: { team: false, audit: false, ai: false } },
-  { email: VIEWER, role: 'VIEWER', newNote: false, tabs: { team: false, audit: false, ai: false } },
+const ROLES: { email: string; role: string; hidden: string[]; tabs?: string[]; noTabs?: string[] }[] = [
+  { email: OWNER, role: 'Firm owner', hidden: [], tabs: ['Firm', 'Roles', 'Audit log', 'Support access'] },
+  { email: ADMIN, role: 'Office administrator', hidden: [], tabs: ['Firm', 'Audit log'], noTabs: ['roles', 'support'] },
+  { email: SUPERVISOR, role: 'Supervisor', hidden: ['Onboarding', 'Employees'], tabs: ['Folder templates', 'Audit log'], noTabs: ['firm', 'roles'] },
+  { email: CASEWORKER, role: 'Caseworker', hidden: ['Onboarding', 'Employees', 'Settings'], noTabs: ['firm', 'audit'] },
+  { email: ASSOCIATE, role: 'Associate', hidden: ['E-Signatures', 'Onboarding', 'Employees', 'Settings'], noTabs: ['firm'] },
+  { email: INTERN, role: 'Intern', hidden: ['E-Signatures', 'Onboarding', 'Employees', 'Settings'], noTabs: ['firm'] },
 ]
 
 for (const r of ROLES) {
-  test(`${r.role}: menu, buttons and settings tabs match the matrix`, async ({ page }) => {
+  test(`${r.role}: menu and settings tabs match the matrix`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'the side menu is a drawer on phones')
     await signInAs(page, r.email)
-    const menu = page.locator('.ant-layout-sider')
-    for (const item of ['Dashboard', 'Notes', 'Settings']) await expect(menu.getByRole('menuitem', { name: item })).toBeVisible()
-
-    await page.goto('/notes')
-    const newNote = page.getByRole('button', { name: 'New note' })
-    if (r.newNote) await expect(newNote).toBeEnabled()
-    else await expect(newNote).toBeDisabled()
-
-    await page.goto('/settings')
-    await expect(page.getByRole('tab', { name: 'Workspace' })).toBeVisible()
-    await expect(page.getByRole('tab', { name: 'Users & roles' })).toHaveCount(r.tabs.team ? 1 : 0)
-    await expect(page.getByRole('tab', { name: 'Audit log' })).toHaveCount(r.tabs.audit ? 1 : 0)
-    await expect(page.getByRole('tab', { name: 'AI', exact: true })).toHaveCount(r.tabs.ai ? 1 : 0)
-    for (const tab of ['team', 'audit', 'ai'] as const) {
-      if (r.tabs[tab]) continue
+    const menu = page.getByRole('menu', { name: 'Main menu' })
+    const visible = ALL.filter((i) => !r.hidden.includes(i))
+    await expect(menu.getByRole('menuitem')).toHaveText(visible)
+    for (const tab of r.tabs ?? []) {
+      await page.goto('/settings')
+      await expect(page.getByRole('tab', { name: tab, exact: true })).toBeVisible()
+    }
+    for (const tab of r.noTabs ?? []) {
       await page.goto(`/settings?tab=${tab}`)
       await expect(page.getByText(FORBIDDEN), tab).toBeVisible()
     }
+    if (r.hidden.includes('Employees')) {
+      await page.goto('/employees')
+      await expect(page.getByText(FORBIDDEN)).toBeVisible()
+    }
   })
 }
-
-test('ADMIN: invites a teammate, changes the role, cannot touch the Owner, then removes the teammate', async ({ page }) => {
-  await signInAs(page, ADMIN)
-  await page.goto('/settings?tab=team')
-  await expect(page.getByText('owner@tax0088.test')).toBeVisible()
-  // An Admin cannot change or remove the Owner: the Owner row shows a plain tag.
-  const ownerRow = page.locator('.ant-table-row', { hasText: 'owner@tax0088.test' })
-  await expect(ownerRow.getByRole('combobox')).toHaveCount(0)
-  await expect(ownerRow.getByRole('button', { name: 'Remove' })).toHaveCount(0)
-
-  await page.getByRole('button', { name: 'Invite user' }).click()
-  const dialog = page.getByRole('dialog', { name: 'Invite user' })
-  await dialog.getByLabel('Name').fill('Riley Park')
-  await dialog.getByLabel('Email').fill('riley@example.com')
-  await dialog.getByRole('button', { name: 'Send invite' }).click()
-  const row = page.locator('.ant-table-row', { hasText: 'riley@example.com' })
-  await expect(row).toBeVisible()
-
-  await row.getByRole('combobox', { name: 'Role for Riley Park' }).click()
-  await page.locator('.ant-select-item-option', { hasText: 'Viewer' }).click()
-  await expect(page.getByText('Riley Park is now Viewer.')).toBeVisible()
-
-  await row.getByRole('button', { name: 'Remove' }).click()
-  await page.getByRole('button', { name: 'Remove' }).last().click()
-  await expect(row).toHaveCount(0)
-
-  await page.getByRole('tab', { name: 'Audit log' }).click()
-  for (const action of ['USER_INVITED', 'USER_ROLE_CHANGED', 'USER_REMOVED']) await expect(page.getByText(action, { exact: true })).toBeVisible()
-})

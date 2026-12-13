@@ -12,7 +12,6 @@ import { ASSISTANT_NAME, brand } from '../../config/brand'
 
 /** One row per AI feature (AiFeature on the backend). Say exactly what each one sends to the provider. */
 const FEATURES: { key: AiFeatureKey; label: string; sends: string }[] = [
-  { key: 'noteSummary', label: 'Note summaries', sends: "Sends one note's title and text when someone asks for a summary." },
   { key: 'assistant', label: `${ASSISTANT_NAME} chat`, sends: 'Sends chat messages and the page you are on (ids only). Never page content.' },
 ]
 

@@ -85,7 +85,7 @@ function dropOthers(keepKey: string | null) {
 export function AssistantProvider() {
   const { me, status } = useAuth()
   const canUse = useCan('AI_USE')
-  const key = me ? `${PREFIX}${me.id}` : null
+  const key = me ? `${PREFIX}${me.user.id}` : null
   const [state, setState] = useState<Persisted>(() => (key ? load(key) : { messages: [], steps: null }))
   const [open, setOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(false)

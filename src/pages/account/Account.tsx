@@ -11,7 +11,6 @@ import { useAvailable } from '../../config/availability'
 import { demoApi } from '../../api/endpoints'
 import { DemoTitle } from '../../demo/Demo'
 import { useDemoMessage } from '../../demo/useDemoMessage'
-import { ROLE_LABEL } from '../../mocks/permissions'
 
 function ThemeCard({ mode, active, onClick }: { mode: ThemeMode; active: boolean; onClick: () => void }) {
   const light = { bg: '#f4f6f8', side: '#ffffff', card: '#ffffff', line: '#e6eaee' }
@@ -106,7 +105,7 @@ function Preferences() {
 }
 
 function Profile() {
-  const { me, adapter, setMe } = useAuth()
+  const { me, adapter, setMe, roleNames } = useAuth()
   const demoDone = useDemoMessage()
   const profileOn = useAvailable('account.profileSave')
   const resetDemoOn = useAvailable('account.resetDemoData')
@@ -117,16 +116,16 @@ function Profile() {
     <Row gutter={[24, 24]}>
       <Col xs={24} lg={14}>
         <Space size={16} style={{ marginBottom: 16 }}>
-          <Avatar size={64} style={{ background: 'var(--p-primary)', fontSize: 26 }}>{me?.name?.[0]}</Avatar>
+          <Avatar size={64} style={{ background: 'var(--p-primary)', fontSize: 26 }}>{me?.user.name?.[0]}</Avatar>
           <div>
-            <Typography.Title level={4} style={{ margin: 0 }}>{me?.name}</Typography.Title>
-            <Typography.Text type="secondary">{me?.email}</Typography.Text>
+            <Typography.Title level={4} style={{ margin: 0 }}>{me?.user.name}</Typography.Title>
+            <Typography.Text type="secondary">{me?.user.email}</Typography.Text>
           </div>
-          {profileOn && <Button onClick={() => { profileForm.setFieldsValue({ name: me?.name }); setEditing(true) }}>Edit profile</Button>}
+          {profileOn && <Button onClick={() => { profileForm.setFieldsValue({ name: me?.user.name }); setEditing(true) }}>Edit profile</Button>}
         </Space>
         <Descriptions bordered size="small" column={1} items={[
-          { label: 'Workspace', children: me?.tenant?.name },
-          { label: 'Role', children: <Tag color="gold">{me ? ROLE_LABEL[me.role] : ''}</Tag> },
+          { label: me?.kind === 'CLIENT' ? 'Firm' : 'Firm', children: me?.firm?.name ?? '-' },
+          { label: roleNames.length > 1 ? 'Roles' : 'Role', children: roleNames.length ? roleNames.map((r) => <Tag key={r} color="gold">{r}</Tag>) : me?.kind === 'CLIENT' ? 'Client' : '-' },
           { label: 'Identity provider', children: adapter.kind === 'entra' ? 'Microsoft Entra External ID' : 'Demo sign-in (local)' },
         ]} />
       </Col>
@@ -156,7 +155,7 @@ function Profile() {
           onFinish={async (v) => {
             setBusy(true)
             const saved = await demoApi.saveProfile(v)
-            if (me) setMe({ ...me, name: saved.name ?? v.name })
+            if (me) setMe({ ...me, user: { ...me.user, name: saved.user?.name ?? v.name } })
             setBusy(false)
             setEditing(false)
             demoDone('Profile saved for this session.')

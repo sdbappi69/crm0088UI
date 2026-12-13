@@ -1,30 +1,13 @@
-import type { Me, OnboardingRequest, Permission, ThemeMode, UserPreferences } from '../types'
-import type { BeMe, BeOnboardingRequest, BeUserPreferences } from './backend'
-import { clean, opt, str } from './common'
+import type { Me, Permission, ThemeMode, UserPreferences } from '../types'
+import type { BeMe, BeUserPreferences } from './backend'
 
+/** GET /me: Java null lists become empty lists. */
 export const fromMe = (m: BeMe): Me => ({
-  id: m.id,
-  name: m.name,
-  email: m.email,
-  role: m.role,
-  tenant: m.tenant
-    ? {
-        id: m.tenant.id,
-        name: m.tenant.name,
-        type: m.tenant.type,
-        plan: m.tenant.plan ?? 'FREE_TRIAL',
-        trialEndsOn: opt(m.tenant.trialEndsOn),
-        createdAt: m.tenant.createdAt,
-      }
-    : null,
+  ...m,
+  user: { ...m.user, roleIds: m.user.roleIds ?? [] },
   permissions: (m.permissions ?? []) as Permission[],
-})
-
-/** Matches TenancyService.OnboardingRequest; blanks are sent as null. */
-export const toOnboardingRequest = (r: OnboardingRequest): BeOnboardingRequest => ({
-  type: r.type,
-  legalName: str(clean(r.legalName)),
-  phone: clean(r.phone),
+  portalProfiles: m.portalProfiles ?? [],
+  supportSession: m.supportSession ?? null,
 })
 
 const THEMES: ThemeMode[] = ['light', 'dark', 'system']
@@ -38,9 +21,4 @@ export const fromPreferences = (p: BeUserPreferences): UserPreferences => ({
   dateFormat: DATE_FORMATS.includes(p.dateFormat as UserPreferences['dateFormat']) ? (p.dateFormat as UserPreferences['dateFormat']) : 'MM/DD/YYYY',
 })
 
-export const toPreferences = (p: UserPreferences): BeUserPreferences => ({
-  themeMode: p.themeMode,
-  compact: p.compact,
-  sidebarCollapsed: p.sidebarCollapsed,
-  dateFormat: p.dateFormat,
-})
+export const toPreferences = (p: UserPreferences): BeUserPreferences => ({ ...p })

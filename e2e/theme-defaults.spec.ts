@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { ADMIN, OWNER, signInAs, signOut, VIEWER } from './helpers/auth.ts'
+import { ADMIN, OWNER, signInAs, signOut, INTERN } from './helpers/auth.ts'
 
 /**
  * Theme defaults (mock mode). Preferences are per user (tax0088.prefs.<userId>); tax0088.prefs.active mirrors what is
@@ -17,7 +17,7 @@ async function pickTheme(page: Page, label: 'Light' | 'Dark' | 'System') {
 /** The debounced PUT /me/preferences reached the (mock) server. */
 async function savedOnServer(page: Page, email: string, mode: string) {
   await expect
-    .poll(() => page.evaluate((e) => JSON.parse(localStorage.getItem('tax0088.mock.server') ?? '{}').users?.[e]?.preferences?.themeMode, email), { timeout: 15_000 })
+    .poll(() => page.evaluate((e) => ((window as unknown as { __tax0088MockDb?: () => { users: { email: string; preferences?: { themeMode?: string } }[] } }).__tax0088MockDb?.().users.find((u) => u.email === e)?.preferences?.themeMode), email), { timeout: 15_000 })
     .toBe(mode)
 }
 
@@ -51,7 +51,7 @@ test('a choice stays with its user: sign-out and other users get System again', 
   await expect(theme(page)).toHaveAttribute('data-theme', 'light')
 
   // Another user on the same browser gets System, not the Owner's Dark.
-  await signInAs(page, VIEWER, { keepStorage: true })
+  await signInAs(page, INTERN, { keepStorage: true })
   await expect(theme(page)).toHaveAttribute('data-theme', 'light')
   await page.getByRole('button', { name: 'Theme' }).click()
   await expect(page.locator('.ant-dropdown-menu-item-selected')).toHaveText('System')
@@ -90,7 +90,7 @@ test('the old shared tax0088.prefs entry moves to the next user who signs in, th
   })
   await signInAs(page, OWNER, { keepStorage: true })
   const keys = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('tax0088.prefs')).sort())
-  expect(keys).toEqual(['tax0088.prefs.active', 'tax0088.prefs.u-demo'])
+  expect(keys).toEqual(['tax0088.prefs.active', 'tax0088.prefs.u-owner'])
   // The server's preferences (System for this user) win over the migrated local copy.
   await expect.poll(() => active(page)).toBe('system')
 })

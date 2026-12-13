@@ -33,16 +33,10 @@ function qs(values: Record<string, unknown>): string {
 }
 
 export const INTENTS: Record<string, IntentDef> = {
-  'dashboard.open': { routes: ['/dashboard'], permissions: ['DASHBOARD_VIEW'], path: () => '/dashboard' },
+  'dashboard.open': { routes: ['/dashboard'], permissions: [], path: () => '/dashboard' },
 
-  'notes.list': { routes: ['/notes'], permissions: ['NOTES_VIEW'], path: (p) => `/notes${qs({ q: p.query })}` },
-  'notes.new': { routes: ['/notes/new'], permissions: ['NOTES_EDIT'], path: () => '/notes/new' },
-  'notes.open': { routes: ['/notes/:id'], permissions: ['NOTES_VIEW'], path: (p) => (has(p.noteId) ? `/notes/${enc(p.noteId)}` : null) },
-  'notes.edit': { routes: ['/notes/:id/edit'], permissions: ['NOTES_EDIT'], path: (p) => (has(p.noteId) ? `/notes/${enc(p.noteId)}/edit` : null) },
-
-  'settings.open': { routes: ['/settings'], permissions: ['SETTINGS_VIEW'], path: (p) => `/settings${qs({ tab: p.tab })}` },
+  'settings.open': { routes: ['/settings'], permissions: [], path: (p) => `/settings${qs({ tab: p.tab })}` },
   'settings.ai': { routes: ['/settings'], permissions: ['AI_SETTINGS_MANAGE'], path: () => '/settings?tab=ai' },
-  'settings.team.invite': { routes: ['/settings'], permissions: ['TEAM_MANAGE'], path: () => '/settings?tab=team' },
 
   'account.profile': { routes: ['/account'], permissions: [], path: () => '/account' },
   'account.preferences': { routes: ['/account'], permissions: [], path: () => '/account?tab=preferences' },
@@ -56,14 +50,10 @@ export const INTENTS: Record<string, IntentDef> = {
  * The intent and params for where the user is, sent as chat context. Ids and enum values only: never text
  * from the page or the URL query (a search box can hold personal data).
  */
-export function contextFor(pattern: string | null, routeParams: Record<string, string>, tab: string | null): { intent: string | null; params: AssistantParams } {
+export function contextFor(pattern: string | null, _routeParams: Record<string, string>, tab: string | null): { intent: string | null; params: AssistantParams } {
   const t: AssistantParams = tab ? { tab } : {}
   switch (pattern) {
     case '/dashboard': return { intent: 'dashboard.open', params: {} }
-    case '/notes': return { intent: 'notes.list', params: {} }
-    case '/notes/new': return { intent: 'notes.new', params: {} }
-    case '/notes/:id': return { intent: 'notes.open', params: { noteId: routeParams.id } }
-    case '/notes/:id/edit': return { intent: 'notes.edit', params: { noteId: routeParams.id } }
     case '/settings': return { intent: 'settings.open', params: { ...t } }
     case '/account': return { intent: tab === 'preferences' ? 'account.preferences' : 'account.profile', params: {} }
     default: return { intent: null, params: {} }

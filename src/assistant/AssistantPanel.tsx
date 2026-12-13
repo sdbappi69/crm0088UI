@@ -85,21 +85,18 @@ function offered(list: AssistantSuggestion[] | undefined): AssistantSuggestion[]
 }
 
 /** Suggestion chips for where the user is, computed locally from the catalog. Only permitted ones. */
-function contextChips(intent: string | null, params: AssistantParams, byId: Map<string, AssistantCatalogEntry>): AssistantSuggestion[] {
+function contextChips(intent: string | null, _params: AssistantParams, byId: Map<string, AssistantCatalogEntry>): AssistantSuggestion[] {
   const chip = (label: string, intentId: string, p: AssistantParams = {}): AssistantSuggestion | null => {
     const e = byId.get(intentId)
     return e && e.permitted && e.available && intentAvailable(intentId, INTENTS[intentId]?.path?.(p)) ? { label, kind: 'INTENT', intent: intentId, params: p } : null
   }
   let list: (AssistantSuggestion | null)[]
   switch (intent) {
-    case 'notes.open':
-      list = [chip('Edit this note', 'notes.edit', { noteId: params.noteId }), chip('Back to notes', 'notes.list')]
-      break
-    case 'notes.list':
-      list = [chip('Write a new note', 'notes.new')]
+    case 'settings.open':
+      list = [chip('Back to the dashboard', 'dashboard.open')]
       break
     default:
-      list = [chip('Show my notes', 'notes.list'), chip('Write a new note', 'notes.new'), chip('Open settings', 'settings.open')]
+      list = [chip('Go to the dashboard', 'dashboard.open'), chip('Open settings', 'settings.open'), chip('Open my profile', 'account.profile')]
   }
   const out = list.filter((x): x is AssistantSuggestion => !!x)
   return out.length ? out : HELP_SUGGESTIONS
@@ -107,7 +104,7 @@ function contextChips(intent: string | null, params: AssistantParams, byId: Map<
 
 export default function AssistantPanel() {
   const a = useAssistant()
-  const { me } = useAuth()
+  const { me, roleNames } = useAuth()
   const screens = Grid.useBreakpoint()
   const isMobile = !screens.lg
   // 1200 px and up: the open panel docks and the page makes room for it (see .p-app-content in global.css).
@@ -144,8 +141,8 @@ export default function AssistantPanel() {
 
   const aiOn = !outage
   const catalog = useMemo(
-    () => catalogQ.data ?? (me ? catalogFor({ role: me.role, permissions: me.permissions, tenantType: me.tenant?.type ?? null }) : []),
-    [catalogQ.data, me],
+    () => catalogQ.data ?? (me ? catalogFor({ roleNames, permissions: me.permissions }) : []),
+    [catalogQ.data, me, roleNames],
   )
   const byId = useMemo(() => new Map(catalog.map((e) => [e.id, e])), [catalog])
 
@@ -201,7 +198,7 @@ export default function AssistantPanel() {
           const needed: Permission[] = [...def.permissions, ...permissionsForUrl(url)]
           const missing = needed.find((p) => !can([p]))
           if (missing) {
-            denied = deniedReason(me?.role ?? 'VIEWER', missing)
+            denied = deniedReason(roleNames, missing)
             break
           }
           // Guiding to a demo action (src/config/availability.ts) says so.
@@ -231,7 +228,7 @@ export default function AssistantPanel() {
         if (isMobile) a.collapse()
       }
     },
-    [a, byId, can, isMobile, location.pathname, location.search, me?.role, navigate, say, savePrefs],
+    [a, byId, can, isMobile, location.pathname, location.search, roleNames, navigate, say, savePrefs],
   )
 
   const local = useCallback(
@@ -305,7 +302,7 @@ export default function AssistantPanel() {
 
   const chips = contextChips(ctx.intent, ctx.params, byId)
   const last = a.messages[a.messages.length - 1]
-  const firstName = me?.name?.split(' ')[0] ?? ''
+  const firstName = me?.user.name?.split(' ')[0] ?? ''
 
   const header = (
     <div className="p-assist-head">

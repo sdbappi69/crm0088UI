@@ -37,6 +37,10 @@ interface AuthContextValue {
   signOut: () => Promise<void>
   resetPassword: (email?: string) => Promise<void>
   setMe: (me: Me) => void
+  /** Reload GET /me (after a support session starts, firm settings change, roles change). */
+  refreshMe: () => Promise<Me | null>
+  /** Names of the user's roles, for "Your role (...) can't ..." messages. */
+  roleNames: string[]
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -61,10 +65,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   /** Who the cached query data belongs to; a different user means the cache is dropped. */
   const cacheOwner = useRef<string | null>(null)
 
+  const [roleNames, setRoleNames] = useState<string[]>([])
+
   const setMe = useCallback((m: Me) => {
     setMeState(m)
-    setTenantId(m.tenant?.id ?? null)
+    setTenantId(m.supportSession?.firmId ?? null)
   }, [])
+
+  const refreshMe = useCallback(async () => {
+    try {
+      const m = await meApi.get()
+      setMe(m)
+      return m
+    } catch {
+      return null
+    }
+  }, [setMe])
+
+  // Role names for denial messages: fetched once per user for staff (GET /roles); clients and platform users have none.
+  useEffect(() => {
+    if (!me || me.kind !== 'STAFF' || !me.firm) {
+      setRoleNames([])
+      return
+    }
+    let alive = true
+    import('../features/admin/api')
+      .then(({ rolesApi }) => rolesApi.list())
+      .then((roles) => alive && setRoleNames(roles.filter((r) => me.user.roleIds.includes(r.id)).map((r) => r.name)))
+      .catch(() => undefined)
+    return () => {
+      alive = false
+    }
+  }, [me])
 
   const afterSignIn = useCallback(
     async (u: AuthUser | null) => {
@@ -132,7 +164,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       me,
       adapter,
       setMe,
-      signIn: async (input) => afterSignIn(await adapter.signIn(input)),
+      refreshMe,
+      roleNames,
+      signIn: async (input) => {
+        const u = await adapter.signIn(input)
+        try {
+          await afterSignIn(u)
+        } catch (e) {
+          // No account or not active (GET /me answered 403): do not keep a half-signed-in session.
+          await adapter.signOut()
+          cacheOwner.current = null
+          setUser(null)
+          setMeState(null)
+          setStatus('signedOut')
+          throw e
+        }
+      },
       signUp: async (input) => afterSignIn(await adapter.signUp(input)),
       resetPassword: (email) => adapter.resetPassword(email),
       signOut: async () => {
@@ -147,7 +194,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setStatus('signedOut')
       },
     }),
-    [status, user, me, adapter, afterSignIn, qc, setMe],
+    [status, user, me, adapter, afterSignIn, qc, setMe, refreshMe, roleNames],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

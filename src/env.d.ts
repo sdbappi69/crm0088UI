@@ -2,6 +2,8 @@
 
 interface ImportMetaEnv {
   readonly VITE_USE_MOCKS?: string
+  /** Keeps the e2e test hooks in a production build (playwright.config.ts only). */
+  readonly VITE_E2E_HOOKS?: string
   readonly VITE_API_BASE_URL?: string
   readonly VITE_AUTH_PROVIDER?: string
   readonly VITE_ENTRA_CLIENT_ID?: string

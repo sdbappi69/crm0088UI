@@ -340,3 +340,23 @@ body.p-assist-docked .p-app-content { margin-right: var(--p-assist-width); }
 @media (prefers-reduced-motion: reduce) {
   .p-app-content { transition: none; }
 }
+
+/* ---------- tax0088 shells ---------- */
+.p-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.p-bell-panel { width: min(360px, calc(100vw - 24px)); background: var(--p-surface, #fff); border: 1px solid var(--p-border); border-radius: 10px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14); overflow: hidden; }
+.p-bell-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--p-border); }
+.p-bell-list { list-style: none; margin: 0; padding: 0; max-height: 360px; overflow: auto; }
+.p-bell-item { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; text-align: left; border: 0; background: transparent; padding: 10px 14px; cursor: pointer; color: inherit; border-bottom: 1px solid var(--p-border); min-width: 0; }
+.p-bell-item:hover, .p-bell-item:focus-visible { background: var(--p-hover, rgba(13, 148, 136, 0.06)); }
+.p-bell-item.p-unread { border-inline-start: 3px solid var(--p-primary); }
+.p-bell-item > span { max-width: 100%; }
+.p-bell-foot { border-top: 1px solid var(--p-border); }
+.p-portal-header { gap: 16px; }
+.p-portal-content { max-width: 1100px; margin: 0 auto; }
+.p-has-bottom-nav { padding-bottom: 84px !important; }
+.p-bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(6, 1fr); background: var(--p-surface, #fff); border-top: 1px solid var(--p-border); padding-bottom: env(safe-area-inset-bottom); }
+.p-bottom-nav button { border: 0; background: transparent; color: var(--p-muted, #64748b); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 6px; font-size: 11px; min-height: 56px; cursor: pointer; }
+.p-bottom-nav button .anticon { font-size: 18px; }
+.p-bottom-nav button.active { color: var(--p-primary); font-weight: 600; }
+.p-placeholder-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.p-matrix-group > td { background: var(--p-bg-subtle, rgba(13, 148, 136, 0.05)) !important; }

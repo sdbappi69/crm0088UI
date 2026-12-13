@@ -1,4 +1,4 @@
-import type { AssistantCatalogEntry, AssistantParamType, Permission, Role, TenantType } from '../api/types'
+import type { AssistantCatalogEntry, AssistantParamType, Permission } from '../api/types'
 import { deniedReason } from '../mocks/permissions'
 import generated from './catalog.generated.json'
 
@@ -20,7 +20,7 @@ interface RawIntent {
  * The catalog for one user, shaped like GET /ai/assistant/catalog. Mock mode answers with it, and the panel
  * uses it when the backend catalog cannot be loaded (offline).
  */
-export function catalogFor(user: { role: Role; permissions: Permission[]; tenantType: TenantType | null }): AssistantCatalogEntry[] {
+export function catalogFor(user: { roleNames: string[]; permissions: Permission[] }): AssistantCatalogEntry[] {
   return (generated as RawIntent[]).map((i) => {
     const missing = (i.permissions as Permission[]).find((p) => !user.permissions.includes(p))
     const permitted = !missing
@@ -30,8 +30,8 @@ export function catalogFor(user: { role: Role; permissions: Permission[]; tenant
       description: i.description,
       examples: i.examples,
       permitted,
-      available: !i.tenantTypes.length || !user.tenantType || i.tenantTypes.includes(user.tenantType),
-      deniedReason: missing ? deniedReason(user.role, missing) : null,
+      available: true,
+      deniedReason: missing ? deniedReason(user.roleNames, missing) : null,
       params: i.params.map((p) => ({ ...p, type: p.type as AssistantParamType })),
       followUps: i.followUps,
       guide: permitted ? i.guide : null,

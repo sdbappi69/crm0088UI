@@ -1,0 +1,33 @@
+import { lazy } from 'react'
+
+/** Every routed page as its own chunk, so the first load stays small. */
+// Pages of later milestones are named exports of one module until they are built.
+const P = () => import('./placeholders')
+
+export const SignIn = lazy(() => import('./public/SignIn'))
+export const ForgotPassword = lazy(() => import('./public/ForgotPassword'))
+export const Dashboard = lazy(() => import('./dashboard/Dashboard'))
+export const Settings = lazy(() => import('./settings/Settings'))
+export const Account = lazy(() => import('./account/Account'))
+export const Employees = lazy(() => import('../features/employees/Employees'))
+export const EmployeeDetail = lazy(() => import('../features/employees/EmployeeDetail'))
+export const Notifications = lazy(() => import('../features/notifications/NotificationsPage'))
+export const Platform = lazy(() => import('./platform/Platform'))
+export const NotFound = lazy(() => import('./NotFound'))
+export const PlatformLayout = lazy(() => import('../layouts/PlatformLayout'))
+export const Clients = lazy(() => P().then((m) => ({ default: m.ClientsPage })))
+export const Engagements = lazy(() => P().then((m) => ({ default: m.EngagementsPage })))
+export const Tasks = lazy(() => P().then((m) => ({ default: m.TasksPage })))
+export const Documents = lazy(() => P().then((m) => ({ default: m.DocumentsPage })))
+export const Messages = lazy(() => P().then((m) => ({ default: m.MessagesPage })))
+export const Requests = lazy(() => P().then((m) => ({ default: m.RequestsPage })))
+export const Signatures = lazy(() => P().then((m) => ({ default: m.SignaturesPage })))
+export const Onboarding = lazy(() => P().then((m) => ({ default: m.OnboardingPage })))
+export const PortalHome = lazy(() => P().then((m) => ({ default: m.PortalHome })))
+export const PortalDocuments = lazy(() => P().then((m) => ({ default: m.PortalDocuments })))
+export const PortalRequests = lazy(() => P().then((m) => ({ default: m.PortalRequests })))
+export const PortalMessages = lazy(() => P().then((m) => ({ default: m.PortalMessages })))
+export const PortalSignatures = lazy(() => P().then((m) => ({ default: m.PortalSignatures })))
+export const PortalProfile = lazy(() => P().then((m) => ({ default: m.PortalProfilePage })))
+export const PortalOnboarding = lazy(() => P().then((m) => ({ default: m.PortalOnboarding })))
+export const PublicOnboarding = lazy(() => P().then((m) => ({ default: m.PublicOnboarding })))

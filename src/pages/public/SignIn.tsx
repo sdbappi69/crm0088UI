@@ -1,9 +1,10 @@
 import { useState } from 'react'
+import { IDLE_FLAG } from '../../features/session/IdleTimeout'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { Alert, App, Button, Checkbox, Divider, Form, Input, Select, Typography } from 'antd'
 import { LockOutlined, MailOutlined, WindowsFilled } from '@ant-design/icons'
 import { useAuth } from '../../auth/AuthProvider'
-import { DEMO_ROLE_USERS, DEMO_USER } from '../../mocks/seed'
+import { DEMO_USER, DEMO_USERS } from '../../mocks/demoUsers'
 import { useAvailable } from '../../config/availability'
 import { brand } from '../../config/brand'
 
@@ -16,13 +17,19 @@ export default function SignIn() {
   const [form] = Form.useForm()
   const resetOn = useAvailable('auth.passwordReset')
   const microsoftOn = useAvailable('auth.microsoftSignIn')
-  const from = (location.state as { from?: string } | null)?.from ?? '/dashboard'
+  const from = (location.state as { from?: string } | null)?.from
+  const [idleMinutes] = useState(() => {
+    const v = sessionStorage.getItem(IDLE_FLAG)
+    sessionStorage.removeItem(IDLE_FLAG)
+    return v
+  })
 
   const submit = async (values?: { email: string; password: string; remember?: boolean }) => {
     setLoading(true)
     try {
       await signIn(values)
-      navigate(from, { replace: true })
+      // Without a deep link, RedirectIfSignedIn sends each kind of user home (staff, portal or platform).
+      if (from) navigate(from, { replace: true })
     } catch (e) {
       message.error((e as Error).message)
     } finally {
@@ -35,7 +42,8 @@ export default function SignIn() {
       <Typography.Title level={2} style={{ marginBottom: 4, letterSpacing: '-0.02em' }}>
         Welcome back
       </Typography.Title>
-      <Typography.Paragraph type="secondary">Sign in to your {brand.name} workspace.</Typography.Paragraph>
+      <Typography.Paragraph type="secondary">Sign in to {brand.name}.</Typography.Paragraph>
+      {idleMinutes && <Alert type="warning" showIcon style={{ marginBottom: 16 }} title={`You were signed out after ${idleMinutes} minutes without activity.`} />}
 
       {adapter.interaction === 'redirect' ? (
         <Button type="primary" size="large" block icon={<WindowsFilled />} loading={loading} onClick={() => submit()}>
@@ -48,24 +56,21 @@ export default function SignIn() {
             showIcon
             style={{ marginBottom: 20 }}
             title="Demo mode"
-            description="Any email and password works. Pick a demo role to see what each role can do; a new email starts a new workspace."
+            description="Any password works. Pick a demo user to see what each role, a client or the platform administrator can do."
           />
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16, flexWrap: 'wrap' }}>
             <Typography.Text type="secondary">Demo as:</Typography.Text>
             <Select
               aria-label="Demo role"
               size="small"
-              style={{ width: 190 }}
+              style={{ width: 280 }}
               defaultValue={DEMO_USER.email}
               onChange={(email: string) => form.setFieldValue('email', email)}
-              options={[
-                { value: DEMO_USER.email, label: 'Role: Owner' },
-                ...DEMO_ROLE_USERS.map((u) => ({ value: u.email, label: `Role: ${u.name.replace('Demo ', '')}` })),
-              ]}
+              options={DEMO_USERS.map((u) => ({ value: u.email, label: `${u.label}: ${u.name}` }))}
             />
           </div>
           <Form form={form} layout="vertical" requiredMark={false} onFinish={submit} initialValues={{ email: DEMO_USER.email, password: 'demo-password', remember: true }}>
-            <Form.Item name="email" label="Work email" rules={[{ required: true, type: 'email', message: 'Enter a valid email' }]}>
+            <Form.Item name="email" label="Email" rules={[{ required: true, type: 'email', message: 'Enter a valid email' }]}>
               <Input size="large" prefix={<MailOutlined className="p-muted" />} autoComplete="email" />
             </Form.Item>
             <Form.Item
@@ -108,8 +113,8 @@ export default function SignIn() {
         </>
       )}
 
-      <Typography.Paragraph style={{ marginTop: 24, textAlign: 'center' }}>
-        New to {brand.name}? <Link to="/signup">Create a free account</Link>
+      <Typography.Paragraph type="secondary" style={{ marginTop: 24, textAlign: 'center', fontSize: 13 }}>
+        Accounts are created by your firm. Clients join through the invitation link in their email.
       </Typography.Paragraph>
     </div>
   )

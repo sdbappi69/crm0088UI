@@ -16,15 +16,21 @@ const FLAGS_OFF_URL = `http://localhost:${UI_PORT + 11}`
 const LIVE_URL = `http://localhost:${UI_PORT + 12}`
 
 const server = (port: number, env: Record<string, string>) => ({
-  command: `npm run dev -- --port ${port} --strictPort --bypass-lock`,
+  // A production build served by vite preview: far lighter than a dev server under parallel load, and it is
+  // what users get. VITE_E2E_HOOKS keeps the test hooks (request log, mock store) in this build only.
+  command: `npx vite build --outDir node_modules/.e2e-dist-${port} --emptyOutDir --logLevel warn && npx vite preview --outDir node_modules/.e2e-dist-${port} --port ${port} --strictPort --bypass-lock`,
   url: `http://localhost:${port}`,
   reuseExistingServer: !process.env.CI,
-  env: { VITE_AUTH_PROVIDER: 'mock', VITE_DASHBOARD_REFRESH_MS: '1500', E2E_VITE_CACHE_DIR: `node_modules/.vite-e2e-${port}`, ...env },
+  timeout: 240_000,
+  env: { VITE_AUTH_PROVIDER: 'mock', VITE_DASHBOARD_REFRESH_MS: '1500', VITE_E2E_HOOKS: 'true', ...env },
 })
 
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
+  // Three Vite dev servers share the machine: keep the load bounded and give first-time chunk compiles room.
+  workers: 2,
+  expect: { timeout: 10_000 },
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: MOCK_URL,
@@ -43,7 +49,7 @@ export default defineConfig({
     },
     {
       name: 'mobile',
-      testMatch: /notes\.spec\.ts/,
+      testMatch: /(foundation|portal|mobile)\.spec\.ts/,
       use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
     },
     {

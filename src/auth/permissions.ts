@@ -1,11 +1,12 @@
 import { createElement, Fragment, type ReactNode } from 'react'
 import type { Permission } from '../api/types'
-import { allowedRolesPhrase, deniedReason } from '../mocks/permissions'
+import { allowedRolesPhrase, deniedReason, PERMISSION_VERB } from '../mocks/permissions'
 import { useAuth } from './AuthProvider'
 
 /**
  * Permission checks for the UI. The backend enforces every permission; the UI only hides or disables what the
- * user cannot do, so nobody is offered a button that ends in a 403. Permissions come from GET /me.
+ * user cannot do, so nobody is offered a button that ends in a 403. Permissions come from GET /me (the union of
+ * the user's roles).
  */
 
 export function useCan(p: Permission): boolean {
@@ -18,7 +19,12 @@ export function useCanAll(ps: readonly Permission[]): boolean {
   return ps.every((p) => !!me?.permissions?.includes(p))
 }
 
-/** A checker for code that tests several permissions (menus, chips). */
+export function useCanAny(ps: readonly Permission[]): boolean {
+  const { me } = useAuth()
+  return ps.some((p) => !!me?.permissions?.includes(p))
+}
+
+/** A checker for code that tests several permissions (menus, chips): true when every one is held. */
 export function usePermissionCheck(): (ps: readonly Permission[]) => boolean {
   const { me } = useAuth()
   const held = me?.permissions ?? []
@@ -31,16 +37,15 @@ export function useMissing(ps: readonly Permission[]): Permission | null {
   return ps.find((p) => !me?.permissions?.includes(p)) ?? null
 }
 
-/** Tooltip for a disabled control: "Needs the role of Owner, Admin or Manager." */
+/** Tooltip for a disabled control: "Needs a role that can delete documents (by default: Firm owner)." */
 export function neededRoleText(p: Permission): string {
-  const who = allowedRolesPhrase(p)
-  return who === 'Any signed-in user' ? 'Not available for your account.' : `Needs the role of ${who.replace(/^An /, '')}.`
+  return `Needs a role that can ${PERMISSION_VERB[p]} (by default: ${allowedRolesPhrase(p).replace(/^A /, '')}).`
 }
 
-/** "Your role (Viewer) can't add, edit or delete notes. An Owner, Admin or Manager can." */
+/** "Your role (Intern) can't delete documents. A Firm owner can." */
 export function useDeniedReason(): (p: Permission) => string {
-  const { me } = useAuth()
-  return (p) => deniedReason(me?.role ?? 'VIEWER', p)
+  const { roleNames } = useAuth()
+  return (p) => deniedReason(roleNames, p)
 }
 
 /** Renders children only when the user holds permission p (or every permission in p). */

@@ -14,25 +14,18 @@ test('the brand comes from the build settings', async ({ page }) => {
   expect(primary).toBe('#1d4ed8')
 })
 
-test('VITE_AI_ENABLED=false: no AI anywhere, and no AI requests, even with a workspace key', async ({ page }) => {
-  // Record every API call (mock or live) from the first page load on.
+test('VITE_AI_ENABLED=false: no AI anywhere, and no AI requests', async ({ page }) => {
   await page.addInitScript(() => ((window as Window & { __tax0088Requests?: unknown[] }).__tax0088Requests = []))
   await signInAs(page, OWNER)
   await expect(page.getByRole('button', { name: 'Acme Desk AI', exact: true })).toHaveCount(0)
   await page.keyboard.press('Control+k')
   await expect(page.locator('section.p-assist')).toHaveCount(0)
-  // In-app navigation from here on, so the request log covers every page.
-  const menu = page.locator('.ant-layout-sider')
-  await menu.getByRole('menuitem', { name: 'Notes' }).click()
-  await page.getByRole('link', { name: 'Welcome to Tax0088' }).click()
-  await expect(page.getByRole('heading', { name: 'Welcome to Tax0088' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Summarize' })).toHaveCount(0)
-  await menu.getByRole('menuitem', { name: 'Settings' }).click()
-  await expect(page.getByRole('tab', { name: 'Workspace' })).toBeVisible()
+  await page.getByRole('menu', { name: 'Main menu' }).getByRole('menuitem', { name: 'Settings' }).click()
+  await expect(page.getByRole('tab', { name: 'Firm' })).toBeVisible()
   await expect(page.getByRole('tab', { name: 'AI', exact: true })).toHaveCount(0)
   await expect(page.locator('.p-ai-tag, .p-ai-icon, .p-ai-panel')).toHaveCount(0)
   const calls = (await recorded(page)).map((r) => r.path)
-  expect(calls.some((p) => p.startsWith('/notes'))).toBe(true)
+  expect(calls.some((p) => p.startsWith('/settings/firm'))).toBe(true)
   expect(calls.filter((p) => p.startsWith('/ai') || p.startsWith('/settings/ai'))).toEqual([])
 })
 

@@ -1,70 +1,26 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router'
-import { AutoComplete, Avatar, Button, Drawer, Dropdown, Grid, Input, Layout, Menu, Skeleton, Space, Tag, Tooltip } from 'antd'
-import {
-  LogoutOutlined,
-  MenuFoldOutlined,
-  MenuOutlined,
-  MenuUnfoldOutlined,
-  SearchOutlined,
-  SettingOutlined,
-  SkinOutlined,
-  UserOutlined,
-} from '@ant-design/icons'
-import dayjs from 'dayjs'
+import { Avatar, Button, Drawer, Dropdown, Grid, Layout, Menu, Skeleton, Space, Tooltip } from 'antd'
+import { LogoutOutlined, MenuFoldOutlined, MenuOutlined, MenuUnfoldOutlined, SettingOutlined, SkinOutlined, UserOutlined } from '@ant-design/icons'
 import { Logo } from '../components/Logo'
 import { ThemeSwitcher } from '../components/ThemeSwitcher'
 import { useAuth } from '../auth/AuthProvider'
 import { usePrefs } from '../theme/PreferencesProvider'
 import { buildNav, selectedKey } from './nav'
-import { usePermissionCheck } from '../auth/permissions'
 import { AssistantProvider } from '../assistant/AssistantProvider'
-import { assistantBridge } from '../assistant/bridge'
 import { clearAssistantSessions } from '../assistant/session'
 import { useAiActive } from '../ai/useAiActive'
-import { AiIcon } from '../components/Ai'
-import { ASSISTANT_NAME } from '../config/brand'
+import { useTerms } from '../features/terms/useTerm'
+import { NotificationBell } from '../features/notifications/NotificationBell'
+import { IdleTimeout } from '../features/session/IdleTimeout'
+import { SupportBanner } from './SupportBanner'
+import { canOpenUrl } from '../auth/routePermissions'
 
 const { Sider, Header, Content } = Layout
 
-/** Header search: Enter searches notes; the last option hands the text to the assistant. */
-function HeaderSearch() {
-  const navigate = useNavigate()
-  // "Ask <name> AI" only while the assistant is active (its feature flag includes AI_USE).
-  const canAsk = useAiActive('assistant')
-  const [value, setValue] = useState('')
-  const q = value.trim()
-  const options = q
-    ? [
-        { value: 'search', label: `Search notes for "${q}"` },
-        ...(canAsk ? [{ value: 'ask', label: <span><AiIcon /> Ask {ASSISTANT_NAME}: {q}</span> }] : []),
-      ]
-    : []
-  // The header sets a 64px line-height; reset it so the search box keeps the normal input height.
-  return (
-    <div className="p-hide-mobile" style={{ lineHeight: 'normal', display: 'flex', alignItems: 'center' }}>
-    <AutoComplete
-      value={value}
-      options={options}
-      onChange={(v: string) => setValue(v)}
-      onSelect={(key: string) => {
-        if (key === 'ask') assistantBridge.ask?.(q)
-        else navigate(`/notes?q=${encodeURIComponent(q)}`)
-        setValue('')
-      }}
-      style={{ width: 320, maxWidth: 320 }}
-      popupMatchSelectWidth={360}
-    >
-      <Input prefix={<SearchOutlined className="p-muted" />} placeholder="Search notes" aria-label="Search" />
-    </AutoComplete>
-    </div>
-  )
-}
-
 /**
- * The signed-in shell. The assistant mounts next to it (above the Outlet, so the chat survives navigation),
- * only while AI and the assistant feature are active. When AI turns off, the chat unmounts and its saved
- * conversation is cleared.
+ * The signed-in staff shell: menu exactly as X1 (items the user cannot open are hidden), global client search,
+ * notifications bell, user menu, idle timeout. The assistant mounts only while AI is active (never in Phase 1).
  */
 export function AppLayout() {
   const { me } = useAuth()
@@ -77,7 +33,8 @@ export function AppLayout() {
   return (
     <>
       <AppShell />
-      {assistantOn && <AssistantProvider key={me?.id ?? 'anon'} />}
+      <IdleTimeout />
+      {assistantOn && <AssistantProvider key={me?.user.id ?? 'anon'} />}
     </>
   )
 }
@@ -90,18 +47,19 @@ function AppShell() {
   const { me, signOut } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
+  const t = useTerms()
   const collapsed = prefs.sidebarCollapsed
-  const can = usePermissionCheck()
-  const canSearch = can(['NOTES_VIEW'])
-  const items = buildNav(can)
+  const held = me?.permissions ?? []
+  const items = buildNav(held, t)
   const selected = selectedKey(location.pathname)
-  const trialDays = me?.tenant?.trialEndsOn ? Math.max(0, dayjs(me.tenant.trialEndsOn).diff(dayjs(), 'day')) : null
+  const firmName = me?.firm?.name
 
   const menu = (
     <Menu
       mode="inline"
       items={items}
       selectedKeys={[selected]}
+      aria-label="Main menu"
       onClick={({ key }) => {
         navigate(key)
         setDrawerOpen(false)
@@ -117,16 +75,16 @@ function AppShell() {
         disabled: true,
         label: (
           <div style={{ padding: '4px 0', maxWidth: 240 }}>
-            <div style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{me?.name}</div>
-            <div className="p-muted" style={{ fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{me?.email}</div>
-            {me?.tenant?.name && <div className="p-muted" style={{ fontSize: 12, whiteSpace: 'normal' }}>{me.tenant.name}</div>}
+            <div style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{me?.user.name}</div>
+            <div className="p-muted" style={{ fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{me?.user.email}</div>
+            {firmName && <div className="p-muted" style={{ fontSize: 12, whiteSpace: 'normal' }}>{firmName}</div>}
           </div>
         ),
       },
       { type: 'divider' as const },
       { key: '/account', icon: <UserOutlined />, label: 'Profile' },
       { key: '/account?tab=preferences', icon: <SkinOutlined />, label: 'UI preferences' },
-      { key: '/settings', icon: <SettingOutlined />, label: 'Workspace settings' },
+      ...(canOpenUrl('/settings', held) ? [{ key: '/settings', icon: <SettingOutlined />, label: 'Firm settings' }] : []),
       { type: 'divider' as const },
       { key: 'signout', icon: <LogoutOutlined />, label: 'Sign out', danger: true },
     ],
@@ -152,63 +110,54 @@ function AppShell() {
             <div className="p-sider-logo p-clickable" onClick={() => navigate('/dashboard')}>
               <Logo size={30} showText={!collapsed} />
             </div>
-            <div style={{ flex: 1 }}>{menu}</div>
-            {!collapsed && trialDays !== null && (
-              <div className="p-sider-footer">
-                <Tag color="cyan" style={{ marginBottom: 6 }}>Free trial</Tag>
-                <div className="p-muted" style={{ fontSize: 12 }}>{trialDays} days left. No card needed.</div>
+            <nav style={{ flex: 1 }}>{menu}</nav>
+            {!collapsed && firmName && (
+              <div className="p-sider-footer p-muted" style={{ fontSize: 12 }}>
+                {firmName}
               </div>
             )}
           </div>
         </Sider>
       )}
       <Drawer open={isMobile && drawerOpen} onClose={() => setDrawerOpen(false)} placement="left" size={280} styles={{ body: { padding: 0 } }} title={<Logo size={28} />}>
-        {menu}
+        <nav>{menu}</nav>
       </Drawer>
       <Layout>
+        <SupportBanner />
         <Header className="p-header">
           {isMobile ? (
             <Button type="text" icon={<MenuOutlined />} onClick={() => setDrawerOpen(true)} aria-label="Open menu" />
           ) : (
             <Tooltip title={collapsed ? 'Expand menu' : 'Collapse menu'}>
-              <Button
-                type="text"
-                icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-                onClick={() => save({ sidebarCollapsed: !collapsed })}
-                aria-label="Toggle menu"
-              />
+              <Button type="text" icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />} onClick={() => save({ sidebarCollapsed: !collapsed })} aria-label="Toggle menu" />
             </Tooltip>
           )}
           {isMobile && <Logo size={26} showText={!!screens.sm} />}
-          {!isMobile && canSearch && <HeaderSearch />}
           <div className="p-header-spacer" />
           <Space size={4}>
+            <NotificationBell allLink="/notifications" />
             <ThemeSwitcher />
             <Dropdown menu={userMenu} trigger={['click']} placement="bottomRight">
               <Button type="text" style={{ height: 40, paddingInline: 6 }} aria-label="Account menu">
                 <Space size={8}>
-                  <Avatar size={30} style={{ background: 'var(--p-primary)' }}>{me?.name?.[0] ?? 'U'}</Avatar>
+                  <Avatar size={30} style={{ background: 'var(--p-primary)' }}>{me?.user.name?.[0] ?? 'U'}</Avatar>
                   {screens.xl && (
-                    <Tooltip title={me?.tenant?.name} placement="bottomLeft">
-                      <span style={{ textAlign: 'left', lineHeight: 1.2, display: 'inline-block', maxWidth: 220, verticalAlign: 'middle' }}>
-                        <span style={{ display: 'block', fontWeight: 600, fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{me?.name}</span>
-                        <span className="p-muted" style={{ display: 'block', fontSize: 11, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{me?.tenant?.name}</span>
-                      </span>
-                    </Tooltip>
+                    <span style={{ textAlign: 'left', lineHeight: 1.2, display: 'inline-block', maxWidth: 220, verticalAlign: 'middle' }}>
+                      <span style={{ display: 'block', fontWeight: 600, fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{me?.user.name}</span>
+                      <span className="p-muted" style={{ display: 'block', fontSize: 11, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{firmName}</span>
+                    </span>
                   )}
                 </Space>
               </Button>
             </Dropdown>
           </Space>
         </Header>
-        {/* Makes room for the docked assistant panel (body.p-assist-docked, 1200 px and up). */}
         <Content className="p-app-content">
-          <div className="p-content">
-            {/* React Router runs navigations as transitions, so this shows on a first load only, never in place of the current page. */}
+          <main className="p-content" id="main">
             <Suspense fallback={<Skeleton className="p-route-fallback" active paragraph={{ rows: 8 }} />}>
               <Outlet />
             </Suspense>
-          </div>
+          </main>
         </Content>
       </Layout>
     </Layout>

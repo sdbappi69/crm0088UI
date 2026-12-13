@@ -1,48 +1,54 @@
+import type { ReactNode } from 'react'
 import type { MenuProps } from 'antd'
-import { AppstoreOutlined, FileTextOutlined, SettingOutlined } from '@ant-design/icons'
-import { permissionsForUrl } from '../auth/routePermissions'
+import {
+  AppstoreOutlined,
+  BellOutlined,
+  CheckSquareOutlined,
+  EditOutlined,
+  FileSearchOutlined,
+  FolderOpenOutlined,
+  IdcardOutlined,
+  MessageOutlined,
+  ProjectOutlined,
+  SettingOutlined,
+  TeamOutlined,
+  UserAddOutlined,
+} from '@ant-design/icons'
+import { canOpenUrl } from '../auth/routePermissions'
 import { unavailableKeyForUrl } from '../config/availability'
-import type { Permission } from '../api/types'
+import type { Permission, Terminology } from '../api/types'
 
 type Item = NonNullable<MenuProps['items']>[number]
 
-/** Drops items the user cannot open (src/auth/routePermissions.ts), then groups left empty. */
-function prune(items: Item[], can: (ps: Permission[]) => boolean): Item[] {
-  const out: Item[] = []
-  for (const it of items) {
-    if (!it) continue
-    if ('type' in it && it.type === 'group') {
-      const children = prune((it.children ?? []) as Item[], can)
-      if (children.length) out.push({ ...it, children } as Item)
-    } else if ('key' in it && typeof it.key === 'string' && it.key.startsWith('/')) {
-      // Hidden without permission, and when the page is not available (src/config/availability.ts).
-      if (can(permissionsForUrl(it.key)) && !unavailableKeyForUrl(it.key)) out.push(it)
-    } else out.push(it)
-  }
-  return out
-}
+/** The staff menu in the exact order of X1. Client and engagement labels follow the firm's terminology (D8). */
+export const NAV_ORDER = ['/dashboard', '/clients', '/engagements', '/tasks', '/documents', '/messages', '/requests', '/signatures', '/onboarding', '/employees', '/notifications', '/settings'] as const
 
-/** The menu for this user. Add one line per module page. */
-export function buildNav(can: (ps: Permission[]) => boolean = () => true): MenuProps['items'] {
-  return prune(navItems(), can)
-}
-
-function navItems(): Item[] {
+export function navItems(t: Pick<Terminology, 'clients' | 'engagements'>): { key: (typeof NAV_ORDER)[number]; label: string; icon: ReactNode }[] {
   return [
-    { key: '/dashboard', icon: <AppstoreOutlined />, label: 'Dashboard' },
-    {
-      type: 'group',
-      label: 'Workspace',
-      children: [{ key: '/notes', icon: <FileTextOutlined />, label: 'Notes' }],
-    },
-    { type: 'divider' },
-    { key: '/settings', icon: <SettingOutlined />, label: 'Settings' },
+    { key: '/dashboard', label: 'Dashboard', icon: <AppstoreOutlined /> },
+    { key: '/clients', label: t.clients, icon: <TeamOutlined /> },
+    { key: '/engagements', label: t.engagements, icon: <ProjectOutlined /> },
+    { key: '/tasks', label: 'My Tasks', icon: <CheckSquareOutlined /> },
+    { key: '/documents', label: 'Documents', icon: <FolderOpenOutlined /> },
+    { key: '/messages', label: 'Messages', icon: <MessageOutlined /> },
+    { key: '/requests', label: 'Document Requests', icon: <FileSearchOutlined /> },
+    { key: '/signatures', label: 'E-Signatures', icon: <EditOutlined /> },
+    { key: '/onboarding', label: 'Onboarding', icon: <UserAddOutlined /> },
+    { key: '/employees', label: 'Employees', icon: <IdcardOutlined /> },
+    { key: '/notifications', label: 'Notifications', icon: <BellOutlined /> },
+    { key: '/settings', label: 'Settings', icon: <SettingOutlined /> },
   ]
 }
 
-const order = ['/notes', '/settings', '/account', '/dashboard']
+/** The menu for this user: items they cannot open are hidden (src/auth/routePermissions.ts). */
+export function buildNav(held: readonly Permission[], t: Pick<Terminology, 'clients' | 'engagements'>): Item[] {
+  return navItems(t)
+    .filter((i) => canOpenUrl(i.key, held) && !unavailableKeyForUrl(i.key))
+    .map((i) => ({ key: i.key, icon: i.icon, label: i.label }))
+}
 
 /** Which menu item to highlight for a given URL. */
 export function selectedKey(pathname: string) {
-  return order.find((k) => pathname.startsWith(k)) ?? '/dashboard'
+  return NAV_ORDER.find((k) => pathname === k || pathname.startsWith(`${k}/`)) ?? '/dashboard'
 }
+

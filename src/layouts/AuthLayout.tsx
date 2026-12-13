@@ -1,17 +1,16 @@
 import { Outlet, Link } from 'react-router'
 import { Typography } from 'antd'
-import { FileTextOutlined, SafetyCertificateOutlined, TeamOutlined } from '@ant-design/icons'
+import { FolderOpenOutlined, ProjectOutlined, SafetyCertificateOutlined, TeamOutlined } from '@ant-design/icons'
 import { Logo } from '../components/Logo'
 import { ThemeSegmented } from '../components/ThemeSwitcher'
-import { AiIcon } from '../components/Ai'
 import { brand } from '../config/brand'
 
-/** The sign-in side panel. Replace these lines with what your product does. */
+/** The sign-in side panel. */
 const features = [
-  { icon: <TeamOutlined />, title: 'Workspaces and roles', text: 'Owners, Admins, Managers and Viewers, each with clear permissions.' },
-  { icon: <FileTextOutlined />, title: 'Ready-made modules', text: 'Notes shows the pattern: list, form, search, audit and tests.' },
-  { icon: <AiIcon size={16} />, title: 'Optional AI assistant', text: 'Bring your own OpenAI key, or switch AI off completely.' },
-  { icon: <SafetyCertificateOutlined />, title: 'Secure by default', text: 'Encrypted secrets, permission checks on every call and an audit trail.' },
+  { icon: <TeamOutlined />, title: 'Clients and portal', text: 'One record per client, with a secure portal for documents, requests, messages and signatures.' },
+  { icon: <FolderOpenOutlined />, title: 'Documents', text: 'Year folders, versions, previews and internal files clients never see.' },
+  { icon: <ProjectOutlined />, title: 'Workflow', text: 'Engagements move through stages with checklists, reviews and a full history.' },
+  { icon: <SafetyCertificateOutlined />, title: 'Secure by default', text: 'Roles you control, masked tax ids and an audit trail of every action.' },
 ]
 
 export function AuthLayout() {
@@ -26,7 +25,7 @@ export function AuthLayout() {
             Welcome to {brand.name}.
           </Typography.Title>
           <p className="p-auth-quote" style={{ marginBottom: 28 }}>
-            Sign in to your workspace.
+            Your firm's client work in one place.
           </p>
           {features.map((f) => (
             <div key={f.title} className="p-auth-feature">

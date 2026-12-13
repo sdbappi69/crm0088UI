@@ -1,48 +1,19 @@
 /**
- * Response and request shapes of the Spring Boot API where they differ from the frontend types, copied from the
- * Java records in ../tax0088API/src/main/java/com/tax0088. Java null arrives as JSON null, so optional strings
- * are `string | null`. Only the adapters in this folder use these types; screens keep using src/api/types.ts.
+ * Response shapes of the Spring Boot API where Java null can arrive in place of an array or object. Only the
+ * adapters in this folder use these types; screens keep using src/api/types.ts.
  */
+import type { Me } from '../types'
 
 export type N<T> = T | null
 
-/* ---------- tenancy (TenancyService) ---------- */
-export interface BeTenant {
-  id: string
-  name: string
-  type: 'FIRM' | 'BUSINESS'
-  plan: N<string>
-  trialEndsOn: N<string>
-  createdAt: string
-}
-export interface BeMe {
-  id: string
-  name: string
-  email: string
-  role: 'OWNER' | 'ADMIN' | 'MANAGER' | 'VIEWER'
-  tenant: N<BeTenant>
+export interface BeMe extends Omit<Me, 'portalProfiles' | 'permissions' | 'user'> {
+  user: Omit<Me['user'], 'roleIds'> & { roleIds: N<string[]> }
   permissions: N<string[]>
-}
-export interface BeOnboardingRequest {
-  type: 'FIRM' | 'BUSINESS'
-  legalName: string
-  phone?: string
+  portalProfiles: N<Me['portalProfiles']>
 }
 export interface BeUserPreferences {
   themeMode: N<string>
   compact: boolean
   sidebarCollapsed: boolean
   dateFormat: N<string>
-}
-
-/* ---------- notes (NoteDtos) ---------- */
-export interface BeNote {
-  id: string
-  title: string
-  body: N<string>
-  tags: N<string[]>
-  createdByName: N<string>
-  updatedByName: N<string>
-  createdAt: string
-  updatedAt: string
 }

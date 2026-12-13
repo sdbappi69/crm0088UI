@@ -5,137 +5,17 @@
     "description": "Go to the main dashboard.",
     "examples": [
       "go to the dashboard",
-      "home",
-      "show my overview"
+      "home"
     ],
-    "permissions": [
-      "DASHBOARD_VIEW"
-    ],
+    "permissions": [],
     "tenantTypes": [],
     "params": [],
     "guide": [
-      "The dashboard shows a summary of your workspace and your most recent notes."
+      "The dashboard shows your open tasks, reviews and messages."
     ],
     "highlights": [],
     "followUps": [
-      "notes.list"
-    ]
-  },
-  {
-    "id": "notes.list",
-    "title": "View notes",
-    "description": "Open the list of notes, optionally searching for text.",
-    "examples": [
-      "show my notes",
-      "open notes",
-      "search notes for onboarding"
-    ],
-    "permissions": [
-      "NOTES_VIEW"
-    ],
-    "tenantTypes": [],
-    "params": [
-      {
-        "name": "query",
-        "type": "TEXT",
-        "required": false,
-        "values": null
-      }
-    ],
-    "guide": [
-      "Type in the search box to filter notes by title, text or tag."
-    ],
-    "highlights": [
-      "notes.search"
-    ],
-    "followUps": [
-      "notes.new"
-    ]
-  },
-  {
-    "id": "notes.new",
-    "title": "Write a new note",
-    "description": "Open the new note form.",
-    "examples": [
-      "new note",
-      "write a note",
-      "add a note"
-    ],
-    "permissions": [
-      "NOTES_EDIT"
-    ],
-    "tenantTypes": [],
-    "params": [],
-    "guide": [
-      "Enter a title, the note text and optional tags.",
-      "Select Save to create the note."
-    ],
-    "highlights": [
-      "notes.form",
-      "notes.save"
-    ],
-    "followUps": [
-      "notes.list"
-    ]
-  },
-  {
-    "id": "notes.open",
-    "title": "Open a note",
-    "description": "Open a specific note.",
-    "examples": [
-      "open the onboarding note",
-      "show that note"
-    ],
-    "permissions": [
-      "NOTES_VIEW"
-    ],
-    "tenantTypes": [],
-    "params": [
-      {
-        "name": "noteId",
-        "type": "NOTE_ID",
-        "required": true,
-        "values": null
-      }
-    ],
-    "guide": [
-      "The note shows its text, tags and who changed it last."
-    ],
-    "highlights": [],
-    "followUps": [
-      "notes.edit",
-      "notes.list"
-    ]
-  },
-  {
-    "id": "notes.edit",
-    "title": "Edit a note",
-    "description": "Open a note in the editor.",
-    "examples": [
-      "edit the onboarding note",
-      "change that note"
-    ],
-    "permissions": [
-      "NOTES_EDIT"
-    ],
-    "tenantTypes": [],
-    "params": [
-      {
-        "name": "noteId",
-        "type": "NOTE_ID",
-        "required": true,
-        "values": null
-      }
-    ],
-    "guide": [
-      "Change the title, text or tags, then select Save."
-    ],
-    "highlights": [
-      "notes.form",
-      "notes.save"
-    ],
-    "followUps": [
-      "notes.open"
+      "settings.open"
     ]
   },
   {
@@ -145,11 +25,9 @@
     "examples": [
       "open settings",
       "show the audit log",
-      "users and roles"
+      "roles"
     ],
-    "permissions": [
-      "SETTINGS_VIEW"
-    ],
+    "permissions": [],
     "tenantTypes": [],
     "params": [
       {
@@ -157,29 +35,27 @@
         "type": "ENUM",
         "required": false,
         "values": [
-          "workspace",
-          "team",
+          "firm",
+          "roles",
           "audit",
           "ai"
         ]
       }
     ],
     "guide": [
-      "Use the tabs for the workspace, users and roles, the audit log and AI."
+      "Use the tabs for the firm, roles, the audit log and AI."
     ],
     "highlights": [],
     "followUps": [
-      "settings.ai",
-      "settings.team.invite"
+      "settings.ai"
     ]
   },
   {
     "id": "settings.ai",
     "title": "Open AI settings",
-    "description": "Manage the workspace's AI key, model and features.",
+    "description": "Manage the firm's AI key, model and features.",
     "examples": [
       "open AI settings",
-      "add openai key",
       "set up AI"
     ],
     "permissions": [
@@ -199,29 +75,6 @@
     ]
   },
   {
-    "id": "settings.team.invite",
-    "title": "Invite a teammate",
-    "description": "Open the team invite form.",
-    "examples": [
-      "invite a new user",
-      "add a teammate"
-    ],
-    "permissions": [
-      "TEAM_MANAGE"
-    ],
-    "tenantTypes": [],
-    "params": [],
-    "guide": [
-      "Enter the person's name, email and role, then send the invite."
-    ],
-    "highlights": [
-      "settings.team.invite"
-    ],
-    "followUps": [
-      "settings.open"
-    ]
-  },
-  {
     "id": "account.profile",
     "title": "Open your profile",
     "description": "Open your account profile.",
@@ -233,7 +86,7 @@
     "tenantTypes": [],
     "params": [],
     "guide": [
-      "View your name, email and role."
+      "View your name, email and roles."
     ],
     "highlights": [],
     "followUps": [
@@ -267,8 +120,7 @@
     "description": "Switch between light, dark and system themes.",
     "examples": [
       "switch to dark mode",
-      "use light theme",
-      "dark mode"
+      "use light theme"
     ],
     "permissions": [],
     "tenantTypes": [],
@@ -298,8 +150,7 @@
     "description": "Explain what the assistant can help with.",
     "examples": [
       "what can you do",
-      "help",
-      "how do I use this"
+      "help"
     ],
     "permissions": [],
     "tenantTypes": [],

@@ -1,5 +1,5 @@
 import type { AuthAdapter, AuthUser, SignInInput, SignUpInput } from '../types'
-import { DEMO_ROLE_USERS, DEMO_USER } from '../../mocks/seed'
+import { DEMO_USER, DEMO_USERS } from '../../mocks/demoUsers'
 import { MOCK_SCHEMA_VERSION } from '../../mocks/version'
 
 const SESSION_KEY = 'tax0088.session'
@@ -36,7 +36,7 @@ export const mockAuthAdapter: AuthAdapter = {
   async signIn(input?: SignInInput) {
     await wait(500)
     const email = (input?.email || DEMO_USER.email).trim().toLowerCase()
-    const demo = [DEMO_USER, ...DEMO_ROLE_USERS].find((u) => u.email === email)
+    const demo = DEMO_USERS.find((u) => u.email === email)
     const name = demo ? demo.name : nameFromEmail(email)
     const session = { email, name, v: MOCK_SCHEMA_VERSION }
     // Keep me signed in: localStorage survives closing the browser; otherwise only this tab keeps the session.

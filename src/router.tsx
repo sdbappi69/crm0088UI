@@ -1,35 +1,57 @@
-import { lazy, Suspense, type ReactNode } from 'react'
+import { Suspense, type ReactNode } from 'react'
+import {
+  SignIn,
+  ForgotPassword,
+  Dashboard,
+  Settings,
+  Account,
+  Employees,
+  EmployeeDetail,
+  Notifications,
+  Platform,
+  NotFound,
+  PlatformLayout,
+  Clients,
+  Engagements,
+  Tasks,
+  Documents,
+  Messages,
+  Requests,
+  Signatures,
+  Onboarding,
+  PortalHome,
+  PortalDocuments,
+  PortalRequests,
+  PortalMessages,
+  PortalSignatures,
+  PortalProfile,
+  PortalOnboarding,
+  PublicOnboarding,
+} from './pages/lazyPages'
 import { createBrowserRouter, Navigate, Outlet } from 'react-router'
 import { AppLayout } from './layouts/AppLayout'
 import { AuthLayout } from './layouts/AuthLayout'
-import { RedirectIfSignedIn, RequireAuth } from './auth/RequireAuth'
+import { PortalLayout } from './layouts/PortalLayout'
+import { HomeRedirect, RedirectIfSignedIn, RequireAuth, RequireKind } from './auth/RequireAuth'
 import { RequirePermission } from './auth/RequirePermission'
-import { ROUTE_PERMISSIONS } from './auth/routePermissions'
+import { ROUTE_ANY, ROUTE_PERMISSIONS } from './auth/routePermissions'
 import { FullPageLoader } from './components/FullPageLoader'
 
-// Each page is its own chunk, so the first load stays small.
-const SignIn = lazy(() => import('./pages/public/SignIn'))
-const SignUp = lazy(() => import('./pages/public/SignUp'))
-const ForgotPassword = lazy(() => import('./pages/public/ForgotPassword'))
-const Onboarding = lazy(() => import('./pages/public/Onboarding'))
-const Dashboard = lazy(() => import('./pages/dashboard/Dashboard'))
-const NoteList = lazy(() => import('./pages/notes/NoteList'))
-const NoteDetail = lazy(() => import('./pages/notes/NoteDetail'))
-const NoteForm = lazy(() => import('./pages/notes/NoteForm'))
-const Settings = lazy(() => import('./pages/settings/Settings'))
-const Account = lazy(() => import('./pages/account/Account'))
-const NotFound = lazy(() => import('./pages/NotFound'))
 
 const page = (el: ReactNode) => <Suspense fallback={<FullPageLoader />}>{el}</Suspense>
 
-/** An app route behind its permissions (src/auth/routePermissions.ts). Without them the 403 page shows. */
+/** A staff route behind its permissions (src/auth/routePermissions.ts). Without them the 403 page shows. */
 const guarded = (path: keyof typeof ROUTE_PERMISSIONS, el: ReactNode) => ({
   path,
-  element: <RequirePermission p={ROUTE_PERMISSIONS[path]}>{el}</RequirePermission>,
+  element: (
+    <RequirePermission p={ROUTE_PERMISSIONS[path]} any={ROUTE_ANY[path]}>
+      {el}
+    </RequirePermission>
+  ),
 })
 
 export const router = createBrowserRouter([
-  { path: '/', element: <Navigate to="/dashboard" replace /> },
+  { path: '/', element: <HomeRedirect /> },
   {
     element: (
       <RedirectIfSignedIn>
@@ -38,28 +60,76 @@ export const router = createBrowserRouter([
     ),
     children: [
       { path: '/signin', element: page(<SignIn />) },
-      { path: '/signup', element: page(<SignUp />) },
       { path: '/forgot-password', element: page(<ForgotPassword />) },
     ],
   },
-  { path: '/onboarding', element: <RequireAuth>{page(<Onboarding />)}</RequireAuth> },
+  // Public onboarding link from the invitation email (R10.1). No sign-in; the token is the key.
+  { path: '/onboard/:token', element: page(<PublicOnboarding />) },
   {
     element: (
       <RequireAuth>
-        <AppLayout />
+        <RequireKind kind="STAFF">
+          <AppLayout />
+        </RequireKind>
       </RequireAuth>
     ),
     children: [
       { path: '/app', element: <Navigate to="/dashboard" replace /> },
       guarded('/dashboard', <Dashboard />),
-      guarded('/notes', <NoteList />),
-      guarded('/notes/new', <NoteForm />),
-      guarded('/notes/:id', <NoteDetail />),
-      guarded('/notes/:id/edit', <NoteForm />),
+      guarded('/clients', <Clients />),
+      guarded('/clients/:id', <Clients />),
+      guarded('/engagements', <Engagements />),
+      guarded('/engagements/:id', <Engagements />),
+      guarded('/tasks', <Tasks />),
+      guarded('/documents', <Documents />),
+      guarded('/documents/:id', <Documents />),
+      guarded('/messages', <Messages />),
+      guarded('/messages/:id', <Messages />),
+      guarded('/requests', <Requests />),
+      guarded('/requests/:id', <Requests />),
+      guarded('/signatures', <Signatures />),
+      guarded('/signatures/new', <Signatures />),
+      guarded('/signatures/:id', <Signatures />),
+      guarded('/onboarding', <Onboarding />),
+      guarded('/employees', <Employees />),
+      guarded('/employees/:id', <EmployeeDetail />),
+      guarded('/notifications', <Notifications />),
       guarded('/settings', <Settings />),
       guarded('/account', <Account />),
       { path: '*', element: <NotFound /> },
     ],
+  },
+  {
+    element: (
+      <RequireAuth>
+        <RequireKind kind="CLIENT">
+          <PortalLayout />
+        </RequireKind>
+      </RequireAuth>
+    ),
+    children: [
+      { path: '/portal', element: <PortalHome /> },
+      { path: '/portal/documents', element: <PortalDocuments /> },
+      { path: '/portal/requests', element: <PortalRequests /> },
+      { path: '/portal/messages', element: <PortalMessages /> },
+      { path: '/portal/messages/:id', element: <PortalMessages /> },
+      { path: '/portal/signatures', element: <PortalSignatures /> },
+      { path: '/portal/signatures/:id', element: <PortalSignatures /> },
+      { path: '/portal/profile', element: <PortalProfile /> },
+      { path: '/portal/onboarding/:id', element: <PortalOnboarding /> },
+    ],
+  },
+  {
+    element: (
+      <RequireAuth>
+        <RequireKind kind="PLATFORM">
+          <Suspense fallback={<FullPageLoader />}>
+            <PlatformLayout />
+          </Suspense>
+        </RequireKind>
+      </RequireAuth>
+    ),
+    children: [{ path: '/platform', element: <Platform /> }],
   },
   { path: '*', element: <Outlet /> },
 ])

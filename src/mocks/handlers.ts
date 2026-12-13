@@ -16,6 +16,7 @@ import './handlers/requests'
 import './handlers/signatures'
 import './handlers/onboarding'
 import './handlers/portal'
+import './handlers/engagements'
 import './handlers/ai'
 
 export function handleMockRequest<T>(method: HttpMethod, path: string, opts: { body?: unknown; query: Query }): Promise<T> {

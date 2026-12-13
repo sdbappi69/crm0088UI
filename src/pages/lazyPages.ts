@@ -1,8 +1,6 @@
 import { lazy } from 'react'
 
 /** Every routed page as its own chunk, so the first load stays small. */
-// Pages of later milestones are named exports of one module until they are built.
-const P = () => import('./placeholders')
 
 export const SignIn = lazy(() => import('./public/SignIn'))
 export const ForgotPassword = lazy(() => import('./public/ForgotPassword'))
@@ -17,8 +15,8 @@ export const NotFound = lazy(() => import('./NotFound'))
 export const PlatformLayout = lazy(() => import('../layouts/PlatformLayout'))
 export const Clients = lazy(() => import('../features/clients/ClientsList'))
 export const ClientProfile = lazy(() => import('../features/clients/ClientProfile'))
-export const Engagements = lazy(() => P().then((m) => ({ default: m.EngagementsPage })))
-export const Tasks = lazy(() => P().then((m) => ({ default: m.TasksPage })))
+export const Engagements = lazy(() => import('../features/engagements/EngagementsPage'))
+export const Tasks = lazy(() => import('../features/engagements/TasksPage'))
 export const Documents = lazy(() => import('../features/documents/DocumentsPage'))
 export const Messages = lazy(() => import('../features/messages/MessagesPage'))
 export const Requests = lazy(() => import('../features/requests/RequestsPage'))

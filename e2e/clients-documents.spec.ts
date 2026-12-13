@@ -1,12 +1,11 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import path from 'node:path'
-import { ASSOCIATE, CLIENT, OWNER, signInAs } from './helpers/auth.ts'
+import { ASSOCIATE, CLIENT, mockDb, OWNER, signInAs } from './helpers/auth.ts'
 
 const fixture = (name: string) => path.join(import.meta.dirname, 'fixtures', name)
 const YEAR = String(new Date().getUTCFullYear())
 
 /** Reads the mock store in the page (dev and e2e builds only). */
-const mockDb = <T,>(page: Page, fn: string) => page.evaluate((src) => new Function('db', `return (${src})(db)`)((window as unknown as { __tax0088MockDb: () => unknown }).__tax0088MockDb()), fn) as Promise<T>
 
 test('an individual client is created with a masked SSN and gets the default folders (R2.1, R2.3, R4.2)', async ({ page }) => {
   await signInAs(page, OWNER)

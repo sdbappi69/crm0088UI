@@ -61,3 +61,6 @@ export const recorded = (page: Page) => page.evaluate(() => (window as DevWindow
 
 /** The staff side menu. */
 export const sideMenu = (page: Page) => page.getByRole('navigation').getByRole('menu', { name: 'Main menu' })
+
+/** Reads the mock store with a function given as source text (E2E hooks builds only). */
+export const mockDb = <T,>(page: Page, fn: string) => page.evaluate((src) => new Function('db', `return (${src})(db)`)((window as unknown as { __tax0088MockDb: () => unknown }).__tax0088MockDb()), fn) as Promise<T>

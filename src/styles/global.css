@@ -462,3 +462,29 @@ mark.p-find-hit.p-find-current { background: #f59e0b; outline: 2px solid #b45309
   .p-portal-page .ant-list-item { flex-wrap: wrap; }
   .p-portal-page .ant-segmented { max-width: 100%; }
 }
+
+/* ---------- Milestone 4: engagements, tasks, dashboard ---------- */
+.eng-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; }
+@media (max-width: 991px) { .eng-grid { grid-template-columns: 1fr; } }
+.eng-steps { overflow-x: auto; }
+.eng-steps .ant-steps { min-width: 760px; }
+.eng-checklist { list-style: none; padding: 0; margin: 6px 0 0 22px; display: grid; gap: 2px; }
+.eng-task-current { background: color-mix(in srgb, var(--p-primary) 7%, transparent); border-radius: 8px; padding-inline: 8px !important; }
+.eng-board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 8px; }
+.eng-col { background: var(--p-bg); border: 1px solid var(--p-border); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; min-height: 160px; }
+.eng-col-head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 13px; }
+.eng-card { display: flex; flex-direction: column; gap: 2px; background: var(--p-surface); border: 1px solid var(--p-border); border-radius: 8px; padding: 8px 10px; color: inherit; }
+.eng-card:hover, .eng-card:focus-visible { border-color: var(--p-primary); color: inherit; }
+.eng-card-top, .eng-card-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.eng-card-foot { font-size: 12px; color: var(--p-text-2); }
+.task-item .ant-list-item-action { margin-inline-start: 12px; }
+.task-details { margin: 8px 0 0 32px; padding: 8px 12px; border-inline-start: 2px solid var(--p-border); }
+.dash-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.dash-tile { display: block; padding: 14px 16px; color: inherit; }
+a.dash-tile:hover, a.dash-tile:focus-visible { border-color: var(--p-primary); color: inherit; }
+.dash-tile-value { font-size: 28px; font-weight: 600; line-height: 1.2; }
+.dash-tile-label { color: var(--p-text-2); font-size: 13px; }
+.dash-danger { color: #dc2626; }
+.dash-warn { color: #d97706; }
+.dash-lists { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+@media (max-width: 575px) { .dash-lists { grid-template-columns: 1fr; } .task-details { margin-inline-start: 0; } }

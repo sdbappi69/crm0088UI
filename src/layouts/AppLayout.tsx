@@ -12,9 +12,11 @@ import { clearAssistantSessions } from '../assistant/session'
 import { useAiActive } from '../ai/useAiActive'
 import { useTerms } from '../features/terms/useTerm'
 import { NotificationBell } from '../features/notifications/NotificationBell'
+import { GlobalClientSearch } from '../features/clients/GlobalClientSearch'
 import { IdleTimeout } from '../features/session/IdleTimeout'
 import { SupportBanner } from './SupportBanner'
 import { canOpenUrl } from '../auth/routePermissions'
+import { useCan } from '../auth/permissions'
 
 const { Sider, Header, Content } = Layout
 
@@ -41,6 +43,7 @@ export function AppLayout() {
 
 function AppShell() {
   const screens = Grid.useBreakpoint()
+  const canSearchClients = useCan('CLIENTS_VIEW')
   const isMobile = !screens.lg
   const { prefs, save } = usePrefs()
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -133,6 +136,7 @@ function AppShell() {
             </Tooltip>
           )}
           {isMobile && <Logo size={26} showText={!!screens.sm} />}
+          {canSearchClients && screens.md && <GlobalClientSearch />}
           <div className="p-header-spacer" />
           <Space size={4}>
             <NotificationBell allLink="/notifications" />

@@ -331,3 +331,7 @@ export const http = {
   download,
 }
 export { isLiveRoute } from './liveRoutes'
+
+// Dev and e2e only: lets privacy tests call the API as the signed-in user, for example to prove a client gets 404
+// for an internal document id. Never in a production build without VITE_E2E_HOOKS.
+if ((import.meta.env.DEV || import.meta.env.VITE_E2E_HOOKS === 'true') && typeof window !== 'undefined') (window as Window & { __tax0088Http?: typeof http }).__tax0088Http = http

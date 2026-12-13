@@ -2,16 +2,11 @@ import { Placeholder } from '../components/Placeholder'
 import { useTerms } from '../features/terms/useTerm'
 
 /** Routed pages whose screens arrive in later milestones. Each is replaced by its feature page. */
-export function ClientsPage() {
-  const t = useTerms()
-  return <Placeholder title={t.clients} />
-}
 export function EngagementsPage() {
   const t = useTerms()
   return <Placeholder title={t.engagements} />
 }
 export const TasksPage = () => <Placeholder title="My Tasks" />
-export const DocumentsPage = () => <Placeholder title="Documents" />
 export const MessagesPage = () => <Placeholder title="Messages" />
 export const RequestsPage = () => <Placeholder title="Document Requests" />
 export const SignaturesPage = () => <Placeholder title="E-Signatures" />

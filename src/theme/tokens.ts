@@ -220,6 +220,52 @@ export const colorField = {
   drift: 70,
 } as const
 
+/**
+ * Chart colors (validated; do not change the values without rerunning src/theme/chartPalette.test.ts).
+ *
+ * categorical: identity colors, assigned in this fixed order and never cycled or ranked (a service keeps its catalog
+ *   index, a workflow phase its phase index), so filters never repaint the survivors. Checked with OKLab Delta E x100
+ *   and the Machado 2009 protan and deutan simulation (severity 1.0) against the chart surface: adjacent CVD Delta E
+ *   16.7 light and 13.8 dark (target 8), adjacent normal-vision 17.9 and 16.4 (floor 15), slots 1 to 3 pass all
+ *   pairs, every slot inside the lightness band (OKLCH L .43 to .78 light, .48 to .70 dark) with chroma >= .10.
+ *   Relief rule: light slot 5 (gold) is 2.95:1 on white, so every chart that can show it carries value labels or the
+ *   table view.
+ * ordinal: a teal ramp for ordered phases, step 1 = earliest phase (lightest in light mode, darkest in dark mode).
+ * other, grid, axis: existing neutrals. Status meaning (overdue, late) never uses a slot: it keeps tone.danger and
+ *   tone.warning with an icon and a label. The firm's brand color never recolors charts.
+ */
+export const chart = {
+  light: {
+    categorical: ['#00958F', '#366BD3', '#DB640E', '#C63C8A', '#C78B09', '#7447C8'],
+    ordinal: ['#50BFBE', '#35A8A8', '#0F9293', '#007D7E', '#006869', '#005455'],
+    /** The folded "Other" slice: 3:1 on the glass-1 chart surface. */
+    other: light.inputBorder,
+    /** Recessive horizontal grid lines. */
+    grid: light.hairline,
+    /** The baseline: between grid and text3. */
+    axis: light.scrollbar,
+    surface: light.surface,
+  },
+  dark: {
+    categorical: ['#00AFA9', '#5889E6', '#DE6E29', '#CD5394', '#CD9219', '#9477DD'],
+    ordinal: ['#005D5E', '#007475', '#008C8D', '#31A5A5', '#50BFBE', '#6CD9D8'],
+    other: dark.text3,
+    grid: dark.hairline,
+    axis: dark.inputBorder,
+    surface: dark.surface,
+  },
+  /** Slots under 3:1 on the light surface (documented relief: value labels or the table view are required). */
+  relief: { light: [5], dark: [] as number[] },
+  /** Area fill under the first line series: the slot at this alpha fading to 0. */
+  areaAlpha: 0.24,
+  /** Stat card icon chip: the slot at this alpha over the glass, the icon in the slot color when it keeps 3:1. */
+  accentAlpha: 0.12,
+  /** Tone whose fg replaces the slot color on the icon chip when the slot would fall under 3:1 (per slot). */
+  accentFallback: ['brand', 'info', 'warning', 'review', 'warning', 'review'],
+  /** Draw-in time of bars and lines (none under reduced motion). */
+  enter: 400,
+} as const
+
 /** Initials avatar tones (fg, bg), picked by a stable hash of the user id. */
 export const avatarTones = {
   light: [

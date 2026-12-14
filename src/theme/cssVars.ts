@@ -1,5 +1,6 @@
 import type { BrandColors } from './brandColors'
-import { avatarTones, colorField, fixed, fonts, glass, glassLevels, gradient, layout, motion, palette, radius, shadow, space, TONES, typography, WHITE, type Mode } from './tokens'
+import { accentFg } from './chartColors'
+import { avatarTones, chart, colorField, fixed, fonts, glass, glassLevels, gradient, layout, motion, palette, radius, shadow, space, TONES, typography, WHITE, type Mode } from './tokens'
 
 const kebab = (s: string) => s.replace(/([a-z0-9])([A-Z])/g, '$1-$2').replace(/^text(\d)$/, 'text-$1').toLowerCase()
 const px = (n: number) => `${n}px`
@@ -70,6 +71,20 @@ export function buildCssVars(mode: Mode, b: BrandColors): Record<string, string>
   set('glass-duration', `${glassLevels.duration}ms`)
   colorField[mode].blobs.forEach((b, i) => set(`field-${i + 1}`, b.color))
   set('field-drift', `${colorField.drift}s`)
+
+  // Chart colors (tokens.ts chart): a theme switch recolors every chart without a re-render.
+  const ch = chart[mode]
+  ch.categorical.forEach((c, i) => {
+    set(`chart-${i + 1}`, c)
+    set(`chart-accent-${i + 1}-bg`, `color-mix(in srgb, ${c} ${Math.round(chart.accentAlpha * 100)}%, transparent)`)
+    set(`chart-accent-${i + 1}-fg`, accentFg(mode, i + 1))
+  })
+  ch.ordinal.forEach((c, i) => set(`chart-ord-${i + 1}`, c))
+  set('chart-other', ch.other)
+  set('chart-grid', ch.grid)
+  set('chart-axis', ch.axis)
+  set('chart-area-alpha', `${Math.round(chart.areaAlpha * 100)}%`)
+  set('chart-enter', `${chart.enter}ms`)
 
   avatarTones[mode].forEach((a, i) => {
     set(`avatar-${i}-fg`, a.fg)

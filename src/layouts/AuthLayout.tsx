@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Outlet, Link } from 'react-router'
-import { AuditOutlined, FolderOpenOutlined, LockOutlined, RiseOutlined } from '@ant-design/icons'
+import { AuditOutlined, FolderOpenOutlined, LockOutlined } from '@ant-design/icons'
 import { AppLogo } from '../components/ui/AppLogo'
 import { Glass } from '../components/ui/Glass'
 import { ThemeSegmented } from '../components/ThemeSwitcher'
@@ -12,27 +12,10 @@ const points = [
   { icon: <AuditOutlined />, title: 'Nothing goes unrecorded', text: 'A full audit trail of who saw and changed what.' },
 ]
 
-/** Illustration only (aria-hidden): a dashboard stat on glass, with made-up numbers. */
-function PreviewCard() {
-  return (
-    <Glass level={2} className="p-auth-preview" aria-hidden>
-      <span className="p-auth-preview-label">Open engagements</span>
-      <span className="p-auth-preview-value">128</span>
-      <span className="p-auth-preview-trend">
-        <RiseOutlined /> 12 this month
-      </span>
-      <span className="p-auth-preview-bars">
-        {Array.from({ length: 7 }, (_, i) => (
-          <span key={i} />
-        ))}
-      </span>
-    </Glass>
-  )
-}
-
 /**
  * Sign-in, password reset and sign-up: the brand panel (55%, a short band under 900 px) on the signature gradient
- * with slowly drifting light, and the form in a glass-3 card floating over the color field.
+ * with slowly drifting light, and the form in a glass-3 card floating over the color field. The panel carries only
+ * the headline and the three value points: no figures, so nothing on a public page looks like real data.
  */
 export function AuthLayout() {
   return (
@@ -69,7 +52,6 @@ export function AuthShell({ children }: { children: ReactNode }) {
             ))}
           </ul>
         </div>
-        <PreviewCard />
       </aside>
       <div className="p-auth-band app-on-dark">
         <span className="p-auth-drift" aria-hidden />

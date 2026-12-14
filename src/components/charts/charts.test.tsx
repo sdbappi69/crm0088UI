@@ -132,7 +132,7 @@ describe('Donut and the Other slice', () => {
   it('renders Other in the legend with count and percent', () => {
     render(<Donut title="Service mix" unit="engagements" centerLabel="open" max={1} slices={[slice('Tax', 3, 1), slice('Books', 1, 2)]} />)
     expect(svgLabel()).toBe('Service mix: Tax 3 (75%), Other 1 (25%). 4 engagements in total.')
-    expect(host.querySelector('.app-donut-legend')?.textContent).toContain('Other125%')
+    expect(host.querySelector('.app-donut-legend')?.textContent).toContain('Other1 engagements,25%')
   })
 })
 

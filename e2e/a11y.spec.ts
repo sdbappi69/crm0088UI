@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
-import { DESKTOP, openScreen, PHONE, reduceTransparency, SCREENS } from './helpers/screens.ts'
+import { openScreen, reduceTransparency, SCREENS, viewportOf } from './helpers/screens.ts'
 
 /**
  * WCAG 2.2 AA with axe on the redesigned screens, light and dark, with the glass layer and again with Reduce
@@ -16,7 +16,7 @@ for (const { theme, solid } of VARIANTS) {
     test(`${s.name} has no WCAG A/AA violations (${theme}${solid ? ', reduced transparency' : ''})`, async ({ page }) => {
       test.setTimeout(90_000)
       if (solid) await reduceTransparency(page)
-      await page.setViewportSize(s.phone ? PHONE : DESKTOP)
+      await page.setViewportSize(viewportOf(s))
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' })
       await openScreen(page, s)
       const r = await new AxeBuilder({ page }).withTags(TAGS).analyze()

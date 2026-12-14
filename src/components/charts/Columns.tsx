@@ -38,7 +38,7 @@ const RADIUS = 4
  * stacked segments and between columns, value labels above the columns when there are 14 or fewer. Each column is a
  * hit target: a link when it has an href, else a button that shows the tooltip.
  */
-export function Columns({ categories, series, title, unit, height = 240, width, minStep = 0 }: Props) {
+export function Columns({ categories, series, title, unit, height = 240, width, minStep = 24 }: Props) {
   const [ref, measured] = useChartSize<HTMLDivElement>(width)
   const { tip, show, hide, id } = useTip()
   const [active, setActive] = useState<number | null>(null)

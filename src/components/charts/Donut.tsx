@@ -84,7 +84,10 @@ export function Donut({ slices: input, title, unit, center, centerLabel, size = 
             <>
               <span className="app-swatch" style={cssVar(s.color)} aria-hidden />
               <span className="app-legend-label">{s.label}</span>
-              <span className="app-legend-value">{fmt(s.value)}</span>
+              <span className="app-legend-value">
+                {fmt(s.value)}
+                <span className="p-sr-only"> {unit},</span>
+              </span>
               <span className="app-legend-pct">{pct(s.value, sum)}</span>
             </>
           )
@@ -99,7 +102,7 @@ export function Donut({ slices: input, title, unit, center, centerLabel, size = 
           return (
             <li key={s.key} className={active === s.key ? 'is-active' : undefined}>
               {s.href ? (
-                <Link to={s.href} className="app-donut-entry" aria-label={`${s.label}: ${fmt(s.value)} ${unit}, ${pct(s.value, sum)}`} {...events}>
+                <Link to={s.href} className="app-donut-entry" {...events}>
                   {body}
                 </Link>
               ) : (

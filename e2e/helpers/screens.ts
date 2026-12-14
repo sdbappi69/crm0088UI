@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { CLIENT, OWNER, signInAs } from './auth.ts'
+import { CASEWORKER, CLIENT, OWNER, signInAs } from './auth.ts'
 
 /** The screens the design is checked on (axe and visual regression), per the Tidewater redesign. */
 export interface Screen {
@@ -9,6 +9,8 @@ export interface Screen {
   user?: string
   /** Phone width (375 x 812) instead of 1440 x 900. */
   phone?: boolean
+  /** Another viewport (the dashboard at 390 x 844). */
+  size?: { width: number; height: number }
   /** Steps after the page loads (for screens reached by a click). */
   open?: (page: Page) => Promise<void>
 }
@@ -17,6 +19,10 @@ export const SCREENS: Screen[] = [
   { name: 'signin', path: '/signin' },
   { name: 'signup', path: '/signup' },
   { name: 'dashboard', path: '/dashboard', user: OWNER },
+  // My work, as a caseworker (no firm view), and both dashboard views on a 390 px phone.
+  { name: 'dashboard-me', path: '/dashboard', user: CASEWORKER },
+  { name: 'dashboard-390', path: '/dashboard', user: OWNER, size: { width: 390, height: 844 } },
+  { name: 'dashboard-me-390', path: '/dashboard', user: CASEWORKER, size: { width: 390, height: 844 } },
   { name: 'clients', path: '/clients', user: OWNER },
   {
     name: 'new-client-drawer',
@@ -65,6 +71,7 @@ export const reduceTransparency = (page: Page) =>
 
 export const PHONE = { width: 375, height: 812 }
 export const DESKTOP = { width: 1440, height: 900 }
+export const viewportOf = (s: Screen) => s.size ?? (s.phone ? PHONE : DESKTOP)
 
 /** Signs in (or out), opens the screen and waits until data, fonts and images settle. */
 export async function openScreen(page: Page, s: Screen) {
@@ -80,5 +87,5 @@ export async function openScreen(page: Page, s: Screen) {
     await page.waitForLoadState('networkidle')
   }
   await page.evaluate(() => document.fonts.ready)
-  await expect(page.locator('.ant-skeleton, .ant-spin-spinning')).toHaveCount(0, { timeout: 15_000 })
+  await expect(page.locator('.ant-skeleton, .ant-spin-spinning, .app-chart-skel:not(.p-sg-static .app-chart-skel)')).toHaveCount(0, { timeout: 15_000 })
 }

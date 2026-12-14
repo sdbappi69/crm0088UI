@@ -113,7 +113,7 @@ test('My Tasks groups work by due date and the dashboard shows firm tiles (R9, R
   await signInAs(page, OWNER)
   await page.goto('/dashboard')
   await expect(page.getByRole('link', { name: /Open engagements/ })).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Workload' }).getByRole('row')).not.toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'Workload' }).getByRole('link', { name: /open tasks/ })).not.toHaveCount(0)
   await page.getByRole('radiogroup', { name: 'Dashboard' }).getByText('My work').click()
   await expect(page.getByRole('link', { name: /My open tasks/ })).toBeVisible()
 

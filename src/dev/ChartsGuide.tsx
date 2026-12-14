@@ -112,7 +112,7 @@ export function ChartsGuide() {
         <ChartCard className="dash-w8 dash-t1" id="sg-days" title="Columns, days with today and weekends" subtitle="Sample data" shape="columns" emptyTitle="-" table={table}>
           <Columns categories={days} series={[{ key: 'd', label: 'Due', color: slotColor(1), values: SAMPLE_DAYS }]} title="Sample deadlines" unit="tasks due" minStep={30} />
         </ChartCard>
-        <ChartCard className="dash-w4 dash-t1" id="sg-loading" title="Loading and error" shape="columns" loading emptyTitle="-" table={table}>
+        <ChartCard className="dash-w4 dash-t1 p-sg-static" id="sg-loading" title="Loading and error" shape="columns" loading emptyTitle="-" table={table}>
           {null}
         </ChartCard>
         <ChartCard className="dash-w12 dash-t2" id="sg-stack-h" title="HBars, stacked with a trailing badge" subtitle="Sample data" shape="bars" emptyTitle="-" table={table} legend={<Legend items={['Assigned', 'In progress', 'Awaiting review', 'Other open'].map((l, i) => ({ key: l, label: l, color: slotColor((i + 1) as 1) }))} />}>

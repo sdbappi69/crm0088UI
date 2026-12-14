@@ -20,11 +20,13 @@ interface Props {
  * target (pointer and keyboard).
  */
 export function LineArea({ labels, series, title, height = 240, width }: Props) {
-  const [ref, w] = useChartSize<HTMLDivElement>(width)
+  const [ref, measured] = useChartSize<HTMLDivElement>(width)
   const { tip, show, hide, id } = useTip()
   const [active, setActive] = useState<number | null>(null)
   const grad = `area-${useId().replace(/[^a-zA-Z0-9]/g, '')}`
   const n = labels.length
+  // Weeks never get narrower than a 24 px target: past that the plot scrolls sideways (phones).
+  const w = measured && Math.max(measured, PAD.left + PAD.right + n * 24)
   const max = Math.max(0, ...series.flatMap((s) => s.values))
 
   const geo = useMemo(() => {
@@ -44,6 +46,7 @@ export function LineArea({ labels, series, title, height = 240, width }: Props) 
     const every = step < 56 ? 2 : 1
     return { x, y, ticks, base, step, paths, fill, apart, every, right }
   }, [w, n, series, max, height])
+  const scrolls = w > measured
 
   const sentence = `${title}. ${series.map((s) => `${s.label}: ${fmt(total(s.values))} in total, ${fmt(s.values[n - 1] ?? 0)} in the week of ${labels[n - 1]?.long ?? ''}`).join('; ')}.`
   const rowsAt = (i: number) => series.map((s) => ({ key: s.key, label: s.label, value: fmt(s.values[i] ?? 0), color: s.color, dashed: s.dashed }))
@@ -61,7 +64,7 @@ export function LineArea({ labels, series, title, height = 240, width }: Props) 
   return (
     <figure className="app-chart">
       <figcaption className="p-sr-only">{sentence}</figcaption>
-      <div ref={ref} className="app-chart-plot" style={{ height }} onPointerLeave={leave}>
+      <div ref={ref} className={`app-chart-plot${scrolls ? ' app-chart-scroll' : ''}`} style={{ height: height + (scrolls ? 12 : 0) }} onPointerLeave={leave}>
         {geo && (
           <>
             <svg width={w} height={height} role="img" aria-label={sentence} className="app-chart-svg">

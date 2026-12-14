@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { DESKTOP, openScreen, PHONE, SCREENS } from './helpers/screens.ts'
+import { openScreen, SCREENS, viewportOf } from './helpers/screens.ts'
 
 /**
  * Visual regression (npm run test:visual). Baselines are per OS (the -darwin suffix): another platform needs its
@@ -13,7 +13,7 @@ for (const theme of ['light', 'dark'] as const) {
     test(`${s.name} (${theme})`, async ({ page }) => {
       test.setTimeout(90_000)
       await page.clock.setFixedTime(NOW)
-      await page.setViewportSize(s.phone ? PHONE : DESKTOP)
+      await page.setViewportSize(viewportOf(s))
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' })
       await openScreen(page, s)
       await page.mouse.move(0, 0)

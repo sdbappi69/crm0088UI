@@ -13,8 +13,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "test:visual": "playwright test --project=visual",
-    "test:visual:update": "playwright test --project=visual --update-snapshots",
+    "test:visual": "VISUAL=1 playwright test --project=visual",
+    "test:visual:update": "VISUAL=1 playwright test --project=visual --update-snapshots",
     "design:screens": "node scripts/capture-screens.mjs",
     "check:assistant": "node scripts/check-assistant-contract.mjs",
     "audit:prod": "npm audit --omit=dev"

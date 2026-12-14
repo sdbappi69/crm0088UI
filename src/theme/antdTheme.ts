@@ -55,6 +55,7 @@ export function buildAntdTheme(mode: Mode, brandColor: string | null | undefined
       colorTextTertiary: p.text3,
       colorTextDescription: p.text2,
       colorTextPlaceholder: p.text3,
+      colorTextQuaternary: p.text3,
       colorTextLightSolid: brand.primaryText,
       colorFillAlter: p.surfaceSubtle,
       controlItemBgActive: brand.brandSoft,

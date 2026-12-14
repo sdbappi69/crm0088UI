@@ -14,8 +14,9 @@ export function AuthLayout() {
   return (
     <div className="p-auth">
       <aside className="p-auth-side app-on-dark">
-        <Link to="/" className="app-logo-link" aria-label="Home">
+        <Link to="/" className="app-logo-link">
           <AppLogo white />
+          <span className="p-sr-only"> home</span>
         </Link>
         <div className="p-auth-hero">
           <span className="app-eyebrow">Secure client workspace</span>
@@ -32,8 +33,9 @@ export function AuthLayout() {
         <span />
       </aside>
       <div className="p-auth-band app-on-dark">
-        <Link to="/" className="app-logo-link" aria-label="Home">
+        <Link to="/" className="app-logo-link">
           <AppLogo white size="sm" />
+          <span className="p-sr-only"> home</span>
         </Link>
         <span className="app-eyebrow">Secure client workspace</span>
       </div>

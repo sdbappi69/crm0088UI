@@ -1,7 +1,9 @@
 import type { CSSProperties } from 'react'
 import { Alert, Button, Card, Checkbox, DatePicker, Input, Modal, Segmented, Select, Space, Switch, Table, Tabs, Tag } from 'antd'
 import { FileTextOutlined, PlusOutlined, TeamOutlined } from '@ant-design/icons'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { contrastRatio } from '../theme/contrast'
+import { usePrefs } from '../theme/PreferencesProvider'
 import { PageHeader, SectionTray, StatCard, StatusTag, EmptyState, UserAvatar, AvatarStack, AppLogo, FilterBar, DueDate } from '../components/ui'
 import { ThemeSegmented } from '../components/ThemeSwitcher'
 import { TONES } from '../theme/tokens'
@@ -12,8 +14,32 @@ const TYPE = ['display', 'h1', 'h2', 'h3', 'body', 'small', 'eyebrow', 'kpi'] as
 const PEOPLE = ['Morgan Reyes', 'Dana Brooks', 'Chris Nguyen', 'Sam Patel', 'Aisha Khan', 'Jamie Carter', 'Linda Okafor', 'Priya Shah']
 
 /** Development only (/dev/style-guide): every building block and token in the current theme. Not in the production bundle. */
+/** Live contrast of each swatch against the surface and the canvas, read from the CSS variables in use. */
+function useRatios(): Record<string, string> {
+  const { isDark } = usePrefs()
+  const [ratios, setRatios] = useState<Record<string, string>>({})
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      const css = getComputedStyle(document.documentElement)
+      const v = (n: string) => css.getPropertyValue(`--app-${n}`).trim()
+      const out: Record<string, string> = {}
+      for (const s of SWATCHES) {
+        try {
+          out[s] = `${contrastRatio(v(s), v('surface')).toFixed(2)} on surface, ${contrastRatio(v(s), v('canvas')).toFixed(2)} on canvas`
+        } catch {
+          out[s] = ''
+        }
+      }
+      setRatios(out)
+    })
+    return () => cancelAnimationFrame(id)
+  }, [isDark])
+  return ratios
+}
+
 export default function StyleGuide() {
   const [modal, setModal] = useState(false)
+  const ratios = useRatios()
   return (
     <div className="app-content p-style-guide">
       <PageHeader eyebrow="Development" title="Tidewater style guide" description="Tokens and building blocks in the current theme. Switch the theme to check both." actions={<ThemeSegmented />} />
@@ -24,7 +50,10 @@ export default function StyleGuide() {
           {SWATCHES.map((s) => (
             <div key={s} className="p-sg-swatch" style={{ '--sw': `var(--app-${s})` } as CSSProperties}>
               <span className="p-sg-chip" />
-              <code className="app-small">--app-{s}</code>
+              <span className="app-cell-stack">
+                <code className="app-small">--app-{s}</code>
+                <span className="app-small app-muted tabular">{ratios[s]}</span>
+              </span>
             </div>
           ))}
         </div>

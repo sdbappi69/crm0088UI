@@ -13,14 +13,18 @@
       (function () {
         var c = { light: { bg: '#F3F6F7', fg: '#1A2E3A' }, dark: { bg: '#091319', fg: '#E6EEF1' } };
         var mode = 'light';
+        var reduce = false;
         try {
           // Only the active entry: the signed-in user's preferences, or the defaults (System) when signed out.
           var p = JSON.parse(localStorage.getItem('tax0088.prefs.active') || '{}');
           var m = p.themeMode || 'system';
           var dark = m === 'dark' || (m === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
           mode = dark ? 'dark' : 'light';
+          // Reduce transparency: the user's setting or the system's (solid surfaces instead of glass).
+          reduce = !!p.reduceTransparency || window.matchMedia('(prefers-reduced-transparency: reduce)').matches;
         } catch (e) {}
         var root = document.documentElement;
+        if (reduce) root.setAttribute('data-transparency', 'reduce');
         root.setAttribute('data-theme', mode);
         root.style.colorScheme = mode;
         root.style.backgroundColor = c[mode].bg;

@@ -1,5 +1,5 @@
 import type { BrandColors } from './brandColors'
-import { avatarTones, fixed, fonts, glass, gradient, layout, motion, palette, radius, shadow, space, TONES, typography, WHITE, type Mode } from './tokens'
+import { avatarTones, colorField, fixed, fonts, glass, glassLevels, gradient, layout, motion, palette, radius, shadow, space, TONES, typography, WHITE, type Mode } from './tokens'
 
 const kebab = (s: string) => s.replace(/([a-z0-9])([A-Z])/g, '$1-$2').replace(/^text(\d)$/, 'text-$1').toLowerCase()
 const px = (n: number) => `${n}px`
@@ -49,6 +49,27 @@ export function buildCssVars(mode: Mode, b: BrandColors): Record<string, string>
   set('glass-bg-strong', glass.bgStrong)
   set('glass-border', glass.border)
   set('glass-blur', glass.blur)
+
+  // The glass layer (tokens.ts glassLevels) and the color field behind it.
+  const g = glassLevels[mode]
+  for (const lvl of [1, 2, 3] as const) {
+    set(`glass-${lvl}-fill`, `color-mix(in srgb, ${g.fill} ${Math.round(g.alpha[lvl] * 100)}%, transparent)`)
+    set(`glass-${lvl}-blur`, px(glassLevels.blur[lvl]))
+    set(`glass-${lvl}-saturate`, String(glassLevels.saturate[lvl]))
+    set(`glass-${lvl}-shadow`, g.shadow[lvl])
+  }
+  set('glass-solid', g.fill)
+  set('glass-edge', g.edge)
+  set('glass-highlight', g.highlight)
+  set('glass-sheen', `linear-gradient(180deg, ${g.sheen}, ${fixed.transparent} 48%)`)
+  set('glass-dense', g.dense)
+  set('glass-tint-fill', g.tint.fill)
+  set('glass-tint-edge', g.tint.edge)
+  set('glass-tint-highlight', g.tint.highlight)
+  set('glass-press-scale', String(glassLevels.pressScale))
+  set('glass-duration', `${glassLevels.duration}ms`)
+  colorField[mode].blobs.forEach((b, i) => set(`field-${i + 1}`, b.color))
+  set('field-drift', `${colorField.drift}s`)
 
   avatarTones[mode].forEach((a, i) => {
     set(`avatar-${i}-fg`, a.fg)

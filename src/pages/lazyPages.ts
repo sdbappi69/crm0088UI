@@ -4,6 +4,7 @@ import { lazy } from 'react'
 
 export const SignIn = lazy(() => import('./public/SignIn'))
 export const ForgotPassword = lazy(() => import('./public/ForgotPassword'))
+export const SignUp = lazy(() => import('./public/SignUp'))
 export const Dashboard = lazy(() => import('./dashboard/Dashboard'))
 export const Settings = lazy(() => import('./settings/Settings'))
 export const Account = lazy(() => import('./account/Account'))

@@ -16,7 +16,12 @@ interface ImportMetaEnv {
   readonly VITE_APP_NAME?: string
   readonly VITE_BRAND_COLOR?: string
   readonly VITE_LOGO_URL?: string
+  /** Address behind "Contact us" on the sign-up placeholder page. Empty hides the button. */
+  readonly VITE_CONTACT_EMAIL?: string
 }
+
+/** package.json version, set by vite.config.ts (define). */
+declare const __APP_VERSION__: string
 
 interface ImportMeta {
   readonly env: ImportMetaEnv

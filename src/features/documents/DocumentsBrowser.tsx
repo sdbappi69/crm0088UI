@@ -16,6 +16,7 @@ import { VersionsDrawer } from './VersionsDrawer'
 import type { Doc, Folder, ScanStatus, Visibility } from '../../api/types'
 import { StatusTag } from '../../components/ui/StatusTag'
 import { EmptyState } from '../../components/ui/EmptyState'
+import { SearchInput } from '../../components/ui/SearchInput'
 
 const Viewer = lazy(() => import('./viewer/DocumentViewer'))
 
@@ -129,7 +130,7 @@ export default function DocumentsBrowser({ clientId }: { clientId: string }) {
       <div className="p-docs-main p-card">
         <Space wrap style={{ marginBottom: 12, width: '100%', justifyContent: 'space-between' }}>
           <Space wrap>
-            <Input.Search allowClear placeholder="Search names and tags" aria-label="Search documents" className="app-w-240" onSearch={setQ} disabled={bin} />
+            <SearchInput placeholder="Search names and tags" aria-label="Search documents" className="app-w-260" onSearch={(v) => setQ(v ?? '')} disabled={bin} />
             {selected.length > 0 && canDownload && !bin && (
               <Button
                 icon={<CloudDownloadOutlined />}

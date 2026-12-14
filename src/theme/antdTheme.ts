@@ -2,7 +2,10 @@ import { theme, type ThemeConfig } from 'antd'
 import type { ConfigProviderProps } from 'antd/es/config-provider'
 import { mixOklab } from './contrast'
 import { resolveBrand, type BrandColors } from './brandColors'
-import { fonts, layout, motion, palette, radius, shadow, typography, type Mode } from './tokens'
+import { fonts, layout, motion, palette, radius, shadow, typography, WHITE, type Mode } from './tokens'
+
+/** The glass fills in effect (global.css swaps them for solid surfaces under Reduce transparency). */
+const GLASS = { 1: 'var(--glass-1)', 2: 'var(--glass-2)', 3: 'var(--glass-3)', tint: 'var(--glass-tint)' } as const
 
 export interface ThemeOptions {
   /** The compact density preference (smaller controls). */
@@ -45,7 +48,8 @@ export function buildAntdTheme(mode: Mode, brandColor: string | null | undefined
       colorInfoBorder: mixOklab(p.tone.info.bg, p.tone.info.fg, 0.3),
       colorBgLayout: p.canvas,
       colorBgContainer: p.surface,
-      colorBgElevated: p.elevated,
+      // Overlays (menus, select and picker popups, popovers, notifications, messages) are glass-3; see global.css.
+      colorBgElevated: GLASS[3],
       colorBorder: p.inputBorder,
       colorBorderSecondary: p.hairline,
       colorSplit: p.hairline,
@@ -83,10 +87,11 @@ export function buildAntdTheme(mode: Mode, brandColor: string | null | undefined
       wireframe: false,
     },
     components: {
-      Layout: { bodyBg: p.canvas, headerBg: 'transparent', siderBg: p.sidebar.bg, headerHeight: layout.headerHeight, headerPadding: `0 ${layout.pagePadding}px`, triggerBg: p.sidebar.bg },
+      // Layouts are clear so the color field (global.css) shows; the canvas color itself is on <html>.
+      Layout: { bodyBg: 'transparent', headerBg: 'transparent', siderBg: 'transparent', headerHeight: layout.headerHeight, headerPadding: `0 ${layout.pagePadding}px`, triggerBg: p.sidebar.bg },
       Menu: {
-        darkItemBg: p.sidebar.bg,
-        darkSubMenuItemBg: p.sidebar.bg,
+        darkItemBg: 'transparent',
+        darkSubMenuItemBg: 'transparent',
         darkPopupBg: p.sidebar.bg,
         darkItemColor: p.sidebar.text,
         darkItemHoverBg: p.sidebar.hover,
@@ -169,11 +174,16 @@ export function buildAntdTheme(mode: Mode, brandColor: string | null | undefined
         borderRadiusXS: radius.pill,
       },
       Tabs: { inkBarColor: brand.brand, itemSelectedColor: p.ink, itemActiveColor: p.ink, itemHoverColor: p.ink, itemColor: p.text2, titleFontSize: typography.body.size, horizontalMargin: '0 0 24px 0' },
-      Modal: { borderRadiusLG: radius.xl, titleFontSize: typography.h2.size, titleLineHeight: typography.h2.line / typography.h2.size, contentBg: p.elevated, headerBg: p.elevated },
-      Drawer: { footerPaddingBlock: 16, footerPaddingInline: 24 },
+      Modal: { borderRadiusLG: radius.xl, titleFontSize: typography.h2.size, titleLineHeight: typography.h2.line / typography.h2.size, contentBg: GLASS[3], headerBg: 'transparent', footerBg: 'transparent' },
+      Drawer: { footerPaddingBlock: 16, footerPaddingInline: 24, colorBgElevated: GLASS[3] },
+      Notification: { colorBgElevated: GLASS[3] },
+      Message: { contentBg: GLASS[3] },
+      Popover: { colorBgElevated: GLASS[3] },
+      FloatButton: { colorBgElevated: GLASS[2] },
       Badge: { textFontWeight: 600, dotSize: 8 },
       Avatar: { groupOverlapping: -8, groupBorderColor: p.surface, containerSize: layout.avatar },
-      Tooltip: { maxWidth: 280 },
+      // Tooltips are ink glass with white text in both modes (contrast.test.ts checks the tint).
+      Tooltip: { maxWidth: 280, colorBgSpotlight: GLASS.tint, colorTextLightSolid: WHITE },
       Pagination: { itemActiveBg: brand.primaryFill, itemActiveColor: brand.primaryText, itemActiveColorHover: brand.primaryText, borderRadius: radius.pill, itemBg: 'transparent' },
       Steps: { iconSize: 28, dotSize: 8 },
       Statistic: { contentFontSize: typography.kpi.size, titleFontSize: typography.small.size },

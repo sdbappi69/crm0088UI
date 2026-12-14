@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { contrastRatio, ensureContrast, mixOklab } from './contrast'
+import { composite, contrastRatio, ensureContrast, mixOklab, parseRgba, saturate } from './contrast'
 import { gradientStopsFor, resolveBrand } from './brandColors'
 import { buildAntdTheme } from './antdTheme'
-import { avatarTones, declaredPalette, DEFAULT_BRAND, fixed, gradient, noFlash, palette, TONES, WHITE, type Mode } from './tokens'
+import { avatarTones, colorField, declaredPalette, DEFAULT_BRAND, fixed, glassLevels, gradient, noFlash, palette, TONES, WHITE, type Mode } from './tokens'
 
 const TEXT = 5
 const UI = 3
@@ -126,6 +126,57 @@ describe('firm brand colors (X2)', () => {
   })
   it('falls back to the default brand for an invalid color', () => {
     expect(resolveBrand('light', 'teal').brand).toBe(palette.light.brand)
+  })
+})
+
+describe('glass layer: text against the worst backdrop behind each level', () => {
+  // What can sit behind a glass surface: the canvas, each color field blob at its peak over the canvas and, for
+  // levels 2 and 3 (they float over content), the darkest and lightest content colors. The backdrop is boosted by
+  // the level's saturate() before the fill is composited over it, as the browser does.
+  const field = (mode: Mode) => [palette[mode].canvas, ...colorField[mode].blobs.map((b) => composite(b.rgb, b.alpha, palette[mode].canvas))]
+  const backdrops = (mode: Mode, lvl: 1 | 2 | 3) => [...field(mode), ...(lvl === 1 ? [] : colorField[mode].content)].map((b) => saturate(b, glassLevels.saturate[lvl]))
+  const cases = (['light', 'dark'] as const).flatMap((mode) => ([1, 2, 3] as const).map((lvl) => [mode, lvl] as const))
+
+  it('blob colors match their rgba strings', () => {
+    for (const mode of ['light', 'dark'] as const)
+      for (const b of colorField[mode].blobs) expect(parseRgba(b.color)).toEqual([b.rgb, b.alpha])
+  })
+  it.each(cases)('%s glass-%s keeps every text color at 5:1', (mode, lvl) => {
+    const p = palette[mode]
+    const g = glassLevels[mode]
+    for (const back of backdrops(mode, lvl)) {
+      const surface = composite(g.fill, g.alpha[lvl], back)
+      for (const [name, fg] of [['text', p.text], ['text2', p.text2], ['text3', p.text3], ['ink', p.ink]] as const)
+        expect(contrastRatio(fg, surface), `${mode} ${name} on glass-${lvl} over ${back}`).toBeGreaterThanOrEqual(TEXT)
+    }
+  })
+  it.each(['light', 'dark'] as const)('%s levels grow more opaque and more blurred', (mode) => {
+    const a = glassLevels[mode].alpha
+    expect(a[1]).toBeLessThan(a[2])
+    expect(a[2]).toBeLessThanOrEqual(a[3])
+    expect(glassLevels.blur[1]).toBeLessThan(glassLevels.blur[2])
+    expect(glassLevels.blur[2]).toBeLessThan(glassLevels.blur[3])
+  })
+  it.each(['light', 'dark'] as const)('%s dense surfaces stay near-opaque (alpha >= 0.92)', (mode) => {
+    expect(parseRgba(glassLevels[mode].dense)[1]).toBeGreaterThanOrEqual(0.92)
+    for (const back of field(mode)) {
+      const surface = composite(...parseRgba(glassLevels[mode].dense), back)
+      for (const fg of [palette[mode].text, palette[mode].text2, palette[mode].text3]) expect(contrastRatio(fg, surface)).toBeGreaterThanOrEqual(TEXT)
+    }
+  })
+  it.each(['light', 'dark'] as const)('%s ink sidebar glass keeps its text at 5:1 over the field', (mode) => {
+    const s = palette[mode].sidebar
+    const [fill, alpha] = parseRgba(glassLevels[mode].tint.fill)
+    for (const back of field(mode).map((b) => saturate(b, glassLevels.saturate[2]))) {
+      const bg = composite(fill, alpha, back)
+      for (const fg of [s.text, s.activeText, s.label]) expect(contrastRatio(fg, bg), `${mode} ${fg} on sidebar over ${back}`).toBeGreaterThanOrEqual(TEXT)
+      // The selected item sits on its own fill over the glass.
+      expect(contrastRatio(s.activeText, s.activeBg)).toBeGreaterThanOrEqual(TEXT)
+    }
+  })
+  it.each(['light', 'dark'] as const)('%s focus ring on the glass reaches 3:1', (mode) => {
+    const g = glassLevels[mode]
+    for (const back of backdrops(mode, 3)) expect(contrastRatio(palette[mode].brand, composite(g.fill, g.alpha[3], back))).toBeGreaterThanOrEqual(UI)
   })
 })
 

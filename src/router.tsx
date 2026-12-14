@@ -2,6 +2,7 @@ import { lazy, Suspense, type ReactNode } from 'react'
 import {
   SignIn,
   ForgotPassword,
+  SignUp,
   Dashboard,
   Settings,
   Account,
@@ -66,6 +67,8 @@ export const router = createBrowserRouter([
     children: [
       { path: '/signin', element: page(<SignIn />) },
       { path: '/forgot-password', element: page(<ForgotPassword />) },
+      // Self-service firm signup is Phase 2: a placeholder with a Contact us link for now.
+      { path: '/signup', element: page(<SignUp />) },
     ],
   },
   // Public onboarding link from the invitation email (R10.1). No sign-in; the token is the key.

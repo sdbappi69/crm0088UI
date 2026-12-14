@@ -134,12 +134,90 @@ export const gradient = {
   glow: 'rgba(127,211,208,.22)',
 } as const
 
-/** Glass surfaces: dark mode hero surfaces and chips on the gradient only. */
+/** Chips and tiles on the signature gradient (white at low opacity). The glass layer for the app is glassLevels. */
 export const glass = {
   bg: 'rgba(255,255,255,.06)',
   bgStrong: 'rgba(255,255,255,.12)',
   border: 'rgba(255,255,255,.10)',
   blur: '12px',
+} as const
+
+/**
+ * The glass layer: translucent surfaces with backdrop blur, a lighter top edge, a soft sheen and a layered shadow.
+ * An original take on the frosted look of current mobile systems, in Tidewater neutrals.
+ *
+ *   1 subtle:   in-flow surfaces on the color field (page header band, filter bar, stat cards, cards, pills)
+ *   2 standard: chrome that floats over content (sidebar, mobile bottom bar, floating buttons, toasts)
+ *   3 elevated: the sticky header, the Cmd K search and overlays (modals, drawers, menus, popovers)
+ *
+ * Fill alphas are set by contrast, not taste: contrast.test.ts composites each fill over the worst backdrop it can
+ * sit on (the color field for level 1; the field plus the darkest and lightest content for levels 2 and 3, after
+ * the saturate() boost) and requires every text color to keep 5:1. Data-dense surfaces (table bodies, inputs,
+ * the document previewer) use `dense` instead: near-opaque, no blur.
+ */
+export const glassLevels = {
+  light: {
+    fill: '#FFFFFF',
+    alpha: { 1: 0.62, 2: 0.92, 3: 0.94 },
+    /** Outer hairline and the lighter top edge (inset highlight). */
+    edge: 'rgba(13,34,48,.08)',
+    highlight: 'rgba(255,255,255,.95)',
+    sheen: 'rgba(255,255,255,.5)',
+    shadow: {
+      1: '0 1px 2px rgba(13,34,48,.05), 0 4px 12px -6px rgba(13,34,48,.10)',
+      2: '0 2px 6px rgba(13,34,48,.06), 0 12px 28px -12px rgba(13,34,48,.18)',
+      3: '0 4px 10px rgba(13,34,48,.06), 0 24px 48px -16px rgba(13,34,48,.24)',
+    },
+    dense: 'rgba(255,255,255,.96)',
+    /** The sidebar keeps its ink tint: ink glass with light text in both modes. */
+    tint: { fill: 'rgba(13,34,48,.88)', edge: 'rgba(255,255,255,.08)', highlight: 'rgba(255,255,255,.10)' },
+  },
+  dark: {
+    fill: '#12212A',
+    alpha: { 1: 0.62, 2: 0.92, 3: 0.94 },
+    edge: 'rgba(255,255,255,.08)',
+    highlight: 'rgba(255,255,255,.10)',
+    sheen: 'rgba(255,255,255,.05)',
+    shadow: {
+      1: '0 1px 2px rgba(0,0,0,.25)',
+      2: '0 2px 6px rgba(0,0,0,.3), 0 16px 32px -12px rgba(0,0,0,.45)',
+      3: '0 4px 12px rgba(0,0,0,.35), 0 24px 48px -16px rgba(0,0,0,.6)',
+    },
+    dense: 'rgba(18,33,42,.96)',
+    tint: { fill: 'rgba(6,14,19,.82)', edge: 'rgba(255,255,255,.07)', highlight: 'rgba(255,255,255,.06)' },
+  },
+  /** Backdrop blur in px and saturate() per level. */
+  blur: { 1: 12, 2: 20, 3: 32 },
+  saturate: { 1: 1.6, 2: 1.7, 3: 1.8 },
+  /** Hover raises one level; pressed compresses slightly. */
+  pressScale: 0.98,
+  duration: 180,
+} as const
+
+/**
+ * The calm color field behind the glass: three large soft blobs (radial gradients, no filter) that drift slowly.
+ * Each is a color with its peak alpha; contrast.test.ts composites the peaks over the canvas as worst cases.
+ * `content` lists the extreme colors of content that can scroll under level 2 and 3 glass.
+ */
+export const colorField = {
+  light: {
+    blobs: [
+      { color: 'rgba(11,104,117,.14)', rgb: '#0B6875', alpha: 0.14 },
+      { color: 'rgba(91,198,196,.22)', rgb: '#5BC6C4', alpha: 0.22 },
+      { color: 'rgba(42,87,176,.10)', rgb: '#2A57B0', alpha: 0.1 },
+    ],
+    content: ['#0D2230', '#FFFFFF'],
+  },
+  dark: {
+    blobs: [
+      { color: 'rgba(91,198,196,.12)', rgb: '#5BC6C4', alpha: 0.12 },
+      { color: 'rgba(11,104,117,.30)', rgb: '#0B6875', alpha: 0.3 },
+      { color: 'rgba(42,87,176,.18)', rgb: '#2A57B0', alpha: 0.18 },
+    ],
+    content: ['#5BC6C4', '#E6EEF1', '#091319'],
+  },
+  /** One drift cycle, in seconds. */
+  drift: 70,
 } as const
 
 /** Initials avatar tones (fg, bg), picked by a stable hash of the user id. */

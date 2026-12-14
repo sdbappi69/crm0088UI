@@ -16,6 +16,7 @@ import { messagesApi, msgKeys, useConversation, useConversations, useThread, typ
 import type { Conversation, Folder } from '../../api/types'
 import { StatusTag } from '../../components/ui/StatusTag'
 import { EmptyState } from '../../components/ui/EmptyState'
+import { SearchInput } from '../../components/ui/SearchInput'
 
 const Viewer = lazy(() => import('../documents/viewer/DocumentViewer'))
 
@@ -56,7 +57,7 @@ export default function MessagesPage() {
       <div className={`p-messages${id ? ' p-messages-open' : ''}`}>
         <div className="p-card p-messages-list">
           <Space direction="vertical" className="app-w-full" size={8}>
-            <Input.Search allowClear defaultValue={query.q} placeholder="Search subjects and messages" aria-label="Search messages" onSearch={(v) => set('q', v || undefined)} />
+            <SearchInput value={query.q} placeholder="Search subjects and messages" aria-label="Search messages" onSearch={(v) => set('q', v)} />
             <Segmented block size="small" value={query.kind ?? 'ALL'} onChange={(v) => set('kind', v === 'ALL' ? undefined : String(v))} options={[{ value: 'ALL', label: 'All' }, { value: 'CLIENT', label: t.client }, { value: 'INTERNAL', label: 'Internal' }]} aria-label="Conversation kind" />
             <ClientPicker value={query.clientId} onChange={(v) => set('clientId', v)} style={{ width: '100%' }} placeholder={`Any ${t.lc.client}`} />
             <Space wrap>

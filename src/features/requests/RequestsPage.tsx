@@ -16,6 +16,7 @@ import { ITEM_STATUS, REQUEST_STATUS, reqKeys, requestsApi, useRequest, useReque
 import { RequestForm } from './RequestForm'
 import type { DocumentRequest, RequestItem, RequestStatus } from '../../api/types'
 import { StatusTag } from '../../components/ui/StatusTag'
+import { SearchInput } from '../../components/ui/SearchInput'
 
 const Viewer = lazy(() => import('../documents/viewer/DocumentViewer'))
 
@@ -53,11 +54,10 @@ function RequestsList() {
   }
   return (
     <>
-      <PageHeader eyebrow={list.data ? `Client exchange · ${list.data.total} ${list.data.total === 1 ? 'request' : 'requests'}` : 'Client exchange'} title="Document Requests" description={`Ask ${t.lc.clients} for documents and track what came in.`} />
+      <PageHeader eyebrow={list.data ? `Client exchange · ${list.data.total} ${list.data.total === 1 ? 'request' : 'requests'}` : 'Client exchange'} title="Document Requests" description={`Ask ${t.lc.clients} for documents and track what came in.`} actions={canManage && <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating(true)}>New request</Button>} />
       <FilterBar
         label="Filter requests"
-        search={<Input.Search allowClear defaultValue={query.q} placeholder={`Title or ${t.lc.client}`} aria-label="Search requests" onSearch={(v) => set('q', v || undefined)} className="app-search" />}
-        actions={canManage && <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating(true)}>New request</Button>}
+        search={<SearchInput value={query.q} placeholder={`Title or ${t.lc.client}`} aria-label="Search requests" onSearch={(v) => set('q', v)} />}
       >
         <Select allowClear placeholder="Any status" aria-label="Status" className="app-w-150" value={query.status} onChange={(v) => set('status', v)} options={Object.entries(REQUEST_STATUS).map(([k, v]) => ({ value: k, label: v.label }))} />
         <ClientPicker value={query.clientId} onChange={(v) => set('clientId', v)} className="app-w-260" placeholder={`Any ${t.lc.client}`} />

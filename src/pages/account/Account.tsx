@@ -61,6 +61,9 @@ function Preferences() {
         <Form.Item label="Compact density" extra="Smaller rows and controls. Good for big tables.">
           <Switch checked={prefs.compact} onChange={(v) => update({ compact: v })} />
         </Form.Item>
+        <Form.Item label="Reduce transparency" extra="Solid surfaces instead of frosted glass. Also follows the system setting.">
+          <Switch checked={!!prefs.reduceTransparency} onChange={(v) => update({ reduceTransparency: v })} aria-label="Reduce transparency" />
+        </Form.Item>
         <Form.Item label="Start with the menu collapsed">
           <Switch checked={prefs.sidebarCollapsed} onChange={(v) => update({ sidebarCollapsed: v })} />
         </Form.Item>

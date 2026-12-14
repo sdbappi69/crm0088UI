@@ -3,6 +3,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router'
 import { Button, Drawer, Dropdown, Grid, Layout, Menu, Skeleton, Tooltip, type MenuProps } from 'antd'
 import { LogoutOutlined, MenuFoldOutlined, MenuOutlined, MenuUnfoldOutlined, SearchOutlined, SettingOutlined, SkinOutlined, UserOutlined } from '@ant-design/icons'
 import { AppLogo } from '../components/ui/AppLogo'
+import { glassClass } from '../components/ui/glassClass'
 import { UserAvatar } from '../components/ui/UserAvatar'
 import { ThemeSwitcher } from '../components/ThemeSwitcher'
 import { useAuth } from '../auth/AuthProvider'
@@ -192,7 +193,7 @@ function AppShell({ assistantOn }: { assistantOn: boolean }) {
   return (
     <Layout className="app-shell">
       {!isMobile && (
-        <Sider width={248} collapsedWidth={72} collapsed={collapsed} trigger={null} className={`app-sider${collapsed ? ' app-sider-collapsed' : ''}`}>
+        <Sider width={248} collapsedWidth={72} collapsed={collapsed} trigger={null} className={`app-sider ${glassClass(2, { tint: true })}${collapsed ? ' app-sider-collapsed' : ''}`}>
           <div className="app-sider-top">
             <AppLogo name={firmName ?? undefined} logoUrl={me?.firm?.branding.logoUrl ?? undefined} showName={!collapsed} size={collapsed ? 'sm' : 'md'} />
           </div>

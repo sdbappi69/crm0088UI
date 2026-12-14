@@ -2,6 +2,7 @@ import { StatusTag } from './StatusTag'
 import type { ReactNode } from 'react'
 import { Breadcrumb, Tooltip } from 'antd'
 import { Link } from 'react-router'
+import { glassClass } from './glassClass'
 
 export interface PageHeaderProps {
   /** Small uppercase label above the title, for example "CLIENTS · 42 ACTIVE". */
@@ -23,7 +24,7 @@ export interface PageHeaderProps {
 export function PageHeader({ eyebrow, title, description, subtitle, actions, breadcrumbs, extra, demoData }: PageHeaderProps) {
   const desc = description ?? subtitle
   return (
-    <header className="app-page-header">
+    <header className={`app-page-header ${glassClass(1)}`}>
       {breadcrumbs && <Breadcrumb items={breadcrumbs.map((b) => ({ title: b.to ? <Link to={b.to}>{b.title}</Link> : b.title }))} />}
       <div className="app-page-header-row">
         <div className="app-page-header-main">

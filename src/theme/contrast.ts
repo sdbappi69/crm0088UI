@@ -90,3 +90,24 @@ export function ensureContrast(color: string, backgrounds: readonly string[], mi
 /** Mode-aware ensureContrast: light mode darkens, dark mode lightens. */
 export const ensureContrastFor = (mode: 'light' | 'dark', color: string, backgrounds: readonly string[], min: number) =>
   ensureContrast(color, backgrounds, min, mode === 'light' ? 'darken' : 'lighten')
+
+/** Source-over compositing in sRGB, as browsers blend: fg at `alpha` over an opaque bg. */
+export function composite(fg: string, alpha: number, bg: string): string {
+  const f = parseHex(fg)
+  const b = parseHex(bg)
+  return toHex(f.map((v, i) => v * alpha + b[i] * (1 - alpha)) as RGB)
+}
+
+/** The CSS saturate() filter (the Filter Effects matrix), applied to an opaque color. */
+export function saturate(hex: string, s: number): string {
+  const [r, g, b] = parseHex(hex)
+  const m = [0.213 + 0.787 * s, 0.715 - 0.715 * s, 0.072 - 0.072 * s, 0.213 - 0.213 * s, 0.715 + 0.285 * s, 0.072 - 0.072 * s, 0.213 - 0.213 * s, 0.715 - 0.715 * s, 0.072 + 0.928 * s]
+  return toHex([m[0] * r + m[1] * g + m[2] * b, m[3] * r + m[4] * g + m[5] * b, m[6] * r + m[7] * g + m[8] * b] as RGB)
+}
+
+/** rgba(r,g,b,a) with 0..255 channels to [#rrggbb, alpha]. */
+export function parseRgba(css: string): [string, number] {
+  const m = css.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+))?\s*\)/)
+  if (!m) throw new Error(`Not an rgba color: ${css}`)
+  return [toHex([+m[1] / 255, +m[2] / 255, +m[3] / 255]), m[4] === undefined ? 1 : Number(m[4])]
+}

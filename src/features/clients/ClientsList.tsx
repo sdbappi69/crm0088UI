@@ -14,6 +14,7 @@ import { useClients } from './api'
 import { ClientForm } from './ClientForm'
 import { CLIENT_STATUS_LABEL, ENTITY_LABEL } from './labels'
 import type { Client, ClientQuery, ClientStatus, EntityType } from '../../api/types'
+import { SearchInput } from '../../components/ui/SearchInput'
 
 const NUM_KEYS = ['page', 'size', 'year'] as const
 const STR_KEYS = ['q', 'status', 'type', 'tag', 'assignedUserId', 'entityType', 'serviceType', 'sort'] as const
@@ -60,11 +61,12 @@ export default function ClientsList() {
         eyebrow={total === undefined ? 'Practice' : `Practice · ${total} ${total === 1 ? t.lc.client : t.lc.clients}`}
         title={t.clients}
         description={`Search by name, ${t.lc.client} number, email, phone or the last 4 digits of an SSN or EIN.`}
+        actions={newButton}
       />
       <FilterBar
         label={`Filter ${t.lc.clients}`}
-        search={<Input.Search key={query.q ?? ''} defaultValue={query.q} allowClear placeholder="Search" aria-label={`Search ${t.lc.clients}`} className="app-search" onSearch={(v) => set({ q: v || undefined })} />}
-        actions={newButton}
+        search={<SearchInput value={query.q} placeholder={`Search ${t.lc.clients}`} aria-label={`Search ${t.lc.clients}`} onSearch={(v) => set({ q: v })} />}
+        trailing={filtered && <Button type="link" onClick={() => setParams({}, { replace: true })}>Clear filters</Button>}
       >
         <Select allowClear placeholder="Any status" aria-label="Status" className="app-w-140" value={query.status} onChange={(v) => set({ status: v })} options={(Object.keys(CLIENT_STATUS_LABEL) as ClientStatus[]).map((s) => ({ value: s, label: CLIENT_STATUS_LABEL[s] }))} />
         <Select allowClear placeholder="Any type" aria-label="Type" className="app-w-130" value={query.type} onChange={(v) => set({ type: v, entityType: v === 'INDIVIDUAL' ? undefined : query.entityType })} options={[{ value: 'INDIVIDUAL', label: 'Individuals' }, { value: 'BUSINESS', label: 'Businesses' }]} />
@@ -73,7 +75,6 @@ export default function ClientsList() {
         <Select allowClear placeholder="Any service" aria-label="Service" className="app-w-180" value={query.serviceType} onChange={(v) => set({ serviceType: v })} options={(services.data ?? []).map((s) => ({ value: s.key, label: s.name }))} />
         <Select allowClear placeholder={`Any ${t.lc.year}`} aria-label={t.year} className="app-w-120" value={query.year} onChange={(v) => set({ year: v })} options={years.map((y) => ({ value: y, label: String(y) }))} />
         <Input allowClear placeholder="Tag" aria-label="Tag" className="app-w-120" defaultValue={query.tag} key={`tag-${query.tag ?? ''}`} onPressEnter={(e) => set({ tag: (e.target as HTMLInputElement).value || undefined })} />
-        {filtered && <Button type="link" onClick={() => setParams({}, { replace: true })}>Clear filters</Button>}
       </FilterBar>
       <Table<Client>
         rowKey="id"

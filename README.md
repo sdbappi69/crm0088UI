@@ -84,6 +84,8 @@ All settings are `VITE_*` variables (build time). `.env.example` documents each 
 - `VITE_AI_ENABLED` (default `true`): `false` removes every AI feature, see AI.
 - `VITE_DEMO_FEATURES` (default `true`): demo-only controls (profile edit, demo reset). Set `false` for production.
 - `VITE_DASHBOARD_REFRESH_MS` (default `60000`): background refresh of the dashboard.
+- `VITE_CONTACT_EMAIL` (default empty): the "Contact us" address on `/signup`, the placeholder for self-service
+  firm signup (Phase 2, `docs/roadmap/phase2.md`). Empty hides the button.
 
 ## Design system
 
@@ -111,6 +113,23 @@ mode: darker in light mode, lighter in dark mode, until text in that color reach
 gradient keeps white text at 5:1. The default brand is used exactly as designed. When a firm color changes, the
 Firm tab preview shows "Adjusted for readability" with both values.
 
+**Glass layer.** Surfaces are frosted glass over a calm color field (three slow, soft blobs behind the page,
+`body::before`). `tokens.ts` `glassLevels` has three levels, each a translucent fill of the Tidewater neutrals with
+backdrop blur (12, 20, 32 px) and saturate, a lighter top edge, a sheen and a layered shadow:
+- glass-1 (subtle): page header band, filter bar, stat cards, cards;
+- glass-2 (standard): the ink-tinted sidebar, floating buttons;
+- glass-3 (elevated): sticky header once scrolled, the Cmd K search, modals, drawers, menus, popovers, toasts, the
+  portal bottom bar.
+
+Use `<Glass level={n}>` or `glassClass(n)` (`.glass .glass-n`); antd overlays get it from their tokens. No glass on
+table bodies, form inputs, the document previewer or long text: those use the near-opaque `dense` surface (alpha
+0.96), and nothing rendered per list row gets a `backdrop-filter`. The fill alphas come from the contrast test, which
+composites each level over its worst backdrop (the field for level 1; the field plus the darkest and lightest
+content for 2 and 3) and requires 5:1 for every text color. Account > Preferences > Reduce transparency (kept per
+user in this browser, never sent to the server) or the system's prefers-reduced-transparency sets
+`html[data-transparency='reduce']`: every glass surface turns solid and the field is hidden. Browsers without
+backdrop-filter get solid fills; the field is still under prefers-reduced-motion.
+
 **Building blocks** (`src/components/ui`):
 - `PageHeader`: eyebrow (section), serif h1, description, actions, breadcrumbs. One per page.
 - `SectionTray`: a soft tray that groups related cards (dashboard greeting, style guide sections).
@@ -121,7 +140,12 @@ Firm tab preview shows "Adjusted for readability" with both values.
 - `EmptyState`: illustration, title, next step; `onClear` when filters hide everything, `action` for the first item.
 - `UserAvatar` / `AvatarStack`: initials on a tone fixed per user id.
 - `AppLogo`: firm logo or gradient initials tile plus wordmark.
-- `FilterBar`: search, filters and actions above a table (role="search").
+- `Glass`: a glass surface (level 1 to 3, `interactive` for hover and press, `tint` for ink glass).
+- `SearchInput`: the one list search (an Input with a search icon, clear, 300 ms debounce, Escape clears). Never
+  `Input.Search` or a separate search button.
+- `FilterBar`: the toolbar above a list (role="search", glass-1): the search grows, filters stay on one row, the
+  ones that do not fit go behind "More filters" with a count of the active ones; under 768 px they open in a
+  drawer. The page's primary action goes in `PageHeader`, not here.
 - `DueDate`: a date that turns danger with an icon and hidden "Overdue" text when late.
 
 **No raw colors.** Outside `tokens.ts` there are no hex, rgb() or hsl() values and no inline `style` colors or

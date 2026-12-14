@@ -15,8 +15,20 @@ export interface Screen {
 
 export const SCREENS: Screen[] = [
   { name: 'signin', path: '/signin' },
+  { name: 'signup', path: '/signup' },
   { name: 'dashboard', path: '/dashboard', user: OWNER },
   { name: 'clients', path: '/clients', user: OWNER },
+  {
+    name: 'new-client-drawer',
+    path: '/clients',
+    user: OWNER,
+    open: async (page) => {
+      await page.getByRole('button', { name: /New client/ }).click()
+      await expect(page.getByRole('dialog', { name: 'New client' })).toBeVisible()
+      // Let the drawer finish sliding in.
+      await page.waitForTimeout(400)
+    },
+  },
   { name: 'client-profile', path: '/clients/c-jamie', user: OWNER },
   { name: 'documents', path: '/documents?clientId=c-jamie', user: OWNER },
   { name: 'engagements', path: '/engagements', user: OWNER },
@@ -35,6 +47,21 @@ export const SCREENS: Screen[] = [
   { name: 'style-guide', path: '/dev/style-guide', user: OWNER },
   { name: 'portal-home-375', path: '/portal', user: CLIENT, phone: true },
 ]
+
+/**
+ * Emulates the system "Reduce transparency" setting (Playwright has no emulateMedia option for it): matchMedia
+ * answers true for prefers-reduced-transparency, so index.html and ThemeProvider take their real code path.
+ */
+export const reduceTransparency = (page: Page) =>
+  page.addInitScript(() => {
+    const real = window.matchMedia.bind(window)
+    window.matchMedia = (q: string) => {
+      const m = real(q)
+      if (!q.includes('prefers-reduced-transparency')) return m
+      const noop = () => undefined
+      return { matches: true, media: q, onchange: null, addEventListener: noop, removeEventListener: noop, addListener: noop, removeListener: noop, dispatchEvent: () => false } as MediaQueryList
+    }
+  })
 
 export const PHONE = { width: 375, height: 812 }
 export const DESKTOP = { width: 1440, height: 900 }

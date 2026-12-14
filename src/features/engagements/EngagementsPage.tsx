@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
-import { Button, Input, InputNumber, Segmented, Select, Table, Tag, Typography } from 'antd'
+import { Button, InputNumber, Segmented, Select, Table, Tag, Typography } from 'antd'
 import { AppstoreOutlined, PlusOutlined, UnorderedListOutlined } from '@ant-design/icons'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { FilterBar } from '../../components/ui/FilterBar'
@@ -19,6 +19,7 @@ import { EngagementForm } from './EngagementForm'
 import { PRIORITY } from './work'
 import { STATUS_LABEL, TASK_STATUSES } from './workflow'
 import type { Engagement, EngagementQuery, TaskStatus } from '../../api/types'
+import { SearchInput } from '../../components/ui/SearchInput'
 
 /** R8: engagements. /engagements/:id shows one engagement. */
 export default function EngagementsPage() {
@@ -71,20 +72,18 @@ function EngagementsList() {
         eyebrow={list.data ? `Practice · ${list.data.total} ${list.data.total === 1 ? t.lc.engagement : t.lc.engagements}` : 'Practice'}
         title={t.engagements}
         description={`Work for each ${t.lc.client}, stage by stage.`}
+        actions={canCreate && <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating(true)}>New {t.lc.engagement}</Button>}
       />
       <FilterBar
         label={`Filter ${t.lc.engagements}`}
-        search={<Input.Search allowClear defaultValue={query.q} placeholder={`Number, title or ${t.lc.client}`} aria-label={`Search ${t.lc.engagements}`} onSearch={(v) => set('q', v || undefined)} className="app-search" />}
+        search={<SearchInput value={query.q} placeholder={`Number, title or ${t.lc.client}`} aria-label={`Search ${t.lc.engagements}`} onSearch={(v) => set('q', v)} />}
         actions={
-          <>
-            <Segmented
+          <Segmented
               aria-label="View"
               value={board ? 'board' : 'list'}
               onChange={(v) => set('view', v === 'board' ? 'board' : undefined)}
               options={[{ value: 'list', label: 'List', icon: <UnorderedListOutlined /> }, { value: 'board', label: 'Board', icon: <AppstoreOutlined /> }]}
             />
-            {canCreate && <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating(true)}>New {t.lc.engagement}</Button>}
-          </>
         }
       >
         <Select allowClear placeholder="Any status" aria-label="Status" className="app-w-170" value={query.status} onChange={(v) => set('status', v)} options={TASK_STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] }))} />

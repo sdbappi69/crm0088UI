@@ -12,7 +12,7 @@ type Props = HTMLAttributes<HTMLSpanElement> & { children: ReactNode; /** Replac
 export function StatusTag({ kind, status, tone, children, className, icon, ...rest }: Props) {
   const t = tone ?? toneOf(kind!, status!)
   return (
-    <Tag bordered={false} className={`app-status app-tone-${t}${icon ? ' app-status-icon' : ''}${className ? ` ${className}` : ''}`} {...rest}>
+    <Tag variant="filled" className={`app-status app-tone-${t}${icon ? ' app-status-icon' : ''}${className ? ` ${className}` : ''}`} {...rest}>
       {icon && <span aria-hidden className="app-status-glyph">{icon}</span>}
       {children}
     </Tag>

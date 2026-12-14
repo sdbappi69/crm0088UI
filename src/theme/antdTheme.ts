@@ -1,5 +1,6 @@
 import { theme, type ThemeConfig } from 'antd'
 import type { ConfigProviderProps } from 'antd/es/config-provider'
+import { mixOklab } from './contrast'
 import { resolveBrand, type BrandColors } from './brandColors'
 import { fonts, layout, motion, palette, radius, shadow, typography, type Mode } from './tokens'
 
@@ -33,6 +34,15 @@ export function buildAntdTheme(mode: Mode, brandColor: string | null | undefined
       colorWarning: p.tone.warning.fg,
       colorError: p.tone.danger.fg,
       colorInfo: p.tone.info.fg,
+      // Status backgrounds and borders from the tone pairs (antd's derived ones turn muddy from dark foregrounds).
+      colorSuccessBg: p.tone.success.bg,
+      colorSuccessBorder: mixOklab(p.tone.success.bg, p.tone.success.fg, 0.3),
+      colorWarningBg: p.tone.warning.bg,
+      colorWarningBorder: mixOklab(p.tone.warning.bg, p.tone.warning.fg, 0.3),
+      colorErrorBg: p.tone.danger.bg,
+      colorErrorBorder: mixOklab(p.tone.danger.bg, p.tone.danger.fg, 0.3),
+      colorInfoBg: p.tone.info.bg,
+      colorInfoBorder: mixOklab(p.tone.info.bg, p.tone.info.fg, 0.3),
       colorBgLayout: p.canvas,
       colorBgContainer: p.surface,
       colorBgElevated: p.elevated,

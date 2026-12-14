@@ -1,4 +1,4 @@
-import { Suspense, type ReactNode } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
 import {
   SignIn,
   ForgotPassword,
@@ -40,6 +40,9 @@ import { ROUTE_ANY, ROUTE_PERMISSIONS } from './auth/routePermissions'
 import { FullPageLoader } from './components/FullPageLoader'
 
 
+// Development only: Vite drops this import from the production build (import.meta.env.DEV is false there).
+const StyleGuide = import.meta.env.DEV ? lazy(() => import('./dev/StyleGuide')) : null
+
 const page = (el: ReactNode) => <Suspense fallback={<FullPageLoader />}>{el}</Suspense>
 
 /** A staff route behind its permissions (src/auth/routePermissions.ts). Without them the 403 page shows. */
@@ -67,6 +70,7 @@ export const router = createBrowserRouter([
   },
   // Public onboarding link from the invitation email (R10.1). No sign-in; the token is the key.
   { path: '/onboard/:token', element: page(<PublicOnboarding />) },
+  ...(StyleGuide ? [{ path: '/dev/style-guide', element: page(<StyleGuide />) }] : []),
   {
     element: (
       <RequireAuth>

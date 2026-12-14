@@ -50,12 +50,18 @@ src/
   config/         env.ts (VITE_* settings), brand.ts (name, color, logo), availability.ts (demo-only controls)
   ai/             AI on/off per feature (useAiActive, AiOnly, AiGate), AI error and outage messages
   assistant/      AI chat: intent registry, local matcher, provider (main bundle) and panel (lazy)
-  theme/          Ant Design tokens, Light/Dark/System provider, preference sync with the API
+  theme/          Tidewater design system: tokens.ts (every raw value), antd theme, CSS variables, contrast guard,
+                  global.css, Light/Dark/System provider, preference sync with the API
   layouts/        app shell (menu, header, mobile drawer) and sign-in layout
-  components/     logo, page header, stat card, AI badge and panel, API status banner, theme switcher
+  components/ui/  building blocks: PageHeader, SectionTray, StatCard, StatusTag, EmptyState, UserAvatar,
+                  AppLogo, FilterBar, DueDate
+  components/     AI badge and panel, API status banner, theme switcher, loader
+  dev/            /dev/style-guide (development server only)
   forms/          Paper (printable sheet) and PdfView (pdfjs-dist viewer) for modules that show documents
   pages/          one folder per feature, each page lazy-loaded
 scripts/check-assistant-contract.mjs   checks src/assistant/intents.ts against the backend intents.yml
+scripts/check-raw-colors.mjs           lint:colors, no raw colors outside src/theme/tokens.ts
+scripts/capture-screens.mjs            screenshots for docs/design (npm run design:screens)
 scripts/rename.sh                      starts a new project from this one
 ```
 
@@ -70,13 +76,75 @@ All settings are `VITE_*` variables (build time). `.env.example` documents each 
   (`API_PROXY_TARGET` overrides it).
 - `VITE_AUTH_PROVIDER` (default `mock`): `mock` or `entra`, see Auth.
 - `VITE_ENTRA_CLIENT_ID`, `VITE_ENTRA_AUTHORITY`, `VITE_ENTRA_API_SCOPE`: only for Entra.
-- `VITE_APP_NAME` (default `Tax0088`), `VITE_BRAND_COLOR` (default `#0d9488`), `VITE_LOGO_URL` (optional):
+- `VITE_APP_NAME` (default `Tax0088`), `VITE_BRAND_COLOR` (default `#0b6875`), `VITE_LOGO_URL` (optional):
   branding. The name is used in the header, the sign-in page, the browser tab and the assistant ("<name> AI").
-  The color drives the antd primary color and the app's accents (a lighter shade is derived for dark mode).
-  Without a logo URL the header shows a letter mark.
+  The color drives links, focus, active states and the gradient, through the contrast guard (see Design system).
+  Without a logo URL the header shows a gradient tile with the initials.
 - `VITE_AI_ENABLED` (default `true`): `false` removes every AI feature, see AI.
 - `VITE_DEMO_FEATURES` (default `true`): demo-only controls (profile edit, demo reset). Set `false` for production.
 - `VITE_DASHBOARD_REFRESH_MS` (default `60000`): background refresh of the dashboard.
+
+## Design system
+
+Tidewater: a calm, paper-and-ink look for a practice that handles taxpayer data. Deep ink (`#0D2230`) for the
+sidebar and primary buttons, one teal brand color, a signature gradient from the brand to ink, soft trays on a cool
+canvas, a serif for headings and figures (Fraunces) with a clean sans for everything else (Plus Jakarta Sans,
+Outfit for the wordmark). Light and dark are both full themes.
+
+**Where values live.** `src/theme/tokens.ts` is the only file with raw colors, fonts, radii, shadows, spacing and
+motion. From it:
+- `antdTheme.ts` builds the antd `ThemeConfig` (seed, alias and component tokens, CSS variables with key `tax0088`);
+- `cssVars.ts` writes the same values as `--app-*` custom properties on `<html>` (for `global.css` and the
+  building blocks); `index.html` repeats the canvas and text colors in the no-flash script (a unit test keeps
+  them equal);
+- `statusTones.ts` maps every API status to one of seven tones (neutral, brand, info, success, warning, danger,
+  review); a test reads `src/api/types.ts` so a new status cannot ship without a tone.
+
+**Change the palette or fonts.** Edit `tokens.ts` (both `light` and `dark`), then run `npm test`: the contrast test
+checks every declared pair (5:1 for text, 3:1 for input borders and focus). Fonts are self-hosted from npm
+(`@fontsource-variable/*`, OFL-1.1) and imported once in `ThemeProvider.tsx`; nothing loads from a CDN.
+
+**Firm brand color and the contrast guard.** The color comes from the firm's branding (Settings > Firm), else
+`VITE_BRAND_COLOR`. `brandColors.ts` runs it through `ensureContrast` (`contrast.ts`, OKLCH lightness steps) per
+mode: darker in light mode, lighter in dark mode, until text in that color reaches 5:1 on every surface, and the
+gradient keeps white text at 5:1. The default brand is used exactly as designed. When a firm color changes, the
+Firm tab preview shows "Adjusted for readability" with both values.
+
+**Building blocks** (`src/components/ui`):
+- `PageHeader`: eyebrow (section), serif h1, description, actions, breadcrumbs. One per page.
+- `SectionTray`: a soft tray that groups related cards (dashboard greeting, style guide sections).
+- `StatCard`: a KPI with label, serif figure and sub line; `featured` (gradient) for the one figure that matters
+  most on a screen, `to`/`onClick` to make it a link or button.
+- `StatusTag`: a status pill with a dot; give `kind` and `status` (tone from `statusTones.ts`) or a `tone`.
+  Never color a status any other way.
+- `EmptyState`: illustration, title, next step; `onClear` when filters hide everything, `action` for the first item.
+- `UserAvatar` / `AvatarStack`: initials on a tone fixed per user id.
+- `AppLogo`: firm logo or gradient initials tile plus wordmark.
+- `FilterBar`: search, filters and actions above a table (role="search").
+- `DueDate`: a date that turns danger with an icon and hidden "Overdue" text when late.
+
+**No raw colors.** Outside `tokens.ts` there are no hex, rgb() or hsl() values and no inline `style` colors or
+backgrounds: use a class from `global.css` or a token. `npm run lint` includes `lint:colors`
+(`scripts/check-raw-colors.mjs`). Per-item colors (signer colors) go through a CSS custom property such as
+`--sig-color`.
+
+**Style guide.** `npm run dev`, then open `/dev/style-guide`: tokens with live contrast ratios, type scale, controls,
+every status tone, stat cards, avatars, empty states, a table and a modal, in the current theme. It exists only on
+the development server.
+
+**Accessibility.** The `a11y` Playwright project (part of `npm run test:e2e`) runs axe with the WCAG 2.0, 2.1 and
+2.2 A/AA tags on the main screens in light and dark and the portal at 375 px, with no rule disabled.
+`src/theme/a11yPatches.ts` fixes two antd markup issues axe reports. Motion respects `prefers-reduced-motion`.
+
+**Visual regression.** `npm run test:visual` compares the same screens (both themes, 1440x900, plus sign-in and
+portal home at 375x812) with baselines in `e2e/visual.spec.ts-snapshots/`, against the mock-mode dev server with a
+fixed clock, animations off and fonts loaded (`maxDiffPixelRatio` 0.01). It is a separate project, so the normal
+e2e run never depends on font rendering. After an intended visual change run `npm run test:visual:update` and
+review the new images. Baselines were made on macOS (`-darwin` files); Linux or Windows renders fonts differently
+and needs its own baselines, made the same way on that platform.
+
+**Screenshots.** `docs/design/before` and `docs/design/after` hold the screens before and after the redesign
+(`npm run design:screens -- <base url> <folder>`).
 
 ## Auth
 

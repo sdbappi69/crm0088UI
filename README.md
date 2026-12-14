@@ -1,6 +1,6 @@
-# Tax0088 UI
+# CRM0088 UI
 
-The Tax0088 Phase 1 web app for accounting, law and other professional firms: a staff app (clients, engagements
+The CRM0088 Phase 1 web app for accounting, law and other professional firms: a staff app (clients, engagements
 and workflow, tasks, documents with an in-browser viewer, secure messages, document requests, e-signatures,
 onboarding, dashboards, settings) and a mobile-first client portal. Built on the Seed0088 starter: app shell, dev
 sign-in, roles and permissions, Light/Dark/System theme, and an API layer that runs against a mock API in the
@@ -76,10 +76,11 @@ All settings are `VITE_*` variables (build time). `.env.example` documents each 
   (`API_PROXY_TARGET` overrides it).
 - `VITE_AUTH_PROVIDER` (default `mock`): `mock` or `entra`, see Auth.
 - `VITE_ENTRA_CLIENT_ID`, `VITE_ENTRA_AUTHORITY`, `VITE_ENTRA_API_SCOPE`: only for Entra.
-- `VITE_APP_NAME` (default `Tax0088`), `VITE_BRAND_COLOR` (default `#0b6875`), `VITE_LOGO_URL` (optional):
+- `VITE_APP_NAME` (default `CRM0088`), `VITE_BRAND_COLOR` (default `#0b6875`), `VITE_LOGO_URL` (optional):
   branding. The name is used in the header, the sign-in page, the browser tab and the assistant ("<name> AI").
   The color drives links, focus, active states and the gradient, through the contrast guard (see Design system).
-  Without a logo URL the header shows a gradient tile with the initials.
+  Without a logo URL the app shows its CRM0088 mark (`BrandMark`) on the gradient tile; a firm without a logo
+  gets its initials there.
 - `VITE_AI_ENABLED` (default `true`): `false` removes every AI feature, see AI.
 - `VITE_DEMO_FEATURES` (default `true`): demo-only controls (profile edit, demo reset). Set `false` for production.
 - `VITE_DASHBOARD_REFRESH_MS` (default `60000`): background refresh of the dashboard.

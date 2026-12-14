@@ -44,7 +44,7 @@ export async function signOut(page: Page) {
 }
 
 /** The assistant's name in the default build (VITE_APP_NAME unset). */
-export const ASSISTANT = 'Tax0088 AI'
+export const ASSISTANT = 'CRM0088 AI'
 
 /** Dev-only request log and query client (src/api/http.ts, src/App.tsx). */
 export type Rec = { method: string; path: string; body?: string }

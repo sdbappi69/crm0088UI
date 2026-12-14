@@ -13,7 +13,7 @@ set -eu
 
 # The values of THIS project. The copy of this script in a new project gets the new values here.
 OLD_NAME=tax0088
-OLD_DISPLAY="Tax0088"
+OLD_DISPLAY="CRM0088"
 OLD_PASCAL=Tax0088
 OLD_PACKAGE=tax0088
 OLD_DB=tax0088_db

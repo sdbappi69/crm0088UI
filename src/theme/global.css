@@ -810,3 +810,7 @@ html[data-theme='dark'] .eng-card { border-color: var(--app-hairline); }
 .p-sg-h { margin: var(--app-space-8) 0 var(--app-space-3); }
 /* antd's List and Table empty text default to the disabled color (below 4.5:1). */
 .ant-list-empty-text, .ant-table-placeholder .ant-empty-description, .ant-empty-description { color: var(--app-text-2); }
+
+/* CRM0088 mark and wordmark */
+.app-logo-mark { width: 72%; height: 72%; display: block; }
+.app-wordmark-figures { font-weight: 300; opacity: 0.8; margin-inline-start: 1px; }

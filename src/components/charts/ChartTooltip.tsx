@@ -1,4 +1,4 @@
-import type { Tip } from './core'
+import { cssVar, type Tip } from './core'
 
 /**
  * The floating panel of a chart (one per chart): glass-3, text in text tokens (never the series color) with a swatch
@@ -15,7 +15,7 @@ export function ChartTooltip({ tip, id, width }: { tip: Tip | null; id: string; 
         <ul>
           {tip.rows.map((r) => (
             <li key={r.key}>
-              {r.color && <span className={`app-swatch${r.dashed ? ' app-swatch-dashed' : ''}`} style={{ background: r.color, color: r.color }} aria-hidden />}
+              {r.color && <span className={`app-swatch${r.dashed ? ' app-swatch-dashed' : ''}`} style={cssVar(r.color)} aria-hidden />}
               <span className="app-chart-tip-label">{r.label}</span>
               <span className="app-chart-tip-value">{r.value}</span>
             </li>

@@ -1,4 +1,4 @@
-import { useCallback, useId, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { scaleLinear } from 'd3-scale'
 
 /**
@@ -10,6 +10,12 @@ export type Slot = 1 | 2 | 3 | 4 | 5 | 6
 export const slotColor = (slot: Slot | 'other') => (slot === 'other' ? 'var(--app-chart-other)' : `var(--app-chart-${slot})`)
 /** Ordinal teal ramp, step 1 = earliest phase. */
 export const ordColor = (step: number) => `var(--app-chart-ord-${Math.min(6, Math.max(1, step))})`
+
+/**
+ * A mark's color as the --c custom property (the CSS paints fill, stroke or background from it), so no color is ever
+ * an inline style value of its own.
+ */
+export const cssVar = (color: string | undefined, rest: CSSProperties = {}): CSSProperties => ({ ...rest, ['--c' as string]: color })
 
 /** One line or column series: values align with the x categories. */
 export interface Series {

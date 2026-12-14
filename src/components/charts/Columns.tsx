@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { ChartTooltip } from './ChartTooltip'
-import { fmt, PAD, roundedBar, total, useChartSize, useTip, yScale, type Series } from './core'
+import { cssVar, fmt, PAD, roundedBar, type Series, total, useChartSize, useTip, yScale } from './core'
 
 export interface ColumnCategory {
   key: string
@@ -118,9 +118,9 @@ export function Columns({ categories, series, title, unit, height = 240, width, 
                 <g key={categories[i].key} className={`app-chart-col${active === i ? ' is-active' : ''}`}>
                   {col.segs.map((s) =>
                     s.last ? (
-                      <path key={s.key} className="app-chart-bar app-chart-mark" d={roundedBar(geo.x(i), s.top, geo.bw, s.h, RADIUS)} style={{ fill: s.color }} />
+                      <path key={s.key} className="app-chart-bar app-chart-mark" d={roundedBar(geo.x(i), s.top, geo.bw, s.h, RADIUS)} style={cssVar(s.color)} />
                     ) : (
-                      <rect key={s.key} className="app-chart-bar app-chart-mark" x={geo.x(i)} y={s.top} width={geo.bw} height={s.h} style={{ fill: s.color }} />
+                      <rect key={s.key} className="app-chart-bar app-chart-mark" x={geo.x(i)} y={s.top} width={geo.bw} height={s.h} style={cssVar(s.color)} />
                     ),
                   )}
                   {labelsOn && sums[i] > 0 && (

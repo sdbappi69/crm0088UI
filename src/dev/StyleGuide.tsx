@@ -7,6 +7,7 @@ import { usePrefs } from '../theme/PreferencesProvider'
 import { PageHeader, SectionTray, StatCard, StatusTag, EmptyState, UserAvatar, AvatarStack, AppLogo, FilterBar, DueDate, Glass } from '../components/ui'
 import { SearchInput } from '../components/ui/SearchInput'
 import { AuthShell } from '../layouts/AuthLayout'
+import { ChartsGuide } from './ChartsGuide'
 import SignIn from '../pages/public/SignIn'
 import { ThemeSegmented } from '../components/ThemeSwitcher'
 import { TONES } from '../theme/tokens'
@@ -122,6 +123,8 @@ export default function StyleGuide() {
         <StatCard label="Waiting on client" value={9} tone="warning" />
       </div>
 
+      <ChartsGuide />
+
       <h2 className="app-h2 p-sg-h">Controls</h2>
       <div className="p-card">
         <Space wrap>
@@ -175,7 +178,7 @@ export default function StyleGuide() {
       </div>
 
       <h2 className="app-h2 p-sg-h">Sign-in</h2>
-      <p className="app-muted">The sign-in page in the current theme (switch the theme above for the other one). A preview: it does not take focus or input.</p>
+      <p className="app-muted">The sign-in page in the current theme (switch the theme above for the other one). A preview: it does not take focus or input. The brand panel holds only the headline and the three value points: no figures on public pages.</p>
       <div className="p-sg-auth" inert>
         <AuthShell>
           <SignIn />

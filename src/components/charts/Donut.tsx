@@ -2,7 +2,7 @@ import { useMemo, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { Link } from 'react-router'
 import { arc, pie, type PieArcDatum } from 'd3-shape'
 import { ChartTooltip } from './ChartTooltip'
-import { fmt, total, useTip, type TipRow } from './core'
+import { cssVar, fmt, type TipRow, total, useTip } from './core'
 import { foldSlices, type DonutSlice, type ShownSlice } from './fold'
 
 interface Props {
@@ -63,7 +63,7 @@ export function Donut({ slices: input, title, unit, center, centerLabel, size = 
                 key={a.slice.key}
                 d={a.d}
                 className={`app-donut-slice app-chart-mark${active && active !== a.slice.key ? ' is-dim' : ''}`}
-                style={{ fill: a.slice.color }}
+                style={cssVar(a.slice.color)}
                 onPointerMove={(e: PointerEvent<SVGPathElement>) => {
                   const box = e.currentTarget.ownerSVGElement!.getBoundingClientRect()
                   showSlice(a.slice.key, e.clientX - box.left, e.clientY - box.top - 16)
@@ -82,7 +82,7 @@ export function Donut({ slices: input, title, unit, center, centerLabel, size = 
         {slices.map((s) => {
           const body = (
             <>
-              <span className="app-swatch" style={{ background: s.color }} aria-hidden />
+              <span className="app-swatch" style={cssVar(s.color)} aria-hidden />
               <span className="app-legend-label">{s.label}</span>
               <span className="app-legend-value">{fmt(s.value)}</span>
               <span className="app-legend-pct">{pct(s.value, sum)}</span>

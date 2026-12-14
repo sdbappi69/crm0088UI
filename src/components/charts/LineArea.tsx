@@ -2,7 +2,7 @@ import { useId, useMemo, useState } from 'react'
 import { area, curveMonotoneX, line } from 'd3-shape'
 import { chart } from '../../theme/tokens'
 import { ChartTooltip } from './ChartTooltip'
-import { fmt, PAD, total, useChartSize, useTip, yScale, type Series } from './core'
+import { cssVar, fmt, PAD, type Series, total, useChartSize, useTip, yScale } from './core'
 
 interface Props {
   /** One label per x position (for weeks: "Sep 21"), and the long form for the tooltip and the table. */
@@ -67,8 +67,8 @@ export function LineArea({ labels, series, title, height = 240, width }: Props) 
             <svg width={w} height={height} role="img" aria-label={sentence} className="app-chart-svg">
               <defs>
                 <linearGradient id={grad} x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0%" style={{ stopColor: series[0]?.color, stopOpacity: chart.areaAlpha }} />
-                  <stop offset="100%" style={{ stopColor: series[0]?.color, stopOpacity: 0 }} />
+                  <stop offset="0%" className="app-chart-stop" style={cssVar(series[0]?.color, { stopOpacity: chart.areaAlpha })} />
+                  <stop offset="100%" className="app-chart-stop" style={cssVar(series[0]?.color, { stopOpacity: 0 })} />
                 </linearGradient>
               </defs>
               <g className="app-chart-grid">
@@ -94,10 +94,10 @@ export function LineArea({ labels, series, title, height = 240, width }: Props) 
               {geo.fill && <path d={geo.fill} fill={`url(#${grad})`} className="app-chart-area" />}
               {active !== null && <line className="app-chart-crosshair" x1={geo.x(active)} x2={geo.x(active)} y1={PAD.top} y2={geo.base} />}
               {series.map((s, si) => (
-                <path key={s.key} d={geo.paths[si]} pathLength={s.dashed ? undefined : 1} className={`app-chart-line app-chart-mark${s.dashed ? ' app-chart-line-dashed' : ''}`} style={{ stroke: s.color }} />
+                <path key={s.key} d={geo.paths[si]} pathLength={s.dashed ? undefined : 1} className={`app-chart-line app-chart-mark${s.dashed ? ' app-chart-line-dashed' : ''}`} style={cssVar(s.color)} />
               ))}
               {active !== null &&
-                series.map((s) => <circle key={s.key} className="app-chart-marker app-chart-mark" cx={geo.x(active)} cy={geo.y(s.values[active] ?? 0)} r={4} style={{ fill: s.color }} />)}
+                series.map((s) => <circle key={s.key} className="app-chart-marker app-chart-mark" cx={geo.x(active)} cy={geo.y(s.values[active] ?? 0)} r={4} style={cssVar(s.color)} />)}
               {geo.apart &&
                 series.map((s) => (
                   <text key={s.key} className="app-chart-endlabel" x={geo.x(n - 1) + 10} y={geo.y(s.values[n - 1] ?? 0)} dy="0.32em">

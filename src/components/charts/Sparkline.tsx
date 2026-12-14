@@ -13,9 +13,9 @@ export function Sparkline({ values, color = 'var(--app-chart-1)', width = 96, he
   const d = values.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('')
   const last = values.length - 1
   return (
-    <svg className="app-sparkline" width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden focusable="false">
-      <path d={d} style={{ stroke: color }} />
-      <circle cx={x(last)} cy={y(values[last])} r={2.5} style={{ fill: color }} />
+    <svg className="app-sparkline" style={{ ['--c' as string]: color }} width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden focusable="false">
+      <path d={d} />
+      <circle cx={x(last)} cy={y(values[last])} r={2.5} />
     </svg>
   )
 }

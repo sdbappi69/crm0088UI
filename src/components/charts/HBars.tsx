@@ -2,7 +2,7 @@ import { useMemo, useState, type KeyboardEvent, type PointerEvent, type ReactNod
 import { Link } from 'react-router'
 import { scaleLinear } from 'd3-scale'
 import { ChartTooltip } from './ChartTooltip'
-import { fmt, roundedBar, total, useChartSize, useTip, type TipRow } from './core'
+import { cssVar, fmt, roundedBar, type TipRow, total, useChartSize, useTip } from './core'
 
 export interface HBarRow {
   key: string
@@ -90,9 +90,9 @@ export function HBars({ rows, title, unit, width, rowHeight = 40, labelWidth = 1
                       const at = cursor
                       cursor += len
                       return k === parts.length - 1 ? (
-                        <path key={s.key} className="app-chart-bar app-chart-bar-h app-chart-mark" d={roundedBar(at, y, len, BAR, 4, true)} style={{ fill: s.color }} />
+                        <path key={s.key} className="app-chart-bar app-chart-bar-h app-chart-mark" d={roundedBar(at, y, len, BAR, 4, true)} style={cssVar(s.color)} />
                       ) : (
-                        <rect key={s.key} className="app-chart-bar app-chart-bar-h app-chart-mark" x={at} y={y} width={len} height={BAR} style={{ fill: s.color }} />
+                        <rect key={s.key} className="app-chart-bar app-chart-bar-h app-chart-mark" x={at} y={y} width={len} height={BAR} style={cssVar(s.color)} />
                       )
                     })}
                     <text className="app-chart-value" x={cursor + 8} y={y + BAR / 2} dy="0.32em">

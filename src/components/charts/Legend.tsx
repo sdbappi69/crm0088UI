@@ -1,3 +1,5 @@
+import { cssVar } from './core'
+
 export interface LegendItem {
   key: string
   label: string
@@ -13,7 +15,7 @@ export function Legend({ items, label = 'Legend' }: { items: LegendItem[]; label
     <ul className="app-legend" aria-label={label}>
       {items.map((i) => (
         <li key={i.key}>
-          <span className={`app-swatch${i.dashed ? ' app-swatch-dashed' : ''}`} style={{ background: i.color, color: i.color }} aria-hidden />
+          <span className={`app-swatch${i.dashed ? ' app-swatch-dashed' : ''}`} style={cssVar(i.color)} aria-hidden />
           <span className="app-legend-label">{i.label}</span>
           {i.value !== undefined && <span className="app-legend-value">{i.value}</span>}
         </li>

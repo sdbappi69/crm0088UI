@@ -148,13 +148,27 @@ backdrop-filter get solid fills; the field is still under prefers-reduced-motion
   drawer. The page's primary action goes in `PageHeader`, not here.
 - `DueDate`: a date that turns danger with an icon and hidden "Overdue" text when late.
 
+**Charts** (`src/components/charts`, lazy with the dashboard chunk). Hand-built SVG on `d3-scale`, `d3-shape`
+and `d3-array` (no chart library): `ChartCard` (glass-1 card with title, Chart | Table switch, skeleton, empty and
+error states), `Legend`, `ChartTooltip`, `LineArea`, `Columns`, `HBars`, `Donut` (past five slices fold into
+Other), `Ring` and `Sparkline` (no d3, also in `StatCard trend`). Colors come only from `tokens.ts` `chart` through
+`--app-chart-1..6` (teal, blue, orange, magenta, gold, violet), `--app-chart-ord-1..6` (the phase ramp),
+`--app-chart-other`, `--app-chart-grid` and `--app-chart-axis`; `chartPalette.test.ts` checks the color-blind
+separation (Machado protan and deutan, OKLab Delta E), lightness bands and contrast. A slot follows the entity in a
+fixed order (service catalog, document source, phase), never the rank, and status meaning (overdue, late) uses the
+danger and warning tones with an icon. Every chart is a figure with a caption, an `img` role sentence built from
+the data, focusable targets with the tooltip on focus and pointer, the same data as a table, a 400 ms draw-in that
+reduced motion turns off, and outlines in forced colors. The numbers come from `GET /dashboard/admin/insights` and
+`/dashboard/me/insights` (mock: `src/mocks/insights.ts`); made-up sample data exists only in the style guide.
+
 **No raw colors.** Outside `tokens.ts` there are no hex, rgb() or hsl() values and no inline `style` colors or
 backgrounds: use a class from `global.css` or a token. `npm run lint` includes `lint:colors`
 (`scripts/check-raw-colors.mjs`). Per-item colors (signer colors) go through a CSS custom property such as
 `--sig-color`.
 
 **Style guide.** `npm run dev`, then open `/dev/style-guide`: tokens with live contrast ratios, type scale, controls,
-every status tone, stat cards, avatars, empty states, a table and a modal, in the current theme. It exists only on
+every status tone, stat cards, the chart palette with its numbers and every chart on sample data, avatars, empty
+states, a table and a modal, in the current theme. It exists only on
 the development server.
 
 **Accessibility.** The `a11y` Playwright project (part of `npm run test:e2e`) runs axe with the WCAG 2.0, 2.1 and

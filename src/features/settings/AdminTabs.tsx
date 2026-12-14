@@ -9,6 +9,7 @@ import { useApiError } from '../../api/errors'
 import { useFmt } from '../../utils/format'
 import { actionLabel, AUDIT_ACTIONS } from '../audit/labels'
 import type { AuditEvent, AuditQuery, DocTypeDef, LoginRecord, SupportGrant } from '../../api/types'
+import { StatusTag } from '../../components/ui/StatusTag'
 
 /** R4.6: document types used to categorize files. */
 export function DocTypesTab() {
@@ -141,10 +142,10 @@ export function SecurityTab() {
         columns={[
           { title: 'When', dataIndex: 'at', width: 180, render: (v: string) => f.dateTime(v) },
           { title: 'Email', dataIndex: 'email' },
-          { title: 'Result', render: (_, r) => (r.success ? <Tag color="green">Signed in</Tag> : <Tag color="red">Failed</Tag>) },
+          { title: 'Result', render: (_, r) => (r.success ? <StatusTag tone="success">Signed in</StatusTag> : <StatusTag tone="danger">Failed</StatusTag>) },
           { title: 'IP address', dataIndex: 'ip' },
           { title: 'Device', dataIndex: 'userAgent', ellipsis: true },
-          { title: 'Note', render: (_, r) => (r.flagged ? <span style={{ color: 'var(--p-warning, #d97706)' }}><WarningFilled /> {r.reason ?? 'Unusual sign-in'}</span> : r.reason) },
+          { title: 'Note', render: (_, r) => (r.flagged ? <span className="p-flag-text"><WarningFilled aria-hidden /> {r.reason ?? 'Unusual sign-in'}</span> : r.reason) },
         ]}
       />
     </div>

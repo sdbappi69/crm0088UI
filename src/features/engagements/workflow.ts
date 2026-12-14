@@ -25,20 +25,6 @@ export const STATUS_LABEL: Record<TaskStatus, string> = {
   ARCHIVED: 'Archived',
 }
 
-export const STATUS_COLOR: Record<TaskStatus, string> = {
-  NOT_STARTED: 'default',
-  ASSIGNED: 'blue',
-  IN_PROGRESS: 'processing',
-  WAITING_FOR_CLIENT: 'gold',
-  ON_HOLD: 'orange',
-  READY_FOR_REVIEW: 'purple',
-  RETURNED_FOR_CORRECTION: 'red',
-  APPROVED: 'cyan',
-  READY_FOR_FINALIZATION: 'geekblue',
-  COMPLETED: 'green',
-  ARCHIVED: 'default',
-}
-
 export const CLIENT_STAGE_LABEL: Record<ClientStage, string> = {
   RECEIVED: 'Received',
   IN_PROGRESS: 'In progress',

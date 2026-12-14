@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { App, Avatar, Button, Card, Col, Descriptions, Form, Input, Modal, Radio, Row, Space, Switch, Tabs, Tag, Typography } from 'antd'
+import { App, Button, Card, Col, Descriptions, Form, Input, Modal, Radio, Row, Space, Switch, Tabs, Tag, Typography } from 'antd'
 import { CheckCircleFilled, DesktopOutlined, MoonOutlined, SunOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import { PageHeader } from '../../components/ui/PageHeader'
+import { UserAvatar } from '../../components/ui/UserAvatar'
 import { useAuth } from '../../auth/AuthProvider'
 import { defaultPrefs, usePrefs } from '../../theme/PreferencesProvider'
 import type { ThemeMode, UserPreferences } from '../../api/types'
@@ -13,14 +14,12 @@ import { DemoTitle } from '../../demo/Demo'
 import { useDemoMessage } from '../../demo/useDemoMessage'
 
 function ThemeCard({ mode, active, onClick }: { mode: ThemeMode; active: boolean; onClick: () => void }) {
-  const light = { bg: '#f4f6f8', side: '#ffffff', card: '#ffffff', line: '#e6eaee' }
-  const dark = { bg: '#0b1116', side: '#121a21', card: '#16212a', line: '#22303a' }
-  const half = (c: typeof light) => (
-    <div style={{ flex: 1, background: c.bg, display: 'flex' }}>
-      <div style={{ width: '28%', background: c.side, borderRight: `1px solid ${c.line}` }} />
-      <div style={{ flex: 1, padding: 8 }}>
-        <div style={{ height: 10, width: '60%', background: 'var(--p-primary)', borderRadius: 3, marginBottom: 6 }} />
-        <div style={{ height: 26, background: c.card, border: `1px solid ${c.line}`, borderRadius: 4 }} />
+  const half = (m: 'light' | 'dark') => (
+    <div className={`p-tp-half p-tp-${m}`}>
+      <div className="p-tp-side" />
+      <div className="p-tp-main">
+        <div className="p-tp-bar" />
+        <div className="p-tp-card" />
       </div>
     </div>
   )
@@ -29,13 +28,13 @@ function ThemeCard({ mode, active, onClick }: { mode: ThemeMode; active: boolean
   return (
     <div className={`p-theme-card ${active ? 'active' : ''}`} onClick={onClick} role="button" aria-pressed={active}>
       <div className="p-theme-preview">
-        {mode === 'light' && half(light)}
-        {mode === 'dark' && half(dark)}
-        {mode === 'system' && (<>{half(light)}{half(dark)}</>)}
+        {mode === 'light' && half('light')}
+        {mode === 'dark' && half('dark')}
+        {mode === 'system' && (<>{half('light')}{half('dark')}</>)}
       </div>
-      <Space style={{ justifyContent: 'space-between', width: '100%' }}>
+      <Space className="p-theme-card-foot">
         <span>{icon} {label}</span>
-        {active && <CheckCircleFilled style={{ color: 'var(--p-primary)' }} />}
+        {active && <CheckCircleFilled className="app-brand-text" />}
       </Space>
     </div>
   )
@@ -97,7 +96,7 @@ function Preferences() {
           Reset to defaults
         </Button>
       </Space>
-      <Typography.Paragraph type="secondary" style={{ marginTop: 12, fontSize: 12 }}>
+      <Typography.Paragraph type="secondary" className="app-mt-3 app-small">
         Changes preview instantly. Saving stores them with PUT /me/preferences.
       </Typography.Paragraph>
     </div>
@@ -116,7 +115,7 @@ function Profile() {
     <Row gutter={[24, 24]}>
       <Col xs={24} lg={14}>
         <Space size={16} style={{ marginBottom: 16 }}>
-          <Avatar size={64} style={{ background: 'var(--p-primary)', fontSize: 26 }}>{me?.user.name?.[0]}</Avatar>
+          <UserAvatar id={me?.user.id ?? ''} name={me?.user.name ?? ''} size="xl" />
           <div>
             <Typography.Title level={4} style={{ margin: 0 }}>{me?.user.name}</Typography.Title>
             <Typography.Text type="secondary">{me?.user.email}</Typography.Text>

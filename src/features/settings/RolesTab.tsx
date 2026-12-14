@@ -90,7 +90,7 @@ export function RolesTab() {
                 <span style={{ whiteSpace: 'normal', lineHeight: 1.2 }}>{role.name}</span>
                 <Space size={0}>
                   {role.system ? (
-                    <Tag style={{ marginInlineEnd: 0, fontSize: 10 }}>System</Tag>
+                    <Tag className="app-me-0 app-xsmall">System</Tag>
                   ) : (
                     <>
                       <Button size="small" type="text" icon={<EditOutlined />} aria-label={`Rename ${role.name}`} onClick={() => setEditing(role)} />

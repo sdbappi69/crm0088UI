@@ -1,9 +1,12 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { Button, Checkbox, DatePicker, Empty, Form, Input, List, Modal, Segmented, Select, Space, Tag, Typography } from 'antd'
-import { DownOutlined, PlusOutlined, RightOutlined, SwapOutlined } from '@ant-design/icons'
+import { Button, Checkbox, DatePicker, Form, Input, List, Modal, Segmented, Select, Space, Tag, Typography } from 'antd'
+import { ClockCircleOutlined, DownOutlined, PlusOutlined, RightOutlined, SwapOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import { PageHeader } from '../../components/ui/PageHeader'
+import { StatusTag } from '../../components/ui/StatusTag'
+import { EmptyState } from '../../components/ui/EmptyState'
+import { DueDate } from '../../components/ui/DueDate'
 import { useCan } from '../../auth/permissions'
 import { useApiError } from '../../api/errors'
 import { useMut } from '../../api/useMut'
@@ -13,7 +16,7 @@ import { AssigneeSelect } from './ActionDialog'
 import { tasksApi, useTask, useTasks, WORK_KEYS, type TaskRow } from './api'
 import { useWorkflowError } from './useWorkflowError'
 import { DUE_GROUPS, groupByDue, PRIORITY, splitAssignee, STATUS_NEEDS_REASON } from './work'
-import { nextTaskStatuses, STATUS_COLOR, STATUS_LABEL } from './workflow'
+import { nextTaskStatuses, STATUS_LABEL } from './workflow'
 import type { TaskStatus } from '../../api/types'
 
 const todayIso = () => dayjs().format('YYYY-MM-DD')
@@ -34,6 +37,7 @@ export default function TasksPage() {
   return (
     <>
       <PageHeader
+        eyebrow={list.data ? `Practice · ${top.length} open` : 'Practice'}
         title="My Tasks"
         subtitle="Open work, soonest first."
         actions={
@@ -43,11 +47,11 @@ export default function TasksPage() {
           </Space>
         }
       />
-      {!list.isPending && top.length === 0 && <div className="p-card"><Empty description="Nothing open. Nice work." /></div>}
+      {!list.isPending && top.length === 0 && <div className="p-card"><EmptyState art="inbox" title="Nothing open" description="Nice work. New tasks assigned to you show up here." /></div>}
       {DUE_GROUPS.filter((g) => groups[g.key].length > 0).map((g) => (
-        <section key={g.key} className="p-card" style={{ marginBottom: 16 }} aria-labelledby={`tg-${g.key}`}>
-          <Typography.Title level={5} id={`tg-${g.key}`} style={{ marginTop: 0, color: g.key === 'overdue' ? 'var(--p-danger, #dc2626)' : undefined }}>
-            {g.label} <Tag>{groups[g.key].length}</Tag>
+        <section key={g.key} className="p-card app-mb-4" aria-labelledby={`tg-${g.key}`}>
+          <Typography.Title level={5} id={`tg-${g.key}`} className={`task-group-title${g.key === 'overdue' ? ' task-group-overdue' : ''}`}>
+            {g.key === 'overdue' && <ClockCircleOutlined aria-hidden />} {g.label} <Tag>{groups[g.key].length}</Tag>
           </Typography.Title>
           <List dataSource={groups[g.key]} renderItem={(t) => <TaskItem task={t} today={today} />} />
         </section>
@@ -76,7 +80,7 @@ function StatusMenu({ task }: { task: TaskRow }) {
         style={{ minWidth: 170 }}
         onChange={(s) => (STATUS_NEEDS_REASON.includes(s) ? (setReason(''), setAsking(s)) : go(s))}
         options={[{ value: task.status, label: STATUS_LABEL[task.status], disabled: true }, ...next.map((s) => ({ value: s, label: `Move to ${STATUS_LABEL[s]}` }))]}
-        labelRender={() => <Tag color={STATUS_COLOR[task.status]} style={{ marginInlineEnd: 0 }}>{STATUS_LABEL[task.status]}</Tag>}
+        labelRender={() => <StatusTag kind="task" status={task.status}>{STATUS_LABEL[task.status]}</StatusTag>}
       />
       <Modal open={!!asking} title={asking ? `Move to ${STATUS_LABEL[asking]}` : ''} okText="Move" okButtonProps={{ disabled: !reason.trim() }} confirmLoading={move.isPending} onOk={() => asking && go(asking, reason.trim())} onCancel={() => setAsking(null)} destroyOnHidden>
         <Input.TextArea aria-label="Reason" placeholder="Reason" value={reason} onChange={(e) => setReason(e.target.value)} autoSize={{ minRows: 2 }} />
@@ -98,10 +102,10 @@ function TaskItem({ task, today, nested }: { task: TaskRow; today: string; neste
           {!nested && <Button type="text" size="small" aria-expanded={open} aria-label={`${open ? 'Hide' : 'Show'} details of ${task.title}`} icon={open ? <DownOutlined /> : <RightOutlined />} onClick={() => setOpen(!open)} />}
           <Typography.Text strong>{task.title}</Typography.Text>
           <StatusMenu task={task} />
-          {task.priority !== 'NORMAL' && <Tag color={PRIORITY[task.priority].color}>{PRIORITY[task.priority].label}</Tag>}
-          {task.dueDate && <Typography.Text type={late ? 'danger' : 'secondary'} style={{ fontSize: 12 }}>Due {f.date(task.dueDate)}</Typography.Text>}
+          {task.priority !== 'NORMAL' && <StatusTag kind="priority" status={task.priority}>{PRIORITY[task.priority].label}</StatusTag>}
+          {task.dueDate && <span className={`app-small${late ? '' : ' app-muted'}`}><DueDate overdue={late}>Due {f.date(task.dueDate)}</DueDate></span>}
         </Space>
-        <div style={{ fontSize: 12, marginInlineStart: nested ? 0 : 32 }}>
+        <div className={`app-small${nested ? '' : ' task-sub'}`}>
           {task.engagementId && <Link to={`/engagements/${task.engagementId}`}>{task.engagementNumber ?? t.engagement}</Link>}
           {task.engagementId && task.clientName && ', '}
           {task.clientName && task.clientId && <Link to={`/clients/${task.clientId}`}>{task.clientName}</Link>}
@@ -125,7 +129,7 @@ function TaskDetails({ id, today }: { id: string; today: string }) {
   if (!x) return null
   return (
     <div className="task-details">
-      {x.description && <Typography.Paragraph style={{ whiteSpace: 'pre-wrap' }}>{x.description}</Typography.Paragraph>}
+      {x.description && <Typography.Paragraph className="app-pre">{x.description}</Typography.Paragraph>}
       {x.checklist.length > 0 && (
         <ul className="eng-checklist" aria-label={`${x.title} checklist`}>
           {x.checklist.map((c) => (

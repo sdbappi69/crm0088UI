@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
-import { Alert, App, Badge, Button, Dropdown, Empty, Form, Input, List, Modal, Segmented, Select, Space, Switch, Tag, Tooltip, Typography, Upload } from 'antd'
+import { Alert, App, Badge, Button, Dropdown, Form, Input, List, Modal, Segmented, Select, Space, Switch, Tag, Tooltip, Typography, Upload } from 'antd'
 import { FileOutlined, LockOutlined, PaperClipOutlined, PlusOutlined, SnippetsOutlined, UserSwitchOutlined } from '@ant-design/icons'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { useAuth } from '../../auth/AuthProvider'
@@ -14,6 +14,8 @@ import { useTerms } from '../terms/useTerm'
 import { documentsApi, useDocuments, useFolders } from '../documents/api'
 import { messagesApi, msgKeys, useConversation, useConversations, useThread, type ConversationQuery } from './api'
 import type { Conversation, Folder } from '../../api/types'
+import { StatusTag } from '../../components/ui/StatusTag'
+import { EmptyState } from '../../components/ui/EmptyState'
 
 const Viewer = lazy(() => import('../documents/viewer/DocumentViewer'))
 
@@ -58,21 +60,21 @@ export default function MessagesPage() {
             <ClientPicker value={query.clientId} onChange={(v) => set('clientId', v)} style={{ width: '100%' }} placeholder={`Any ${t.lc.client}`} />
             <Space wrap>
               <Select size="small" allowClear placeholder={t.year} style={{ width: 110 }} value={query.year} onChange={(v) => set('year', v ? String(v) : undefined)} options={years.map((y) => ({ value: y, label: y }))} aria-label={t.year} />
-              <Space size={4}><Switch size="small" checked={!!query.unread} onChange={(v) => set('unread', v ? 'true' : undefined)} aria-label="Unread only" /><Typography.Text style={{ fontSize: 13 }}>Unread only</Typography.Text></Space>
+              <Space size={4}><Switch size="small" checked={!!query.unread} onChange={(v) => set('unread', v ? 'true' : undefined)} aria-label="Unread only" /><Typography.Text className="app-small">Unread only</Typography.Text></Space>
             </Space>
           </Space>
           <List
             className="p-conv-list"
             loading={list.isPending}
             dataSource={list.data?.items ?? []}
-            locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No conversations" /> }}
+            locale={{ emptyText: <EmptyState compact title="No conversations" /> }}
             renderItem={(c) => (
               <List.Item className={c.id === id ? 'p-conv-active' : undefined} onClick={() => navigate(`/messages/${c.id}${keep}`)} style={{ cursor: 'pointer' }}>
                 <List.Item.Meta
                   title={
                     <Space size={6} style={{ width: '100%', justifyContent: 'space-between' }}>
-                      <span className="p-truncate" style={{ maxWidth: 220, fontWeight: c.unreadCount ? 600 : 400 }}>
-                        {c.kind === 'INTERNAL' && <LockOutlined aria-label="Internal" style={{ marginInlineEnd: 4, color: 'var(--p-warning, #d97706)' }} />}
+                      <span className={`p-truncate app-max-220${c.unreadCount ? ' app-unread' : ''}`}>
+                        {c.kind === 'INTERNAL' && <LockOutlined aria-label="Internal" className="p-internal-icon app-me-1" />}
                         {c.subject}
                       </span>
                       {c.unreadCount > 0 && <Badge count={c.unreadCount} aria-label={`${c.unreadCount} unread`} />}
@@ -80,8 +82,8 @@ export default function MessagesPage() {
                   }
                   description={
                     <>
-                      <Typography.Text type="secondary" style={{ fontSize: 12 }}>{c.clientName ?? 'Team'}{c.lastMessageAt ? `, ${f.dateTime(c.lastMessageAt)}` : ''}</Typography.Text>
-                      <div className="p-truncate" style={{ fontSize: 13 }}>{c.lastMessagePreview}</div>
+                      <Typography.Text type="secondary" className="app-small">{c.clientName ?? 'Team'}{c.lastMessageAt ? `, ${f.dateTime(c.lastMessageAt)}` : ''}</Typography.Text>
+                      <div className="p-truncate app-small" >{c.lastMessagePreview}</div>
                     </>
                   }
                 />
@@ -90,7 +92,7 @@ export default function MessagesPage() {
           />
         </div>
         <div className="p-card p-messages-thread">
-          {id ? <Thread key={id} id={id} onBack={() => navigate(`/messages${keep}`)} /> : <Empty description="Pick a conversation" style={{ marginTop: 48 }} />}
+          {id ? <Thread key={id} id={id} onBack={() => navigate(`/messages${keep}`)} /> : <EmptyState art="inbox" title="Pick a conversation" description="Choose a conversation on the left to read and reply." />}
         </div>
       </div>
       {creating && <NewConversation onClose={() => setCreating(false)} onCreated={(c) => navigate(`/messages/${c.id}`)} defaultClientId={query.clientId} />}
@@ -122,7 +124,7 @@ function Thread({ id, onBack }: { id: string; onBack: () => void }) {
     end.current?.scrollIntoView({ block: 'end' })
   }, [msgs.length])
 
-  if (conv.isError) return <Empty description="This conversation is not available." />
+  if (conv.isError) return <EmptyState compact title="This conversation is not available." />
   if (!c) return null
   return (
     <div className="p-thread">
@@ -131,7 +133,7 @@ function Thread({ id, onBack }: { id: string; onBack: () => void }) {
         <div style={{ minWidth: 0, flex: 1 }}>
           <Typography.Title level={5} style={{ margin: 0 }} className="p-truncate">{c.subject}</Typography.Title>
           <Space size={6} wrap>
-            {c.kind === 'INTERNAL' ? <Tag color="orange" icon={<LockOutlined />}>Internal</Tag> : <Tag color="blue">{t.client}</Tag>}
+            {c.kind === 'INTERNAL' ? <StatusTag tone="warning" icon={<LockOutlined />}>Internal</StatusTag> : <StatusTag tone="info">{t.client}</StatusTag>}
             {c.clientId && <Link to={`/clients/${c.clientId}`}>{c.clientName}</Link>}
             {c.year && <Typography.Text type="secondary">{c.year}</Typography.Text>}
           </Space>
@@ -153,10 +155,10 @@ function Thread({ id, onBack }: { id: string; onBack: () => void }) {
       </div>
       {c.kind === 'INTERNAL' && <Alert type="warning" showIcon icon={<LockOutlined />} title={`Internal, never visible to the ${t.lc.client}`} style={{ marginBottom: 8 }} />}
       <div className="p-thread-body" aria-live="polite">
-        {msgs.length === 0 && <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No messages yet" />}
+        {msgs.length === 0 && <EmptyState compact title="No messages yet" />}
         {msgs.map((m) => (
           <div key={m.id} className={`p-msg${m.senderId === me?.user.id ? ' p-msg-mine' : ''}${m.senderKind === 'CLIENT' ? ' p-msg-client' : ''}`}>
-            <div className="p-msg-meta">{m.senderName}, {f.dateTime(m.createdAt)}{!m.readByMe && <Tag color="blue" style={{ marginInlineStart: 6 }}>New</Tag>}</div>
+            <div className="p-msg-meta">{m.senderName}, {f.dateTime(m.createdAt)}{!m.readByMe && <StatusTag tone="info">New</StatusTag>}</div>
             {m.body && <div className="p-msg-body">{m.body}</div>}
             {m.attachments.map((a) => (
               <Button key={a.documentId} size="small" icon={<FileOutlined />} onClick={() => setViewing(a.documentId)} style={{ marginTop: 4, marginInlineEnd: 4 }}>{a.name}</Button>

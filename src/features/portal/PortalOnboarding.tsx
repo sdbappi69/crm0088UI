@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Navigate, useNavigate, useParams } from 'react-router'
-import { Alert, App, Button, Card, Checkbox, Col, DatePicker, Form, Input, InputNumber, Result, Row, Select, Space, Spin, Switch, Typography } from 'antd'
+import { Alert, App, Button, Card, Checkbox, Col, DatePicker, Form, Input, InputNumber, Result, Row, Select, Space, Spin, Switch } from 'antd'
 import dayjs from 'dayjs'
 import { useApiError } from '../../api/errors'
 import { formatTinInput, validateEin, validateSsn } from '../clients/tin'
@@ -65,7 +65,7 @@ function Questionnaire({ ob }: { ob: Ob }) {
   }
   return (
     <div className="p-portal-page">
-      <Typography.Title level={3} style={{ marginTop: 0 }}>{qn.data.name}</Typography.Title>
+      <h1 className="app-h1 p-portal-title">{qn.data.name}</h1>
       <Alert type="info" showIcon title="Your answers are saved securely. Tax ID numbers are never stored with your draft: enter them when you submit." style={{ marginBottom: 16 }} />
       <Card>
         <Form form={form} layout="vertical" initialValues={initial} requiredMark="optional">

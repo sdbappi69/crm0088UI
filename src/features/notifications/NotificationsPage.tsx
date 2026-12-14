@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { App, Button, Empty, List, Segmented, Switch, Table, Tabs, Tag, Typography } from 'antd'
+import { App, Button, List, Segmented, Switch, Table, Tabs, Tag, Typography } from 'antd'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { useNotificationMutations, useNotificationPrefs, useNotifications, notificationsApi, notificationKeys } from './api'
 import { NOTIFICATION_LABEL, NOTIFICATION_TYPES } from './labels'
 import { useFmt } from '../../utils/format'
 import { useQueryClient } from '@tanstack/react-query'
 import type { NotificationPreferences, NotificationType } from '../../api/types'
+import { EmptyState } from '../../components/ui/EmptyState'
 
 /** R13.1 to R13.4: the full notification list and per-type in-app and email preferences. */
 export default function NotificationsPage() {
@@ -52,7 +53,7 @@ function NotificationList() {
       <List
         loading={list.isPending}
         dataSource={list.data?.items ?? []}
-        locale={{ emptyText: <Empty description={unread ? 'No unread notifications.' : 'No notifications yet.'} /> }}
+        locale={{ emptyText: <EmptyState compact title={unread ? 'No unread notifications.' : 'No notifications yet.'} /> }}
         pagination={{ current: page + 1, pageSize: 20, total: list.data?.total ?? 0, onChange: (p) => setPage(p - 1), hideOnSinglePage: true }}
         renderItem={(n) => (
           <List.Item
@@ -73,7 +74,7 @@ function NotificationList() {
                     if (!n.readAt) read.mutate(n.id)
                     if (n.link) navigate(n.link)
                   }}
-                  style={{ fontWeight: n.readAt ? 400 : 600 }}
+                  className={n.readAt ? 'app-regular' : 'app-unread'}
                 >
                   {n.title}
                 </a>

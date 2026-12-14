@@ -32,6 +32,13 @@ export function buildCssVars(mode: Mode, b: BrandColors): Record<string, string>
     set(`tone-${t}-bg`, tone.bg)
   }
   for (const [k, val] of Object.entries(p.sidebar)) set(`sidebar-${kebab(k)}`, val)
+  // Both palettes, for the Light / Dark / System preview cards in Account.
+  for (const m of ['light', 'dark'] as const) {
+    set(`preview-${m}-canvas`, palette[m].canvas)
+    set(`preview-${m}-surface`, palette[m].surface)
+    set(`preview-${m}-hairline`, palette[m].hairline)
+    set(`preview-${m}-ink`, palette[m].ink)
+  }
 
   set('gradient-base', b.gradientBase)
   set('gradient-deep', gradient.deep)

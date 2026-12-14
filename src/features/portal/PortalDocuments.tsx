@@ -1,6 +1,6 @@
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { App, Button, Empty, List, Progress, Segmented, Typography, Upload } from 'antd'
+import { App, Button, List, Progress, Segmented, Upload } from 'antd'
 import { FileOutlined, UploadOutlined } from '@ant-design/icons'
 import { useApiError } from '../../api/errors'
 import { useFmt } from '../../utils/format'
@@ -8,6 +8,7 @@ import { formatBytes } from '../documents/folders'
 import { pk, portalApi, usePortal } from './api'
 import { useClientId } from './profileContext'
 import type { PortalDocument } from '../../api/types'
+import { EmptyState } from '../../components/ui/EmptyState'
 
 const Viewer = lazy(() => import('./PortalViewer'))
 
@@ -45,7 +46,7 @@ export default function PortalDocuments() {
 
   return (
     <div className="p-portal-page">
-      <Typography.Title level={3} style={{ marginTop: 0 }}>Documents</Typography.Title>
+      <h1 className="app-h1 p-portal-title">Documents</h1>
       <Upload.Dragger multiple showUploadList={false} disabled={progress !== null} beforeUpload={(file, list) => { if (file === list[0]) void upload(list as File[]); return false }} aria-label="Upload documents" style={{ marginBottom: 16 }}>
         <p className="ant-upload-drag-icon"><UploadOutlined /></p>
         <p className="ant-upload-text">Tap or drop files to send them to your firm</p>
@@ -64,13 +65,13 @@ export default function PortalDocuments() {
         bordered
         loading={docs.isPending}
         dataSource={shown}
-        locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No documents here yet." /> }}
+        locale={{ emptyText: <EmptyState compact title="No documents here yet." /> }}
         renderItem={(d) => (
           <List.Item onClick={() => setViewing(d)} style={{ cursor: 'pointer' }}>
             <List.Item.Meta
-              avatar={<FileOutlined style={{ fontSize: 20 }} />}
+              avatar={<FileOutlined className="app-icon-lg" />}
               title={<Button type="link" style={{ padding: 0, height: 'auto', whiteSpace: 'normal', textAlign: 'left' }}>{d.name}</Button>}
-              description={<span style={{ fontSize: 12 }}>{folderName(d.folderId)}, {formatBytes(d.sizeBytes)}, {f.date(d.uploadedAt)}{d.uploadedByMe ? ', uploaded by you' : ''}</span>}
+              description={<span className="app-small">{folderName(d.folderId)}, {formatBytes(d.sizeBytes)}, {f.date(d.uploadedAt)}{d.uploadedByMe ? ', uploaded by you' : ''}</span>}
             />
           </List.Item>
         )}

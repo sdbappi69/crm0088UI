@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
+import { StatusTag } from '../../components/ui/StatusTag'
 import { fixed } from '../../theme/tokens'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams } from 'react-router'
-import { Alert, App, Button, Card, Checkbox, Empty, Input, List, Modal, Result, Segmented, Space, Spin, Tag, Typography } from 'antd'
+import { Alert, App, Button, Card, Checkbox, Input, List, Modal, Result, Segmented, Space, Spin, Typography } from 'antd'
 import type SignaturePadType from 'signature_pad'
 import { useAuth } from '../../auth/AuthProvider'
 import { saveBlob } from '../../api/http'
@@ -15,6 +16,7 @@ import { toPdfRect } from '../signatures/placement'
 import { pk, portalApi, usePortal } from './api'
 import { useClientId } from './profileContext'
 import type { PortalSignature } from '../../api/types'
+import { EmptyState } from '../../components/ui/EmptyState'
 
 /** R10.5, R10.6: the client's signature requests and the signing ceremony. */
 export default function PortalSignatures() {
@@ -28,14 +30,14 @@ function SignatureList() {
   const f = useFmt()
   return (
     <div className="p-portal-page">
-      <Typography.Title level={3} style={{ marginTop: 0 }}>Signatures</Typography.Title>
+      <h1 className="app-h1 p-portal-title">Signatures</h1>
       <List
         bordered
         loading={list.isPending}
         dataSource={list.data ?? []}
-        locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Nothing to sign." /> }}
+        locale={{ emptyText: <EmptyState compact title="Nothing to sign." /> }}
         renderItem={(s) => (
-          <List.Item onClick={() => navigate(`/portal/signatures/${s.id}`)} style={{ cursor: 'pointer' }} actions={[s.myTurn ? <Button key="s" type="primary" size="small">Sign</Button> : <Tag key="t" color={SIG_STATUS[s.status].color}>{s.myStatus === 'SIGNED' && s.status !== 'COMPLETED' ? 'You signed' : SIG_STATUS[s.status].label}</Tag>]}>
+          <List.Item onClick={() => navigate(`/portal/signatures/${s.id}`)} className="p-clickable" actions={[s.myTurn ? <Button key="s" type="primary" size="small">Sign</Button> : <StatusTag key="t" kind="signature" status={s.status}>{s.myStatus === 'SIGNED' && s.status !== 'COMPLETED' ? 'You signed' : SIG_STATUS[s.status].label}</StatusTag>]}>
             <List.Item.Meta title={s.title} description={s.expiresAt && s.myTurn ? `Please sign by ${f.date(s.expiresAt)}` : f.date(s.createdAt)} />
           </List.Item>
         )}
@@ -125,8 +127,8 @@ function SignFlow({ id }: { id: string }) {
   return (
     <div className="p-portal-page">
       <Button size="small" onClick={() => navigate('/portal/signatures')} style={{ marginBottom: 8 }}>Back</Button>
-      <Typography.Title level={3} style={{ marginTop: 0 }}>{s.title}</Typography.Title>
-      {s.message && <Typography.Paragraph style={{ whiteSpace: 'pre-wrap' }}>{s.message}</Typography.Paragraph>}
+      <h1 className="app-h1 p-portal-title">{s.title}</h1>
+      {s.message && <Typography.Paragraph className="app-pre">{s.message}</Typography.Paragraph>}
 
       {s.status === 'COMPLETED' && (
         <Result status="success" title="Everyone has signed" extra={doc.data && <Button type="primary" onClick={() => saveBlob(doc.data!.blob, doc.data!.name)}>Download the signed copy</Button>} />
@@ -193,7 +195,7 @@ function SignFlow({ id }: { id: string }) {
               {s.fields.filter((f) => f.type === 'TEXT').map((f) => (
                 <Input key={f.id} style={{ marginTop: 8 }} placeholder={`Text field${f.required ? '' : ' (optional)'}`} value={texts[f.id] ?? ''} onChange={(e) => setTexts({ ...texts, [f.id]: e.target.value })} aria-label="Text field" />
               ))}
-              <Typography.Paragraph type="secondary" style={{ fontSize: 12, marginTop: 8 }}>The date fields fill in with today's date. We record the time, your device and your sign-in with your signature.</Typography.Paragraph>
+              <Typography.Paragraph type="secondary" className="app-small app-mt-2">The date fields fill in with today's date. We record the time, your device and your sign-in with your signature.</Typography.Paragraph>
               <Space direction="vertical" style={{ width: '100%' }}>
                 <Button type="primary" block size="large" disabled={!ready} loading={busy} onClick={sign}>Sign</Button>
                 <Button block danger type="text" onClick={() => setDeclining(true)}>Decline to sign</Button>
@@ -238,7 +240,7 @@ function PadDialog({ title, onClose, onDone }: { title: string; onClose: () => v
       </Space>
     }>
       <canvas ref={canvas} className="p-sig-pad" aria-label="Signature drawing area. Draw with your finger, pen or mouse." data-testid="signature-pad" />
-      <Typography.Text type="secondary" style={{ fontSize: 12 }}>Draw with your finger, pen or mouse. If you cannot draw, choose Type instead.</Typography.Text>
+      <Typography.Text type="secondary" className="app-small">Draw with your finger, pen or mouse. If you cannot draw, choose Type instead.</Typography.Text>
     </Modal>
   )
 }

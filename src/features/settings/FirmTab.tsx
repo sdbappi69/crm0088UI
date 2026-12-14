@@ -4,6 +4,10 @@ import { firmSettingsApi, adminKeys, useFirmSettings, useInvalidating } from '..
 import { useAuth } from '../../auth/AuthProvider'
 import { useApiError } from '../../api/errors'
 import { INDUSTRY_LABEL, overridesOf, TERM_PRESETS } from '../terms/presets'
+import { resolveBrand } from '../../theme/brandColors'
+import { usePrefs } from '../../theme/PreferencesProvider'
+import { initials } from '../../components/ui/avatarTone'
+import type { CSSProperties } from 'react'
 import type { FirmSettings, Industry, Terminology } from '../../api/types'
 
 const TERM_KEYS: { key: keyof Terminology; label: string }[] = [
@@ -30,6 +34,9 @@ export function FirmTab() {
   const terms = (Form.useWatch('terminology', form) ?? {}) as Partial<Terminology>
   const color = Form.useWatch(['branding', 'brandColor'], form) as string | null | undefined
   const logo = Form.useWatch(['branding', 'logoUrl'], form) as string | null | undefined
+  const { isDark } = usePrefs()
+  const preview = resolveBrand(isDark ? 'dark' : 'light', color)
+  const previewVars = { '--p-preview-brand': preview.brand, '--app-gradient-base': preview.gradientBase } as CSSProperties
   const preset = TERM_PRESETS[industry]
   const shown = (k: keyof Terminology) => terms[k]?.trim() || preset[k]
   if (s.isPending) return <Skeleton active />
@@ -98,10 +105,18 @@ export function FirmTab() {
           </Form.Item>
         </Col>
         <Col xs={12} md={6}>
-          <div aria-label="Portal header preview" style={{ border: '1px solid var(--p-border)', borderTop: `4px solid ${color || 'var(--p-primary)'}`, borderRadius: 8, padding: 10, display: 'flex', alignItems: 'center', gap: 8 }}>
-            {logo ? <img src={logo} alt="" height={24} /> : <span style={{ width: 24, height: 24, borderRadius: 6, background: color || 'var(--p-primary)' }} />}
-            <span className="p-truncate" style={{ fontSize: 13 }}>{form.getFieldValue('name')}</span>
+          <div aria-label="Portal header preview" className="p-brand-preview" style={previewVars}>
+            {logo ? <img src={logo} alt="" height={24} /> : <span className="p-brand-swatch app-gradient" aria-hidden>{initials(form.getFieldValue('name') ?? '')}</span>}
+            <span className="app-cell-stack">
+              <span className="p-truncate app-small app-strong">{form.getFieldValue('name')}</span>
+              <span className="p-brand-sample app-small">Link and button color</span>
+            </span>
           </div>
+          {preview.adjusted && (
+            <Typography.Text type="secondary" className="app-small app-block app-mt-2" data-testid="brand-adjusted">
+              Adjusted for readability: {preview.requested} shows as {preview.brand} so text keeps a 5:1 contrast.
+            </Typography.Text>
+          )}
         </Col>
       </Row>
       <Divider titlePlacement="start">Security and data</Divider>

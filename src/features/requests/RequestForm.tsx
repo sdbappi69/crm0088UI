@@ -82,7 +82,7 @@ export function RequestForm({ onClose, onSaved, clientId, engagementId }: { onCl
           <Form.Item name={['reminder', 'afterDueEveryDays']} label="After due, every"><InputNumber min={1} max={30} disabled={!reminderOn} /></Form.Item>
           <Form.Item name={['reminder', 'max']} label="At most"><InputNumber min={0} max={20} disabled={!reminderOn} /></Form.Item>
         </Space>
-        <Typography.Paragraph type="secondary" style={{ fontSize: 12 }}>Reminder emails say only that documents are needed and link to the portal.</Typography.Paragraph>
+        <Typography.Paragraph type="secondary" className="app-small">Reminder emails say only that documents are needed and link to the portal.</Typography.Paragraph>
       </Form>
     </Drawer>
   )

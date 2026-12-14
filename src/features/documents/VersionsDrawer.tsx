@@ -7,6 +7,7 @@ import { useFmt } from '../../utils/format'
 import { documentsApi, useDocMutation, useDocument } from './api'
 import { formatBytes } from './folders'
 import type { Doc, DocumentVersion } from '../../api/types'
+import { StatusTag } from '../../components/ui/StatusTag'
 
 /** R3.6: every version of a file. Upload a new one, download or restore an old one. */
 export function VersionsDrawer({ doc, onClose }: { doc: Doc; onClose: () => void }) {
@@ -32,8 +33,8 @@ export function VersionsDrawer({ doc, onClose }: { doc: Doc; onClose: () => void
         pagination={false}
         dataSource={[...d.versions].sort((a, b) => b.version - a.version)}
         columns={[
-          { title: 'Version', dataIndex: 'version', render: (v: number) => <span>v{v} {v === d.currentVersion && <Tag color="green">Current</Tag>}</span> },
-          { title: 'Uploaded', render: (_, v) => <span>{f.dateTime(v.uploadedAt)}<Typography.Text type="secondary" style={{ display: 'block', fontSize: 12 }}>{v.uploadedByName}</Typography.Text></span> },
+          { title: 'Version', dataIndex: 'version', render: (v: number) => <span>v{v} {v === d.currentVersion && <StatusTag tone="success">Current</StatusTag>}</span> },
+          { title: 'Uploaded', render: (_, v) => <span>{f.dateTime(v.uploadedAt)}<Typography.Text type="secondary" className="app-block app-small">{v.uploadedByName}</Typography.Text></span> },
           { title: 'Size', dataIndex: 'sizeBytes', render: (n: number) => formatBytes(n) },
           { title: 'Scan', dataIndex: 'scanStatus', render: (s: string) => <Tag color={s === 'CLEAN' ? 'green' : 'red'}>{s === 'CLEAN' ? 'Clean' : s.toLowerCase()}</Tag> },
           {

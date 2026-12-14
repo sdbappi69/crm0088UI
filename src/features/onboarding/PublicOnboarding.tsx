@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
+import { resolveBrand } from '../../theme/brandColors'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate, useParams } from 'react-router'
 import { Alert, Button, Card, Form, Input, Result, Spin, Typography } from 'antd'
@@ -26,12 +27,13 @@ export default function PublicOnboarding() {
     )
   }
   const d = info.data
-  const color = d.branding.brandColor ?? undefined
+  const brandVars = { '--app-gradient-base': resolveBrand('light', d.branding.brandColor).gradientBase } as CSSProperties
   return (
     <div className="p-onboard">
-      <Card className="p-onboard-card" style={{ borderTop: color ? `4px solid ${color}` : undefined }}>
-        {d.branding.logoUrl ? <img src={d.branding.logoUrl} alt={d.firmName} className="p-onboard-logo" /> : <Typography.Title level={4} style={{ color }}>{d.firmName}</Typography.Title>}
-        <Typography.Title level={3} style={{ marginTop: 8 }}>Welcome, {d.name.split(' ')[0]}</Typography.Title>
+      <Card className="p-onboard-card" style={brandVars}>
+        <div className="app-gradient-bar" aria-hidden />
+        {d.branding.logoUrl ? <img src={d.branding.logoUrl} alt={d.firmName} className="p-onboard-logo" /> : <div className="app-eyebrow">{d.firmName}</div>}
+        <Typography.Title level={3} className="app-mt-2">Welcome, {d.name.split(' ')[0]}</Typography.Title>
         <Typography.Paragraph>{d.firmName} invited you to its secure client portal. Create your account to {d.questionnaire ? 'answer a few questions and ' : ''}share documents safely.</Typography.Paragraph>
         <Form
           layout="vertical"
@@ -53,7 +55,7 @@ export default function PublicOnboarding() {
         >
           <Form.Item name="name" label="Your name" rules={[{ required: true, whitespace: true, message: 'Enter your name' }]}><Input autoComplete="name" /></Form.Item>
           <Form.Item name="email" label="Email" extra="The address the invitation was sent to."><Input disabled /></Form.Item>
-          <Button type="primary" htmlType="submit" block loading={busy} style={color ? { background: color, borderColor: color } : undefined}>Create my account</Button>
+          <Button type="primary" htmlType="submit" block loading={busy}>Create my account</Button>
         </Form>
         <Alert type="info" showIcon style={{ marginTop: 16 }} title="Your information is encrypted in transit and stored securely. The firm will never ask for your password by email." />
       </Card>

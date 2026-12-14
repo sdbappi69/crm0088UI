@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router'
-import { Badge, Button, Card, Col, Empty, List, Row, Steps, Tag, Typography } from 'antd'
+import { Button, Card, List, Steps, Tag, Typography } from 'antd'
 import { CheckSquareOutlined, EditOutlined, MessageOutlined } from '@ant-design/icons'
 import { useAuth } from '../../auth/AuthProvider'
 import { useFmt } from '../../utils/format'
@@ -7,6 +7,9 @@ import { CLIENT_STAGE_LABEL, CLIENT_STAGES } from '../engagements/workflow'
 import { useTerms } from '../terms/useTerm'
 import { portalApi, usePortal } from './api'
 import { usePortalProfile } from './profileContext'
+import { EmptyState } from '../../components/ui/EmptyState'
+import { PageHeader } from '../../components/ui/PageHeader'
+import { StatCard } from '../../components/ui/StatCard'
 
 /** R6.2: what needs the client's attention, and where their work stands. */
 export default function PortalHome() {
@@ -27,25 +30,24 @@ export default function PortalHome() {
   const current = (engagements.data ?? []).filter((e) => e.clientStage !== 'COMPLETED')
   return (
     <div className="p-portal-page">
-      <Typography.Title level={3} style={{ marginTop: 0 }}>Hello, {me?.user.name.split(' ')[0]}</Typography.Title>
-      {active && <Typography.Paragraph type="secondary">{active.displayName}</Typography.Paragraph>}
+      <PageHeader eyebrow={active?.displayName} title={`Hello, ${me?.user.name.split(' ')[0] ?? ''}`} description="Here is what needs your attention." />
       {intake && (
-        <Card style={{ marginBottom: 16, borderColor: 'var(--p-primary)' }}>
+        <Card className="p-portal-intake app-mb-4">
           <Typography.Text strong>Please complete your intake questionnaire.</Typography.Text>
-          <div style={{ marginTop: 8 }}><Button type="primary" onClick={() => navigate(`/portal/onboarding/${intake.id}`)}>Continue</Button></div>
+          <div className="app-mt-2"><Button type="primary" onClick={() => navigate(`/portal/onboarding/${intake.id}`)}>Continue</Button></div>
         </Card>
       )}
-      <Row gutter={[12, 12]} style={{ marginBottom: 16 }}>
-        <Col xs={24} sm={8}><Card hoverable onClick={() => navigate('/portal/requests')}><Badge count={openRequests.length} offset={[12, 0]}><CheckSquareOutlined /> Documents requested</Badge></Card></Col>
-        <Col xs={24} sm={8}><Card hoverable onClick={() => navigate('/portal/signatures')}><Badge count={toSign.length} offset={[12, 0]}><EditOutlined /> Waiting for your signature</Badge></Card></Col>
-        <Col xs={24} sm={8}><Card hoverable onClick={() => navigate('/portal/messages')}><Badge count={unread} offset={[12, 0]}><MessageOutlined /> Unread messages</Badge></Card></Col>
-      </Row>
-      <Typography.Title level={5}>Your {t.lc.engagements}</Typography.Title>
+      <div className="p-portal-stats app-mb-4">
+        <StatCard featured={openRequests.length > 0} icon={<CheckSquareOutlined />} label="Documents requested" value={openRequests.length} onClick={() => navigate('/portal/requests')} />
+        <StatCard icon={<EditOutlined />} label="Waiting for your signature" value={toSign.length} tone={toSign.length ? 'warning' : undefined} onClick={() => navigate('/portal/signatures')} />
+        <StatCard icon={<MessageOutlined />} label="Unread messages" value={unread} onClick={() => navigate('/portal/messages')} />
+      </div>
+      <h2 className="app-h3">Your {t.lc.engagements}</h2>
       {current.length === 0 ? (
-        <Card><Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={`No open ${t.lc.engagements} right now.`} /></Card>
+        <Card><EmptyState compact title={`No open ${t.lc.engagements} right now.`} /></Card>
       ) : (
         current.map((e) => (
-          <Card key={e.id} style={{ marginBottom: 12 }} title={<span className="p-truncate">{e.title} <Typography.Text type="secondary">{e.year}</Typography.Text></span>} extra={e.dueDate && <Tag>Due {f.date(e.dueDate)}</Tag>}>
+          <Card key={e.id} className="app-mb-3" title={<span className="p-truncate">{e.title} <Typography.Text type="secondary">{e.year}</Typography.Text></span>} extra={e.dueDate && <Tag className="tabular">Due {f.date(e.dueDate)}</Tag>}>
             <Steps
               size="small"
               responsive={false}
@@ -54,13 +56,13 @@ export default function PortalHome() {
               items={CLIENT_STAGES.map((s) => ({ title: <span className="p-stage-label">{CLIENT_STAGE_LABEL[s]}</span> }))}
               aria-label={`Progress: ${CLIENT_STAGE_LABEL[e.clientStage]}`}
             />
-            <Typography.Paragraph style={{ marginTop: 8, marginBottom: 0 }}>Now: <strong>{CLIENT_STAGE_LABEL[e.clientStage]}</strong></Typography.Paragraph>
+            <Typography.Paragraph className="app-mt-2 app-mb-0">Now: <strong>{CLIENT_STAGE_LABEL[e.clientStage]}</strong></Typography.Paragraph>
           </Card>
         ))
       )}
       {toSign.length > 0 && (
         <>
-          <Typography.Title level={5} style={{ marginTop: 16 }}>To sign</Typography.Title>
+          <h2 className="app-h3 app-mt-4">To sign</h2>
           <List bordered dataSource={toSign} renderItem={(s) => <List.Item actions={[<Button key="s" type="primary" size="small" onClick={() => navigate(`/portal/signatures/${s.id}`)}>Review and sign</Button>]}>{s.title}</List.Item>} />
         </>
       )}

@@ -63,7 +63,7 @@ export default function Employees() {
               render: (_, u) => (
                 <div style={{ minWidth: 0 }}>
                   <Link to={`/employees/${u.id}`}>{u.name}</Link>
-                  <Typography.Text type="secondary" style={{ display: 'block', fontSize: 12 }}>{u.email}</Typography.Text>
+                  <Typography.Text type="secondary" className="app-block app-small">{u.email}</Typography.Text>
                 </div>
               ),
             },

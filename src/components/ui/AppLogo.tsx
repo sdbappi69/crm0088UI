@@ -1,5 +1,5 @@
 import { brand } from '../../config/brand'
-import { initials } from './UserAvatar'
+import { initials } from './avatarTone'
 
 interface Props {
   /** Firm or app name; defaults to VITE_APP_NAME. */

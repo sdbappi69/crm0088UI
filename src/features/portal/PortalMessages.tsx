@@ -1,13 +1,14 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams } from 'react-router'
-import { App, Badge, Button, Empty, Form, Input, List, Modal, Typography } from 'antd'
+import { App, Badge, Button, Form, Input, List, Modal, Typography } from 'antd'
 import { FileOutlined, PlusOutlined } from '@ant-design/icons'
 import { useAuth } from '../../auth/AuthProvider'
 import { useApiError } from '../../api/errors'
 import { useFmt } from '../../utils/format'
 import { pk, POLL_MS, portalApi, usePortal } from './api'
 import { useClientId } from './profileContext'
+import { EmptyState } from '../../components/ui/EmptyState'
 
 const Viewer = lazy(() => import('./PortalViewer'))
 
@@ -22,17 +23,17 @@ export default function PortalMessages() {
   return (
     <div className="p-portal-page">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Typography.Title level={3} style={{ marginTop: 0 }}>Messages</Typography.Title>
+        <h1 className="app-h1 p-portal-title">Messages</h1>
         <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating(true)}>New message</Button>
       </div>
       <List
         bordered
         loading={convs.isPending}
         dataSource={convs.data ?? []}
-        locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No messages yet." /> }}
+        locale={{ emptyText: <EmptyState compact title="No messages yet." /> }}
         renderItem={(c) => (
           <List.Item onClick={() => navigate(`/portal/messages/${c.id}`)} style={{ cursor: 'pointer' }} extra={c.unreadCount > 0 && <Badge count={c.unreadCount} />}>
-            <List.Item.Meta title={<span style={{ fontWeight: c.unreadCount ? 600 : 400 }}>{c.subject}</span>} description={<><div className="p-truncate">{c.lastMessagePreview}</div><Typography.Text type="secondary" style={{ fontSize: 12 }}>{c.lastMessageAt ? f.dateTime(c.lastMessageAt) : ''}</Typography.Text></>} />
+            <List.Item.Meta title={<span className={c.unreadCount ? 'app-unread' : 'app-regular'}>{c.subject}</span>} description={<><div className="p-truncate">{c.lastMessagePreview}</div><Typography.Text type="secondary" className="app-small">{c.lastMessageAt ? f.dateTime(c.lastMessageAt) : ''}</Typography.Text></>} />
           </List.Item>
         )}
       />
@@ -73,7 +74,7 @@ function PortalThread({ id, subject, onBack }: { id: string; subject?: string; o
       setSending(false)
     }
   }
-  if (thread.isError) return <div className="p-portal-page"><Empty description="This conversation is not available." /><Button onClick={onBack}>Back</Button></div>
+  if (thread.isError) return <div className="p-portal-page"><EmptyState compact title="This conversation is not available." /><Button onClick={onBack}>Back</Button></div>
   return (
     <div className="p-portal-page p-thread">
       <div className="p-thread-head">

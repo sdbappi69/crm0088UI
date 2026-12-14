@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, type CSSProperties } from 'react'
 import { Button, Tooltip } from 'antd'
 import { CloseOutlined } from '@ant-design/icons'
 import { PdfView } from '../../forms/PdfView'
@@ -75,7 +75,7 @@ export function FieldPlacer({ data, pages, fields, signerIds, onChange, selected
               aria-label={`${FIELD_LABEL[f.type]} field for signer ${signerIds.indexOf(f.signerId) + 1}, page ${page + 1}`}
               className={`p-sig-field${selected === f.id ? ' p-sig-field-selected' : ''}`}
               data-testid="sig-field"
-              style={{ ...place(toPdfRect(f, LETTER.w, LETTER.h)), borderColor: color, background: `${color}22`, color }}
+              style={{ ...place(toPdfRect(f, LETTER.w, LETTER.h)), '--sig-color': color } as CSSProperties}
               onPointerDown={(e) => drag(e, f, 'move')}
               onKeyDown={(e) => onKey(e, f)}
               onFocus={() => onSelect(f.id)}

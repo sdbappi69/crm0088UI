@@ -15,7 +15,7 @@ export function FindBar({ term, onTerm, index, count, onStep }: { term: string; 
         onChange={(e) => onTerm(e.target.value)}
         onPressEnter={(e) => onStep(e.shiftKey ? -1 : 1)}
       />
-      <Typography.Text type="secondary" style={{ fontSize: 12, minWidth: 54 }} aria-live="polite" data-testid="find-count">
+      <Typography.Text type="secondary" className="app-small p-find-count" aria-live="polite" data-testid="find-count">
         {term.trim() ? (!count ? 'No matches' : index < 0 ? `${count} ${count === 1 ? 'match' : 'matches'}` : `${index + 1} of ${count}`) : ''}
       </Typography.Text>
       <Button size="small" icon={<UpOutlined />} aria-label="Previous match" disabled={!count} onClick={() => onStep(-1)} />

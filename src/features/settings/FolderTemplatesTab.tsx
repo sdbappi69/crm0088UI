@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { App, Button, Empty, Input, Modal, Popconfirm, Select, Space, Switch, Tag, Tree, Typography } from 'antd'
+import { App, Button, Input, Modal, Popconfirm, Select, Space, Switch, Tree, Typography } from 'antd'
 import { ArrowDownOutlined, ArrowUpOutlined, DeleteOutlined, FolderOutlined, LockOutlined, PlusOutlined } from '@ant-design/icons'
 import type { DataNode } from 'antd/es/tree'
 import { folderTemplatesApi, useCrud, useFolderTemplates, useServiceTypes } from '../admin/api'
@@ -7,13 +7,15 @@ import { useApiError } from '../../api/errors'
 import { useTerms } from '../terms/useTerm'
 import type { FolderTemplate, FolderTemplateNode } from '../../api/types'
 import { at, siblingsOf, treeOps, type Path } from './folderTree'
+import { StatusTag } from '../../components/ui/StatusTag'
+import { EmptyState } from '../../components/ui/EmptyState'
 
 /** R4.1, R4.2: the folder structure every client (and every year) starts with. Internal folders are never shown to clients. */
 export function FolderTemplatesTab() {
   const list = useFolderTemplates()
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const current = list.data?.find((x) => x.id === (selectedId ?? list.data?.find((y) => y.isDefault)?.id ?? list.data?.[0]?.id))
-  if (!list.data?.length && !list.isPending) return <Empty description="No folder templates." />
+  if (!list.data?.length && !list.isPending) return <EmptyState compact title="No folder templates." />
   if (!current) return null
   return <Editor key={JSON.stringify(current)} current={current} all={list.data ?? []} onSelect={setSelectedId} />
 }
@@ -41,7 +43,7 @@ function Editor({ current, all, onSelect: setSelectedId }: { current: FolderTemp
         title: (
           <span>
             {n.name === '{year}' ? <i>{t.year} folder (one per year)</i> : n.name}
-            {n.visibility === 'INTERNAL' && <Tag color="orange" style={{ marginInlineStart: 6 }}>Internal</Tag>}
+            {n.visibility === 'INTERNAL' && <StatusTag tone="warning">Internal</StatusTag>}
           </span>
         ),
         children: toData(n.children, path),

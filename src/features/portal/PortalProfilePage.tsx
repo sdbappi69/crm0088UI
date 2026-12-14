@@ -39,11 +39,11 @@ function ProfileForm({ p }: { p: PortalClientProfile }) {
   )
   return (
     <div className="p-portal-page">
-      <Typography.Title level={3} style={{ marginTop: 0 }}>Profile</Typography.Title>
+      <h1 className="app-h1 p-portal-title">Profile</h1>
       <Card style={{ marginBottom: 16 }}>
         <Typography.Text strong>{p.displayName}</Typography.Text>
         <div><Typography.Text type="secondary">Client number {p.clientNumber}</Typography.Text></div>
-        <Typography.Paragraph type="secondary" style={{ fontSize: 12, marginTop: 8, marginBottom: 0 }}>To change your name or tax ID, send your firm a message.</Typography.Paragraph>
+        <Typography.Paragraph type="secondary" className="app-small app-mt-2 app-mb-0">To change your name or tax ID, send your firm a message.</Typography.Paragraph>
       </Card>
       <Form
         form={form}

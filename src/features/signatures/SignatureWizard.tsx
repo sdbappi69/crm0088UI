@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate, useSearchParams } from 'react-router'
-import { Alert, App, Button, Checkbox, DatePicker, Empty, Form, Input, InputNumber, List, Radio, Select, Space, Spin, Steps, Switch, Tag, Typography } from 'antd'
+import { Alert, App, Button, Checkbox, DatePicker, Form, Input, InputNumber, List, Radio, Select, Space, Spin, Steps, Switch, Tag, Typography } from 'antd'
 import { ArrowDownOutlined, ArrowUpOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons'
 import dayjs, { type Dayjs } from 'dayjs'
 import { PageHeader } from '../../components/ui/PageHeader'
@@ -16,6 +16,8 @@ import { FIELD_LABEL, isForm8879, sigKeys, signaturesApi, SIGNER_COLORS } from '
 import { FieldPlacer } from './FieldPlacer'
 import { newField, type DraftField } from './placement'
 import type { Doc, FieldType } from '../../api/types'
+import { StatusTag } from '../../components/ui/StatusTag'
+import { EmptyState } from '../../components/ui/EmptyState'
 
 interface DraftSigner { id: string; name: string; email: string; clientUserId: string | null; order: number }
 const sid = () => `sgr-${Math.random().toString(36).slice(2, 10)}`
@@ -135,7 +137,7 @@ export default function SignatureWizard() {
             <List
               bordered
               dataSource={signers}
-              locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Add at least one signer" /> }}
+              locale={{ emptyText: <EmptyState compact title="Add at least one signer" /> }}
               renderItem={(s, i) => (
                 <List.Item actions={[
                   <Button key="u" size="small" type="text" icon={<ArrowUpOutlined />} aria-label="Move up" disabled={i === 0} onClick={() => { const n = [...signers]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; setSigners(n.map((x, k) => ({ ...x, order: k + 1 }))) }} />,
@@ -146,7 +148,7 @@ export default function SignatureWizard() {
                     <Tag color={SIGNER_COLORS[i % SIGNER_COLORS.length]}>{sequential ? `${i + 1}.` : 'Signer'}</Tag>
                     <Input value={s.name} disabled={!!s.clientUserId} placeholder="Full name" aria-label={`Signer ${i + 1} name`} style={{ width: 200 }} onChange={(e) => setSigners(signers.map((x) => (x.id === s.id ? { ...x, name: e.target.value } : x)))} />
                     <Input value={s.email} disabled={!!s.clientUserId} placeholder="Email" aria-label={`Signer ${i + 1} email`} style={{ width: 240 }} onChange={(e) => setSigners(signers.map((x) => (x.id === s.id ? { ...x, email: e.target.value.trim() } : x)))} />
-                    {s.clientUserId ? <Tag color="green">Portal user</Tag> : <Tag>Signs after joining the portal</Tag>}
+                    {s.clientUserId ? <StatusTag tone="success">Portal user</StatusTag> : <Tag>Signs after joining the portal</Tag>}
                   </Space>
                 </List.Item>
               )}
@@ -158,8 +160,8 @@ export default function SignatureWizard() {
           <div className="p-sig-editor">
             <div className="p-sig-tools">
               <Typography.Text strong>Signer</Typography.Text>
-              <Radio.Group value={activeSigner ?? signers[0]?.id} onChange={(e) => setActiveSigner(e.target.value)} style={{ display: 'flex', flexDirection: 'column', gap: 4, margin: '6px 0 12px' }}>
-                {signers.map((s, i) => <Radio key={s.id} value={s.id}><span style={{ color: SIGNER_COLORS[i % SIGNER_COLORS.length], fontWeight: 600 }}>{s.name || `Signer ${i + 1}`}</span></Radio>)}
+              <Radio.Group value={activeSigner ?? signers[0]?.id} onChange={(e) => setActiveSigner(e.target.value)} className="p-sig-signers">
+                {signers.map((s, i) => <Radio key={s.id} value={s.id}><span className="p-signer-name" style={{ '--sig-color': SIGNER_COLORS[i % SIGNER_COLORS.length] } as CSSProperties}>{s.name || `Signer ${i + 1}`}</span></Radio>)}
               </Radio.Group>
               <Typography.Text strong>Add to page</Typography.Text>
               <Space style={{ margin: '6px 0' }}>
@@ -172,7 +174,7 @@ export default function SignatureWizard() {
               {selected && fields.find((f) => f.id === selected) && (
                 <Checkbox style={{ marginTop: 12 }} checked={fields.find((f) => f.id === selected)!.required} onChange={(e) => setFields(fields.map((f) => (f.id === selected ? { ...f, required: e.target.checked } : f)))}>Selected field is required</Checkbox>
               )}
-              <Typography.Paragraph type="secondary" style={{ fontSize: 12, marginTop: 12 }}>Drag a field to move it and its corner to resize it. With the keyboard: Tab to a field, arrows move it, Delete removes it.</Typography.Paragraph>
+              <Typography.Paragraph type="secondary" className="app-small app-mt-3">Drag a field to move it and its corner to resize it. With the keyboard: Tab to a field, arrows move it, Delete removes it.</Typography.Paragraph>
               {missingSig.length > 0 && <Alert type="info" showIcon title={`Each signer needs a signature field: ${missingSig.map((s) => s.name || 'unnamed').join(', ')}`} />}
             </div>
             <div className="p-sig-doc">

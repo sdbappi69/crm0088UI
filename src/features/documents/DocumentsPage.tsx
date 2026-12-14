@@ -1,11 +1,12 @@
 import { lazy, Suspense } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
-import { Empty, Typography } from 'antd'
+import { Typography } from 'antd'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { useTerms } from '../terms/useTerm'
 import { useDocument } from './api'
 import { ClientPicker } from '../clients/ClientPicker'
 import { useClient } from '../clients/api'
+import { EmptyState } from '../../components/ui/EmptyState'
 
 const Browser = lazy(() => import('./DocumentsBrowser'))
 const Viewer = lazy(() => import('./viewer/DocumentViewer'))
@@ -31,7 +32,7 @@ export default function DocumentsPage() {
           <Browser key={clientId} clientId={clientId} />
         </Suspense>
       ) : (
-        <div className="p-card"><Empty description={`Pick a ${t.lc.client} to see their documents.`} /></div>
+        <div className="p-card"><EmptyState compact title={`Pick a ${t.lc.client} to see their documents.`} /></div>
       )}
       {id && (
         <Suspense fallback={null}>

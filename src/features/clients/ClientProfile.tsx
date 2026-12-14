@@ -1,8 +1,11 @@
 import { lazy, Suspense, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
-import { Alert, App, Button, Card, Col, Descriptions, Dropdown, Empty, Form, Input, InputNumber, List, Modal, Popconfirm, Result, Row, Segmented, Select, Skeleton, Space, Tabs, Tag, Timeline, Tooltip, Typography } from 'antd'
-import { DeleteOutlined, EditOutlined, MoreOutlined, PushpinFilled, PushpinOutlined, UserAddOutlined } from '@ant-design/icons'
+import { Alert, App, Button, Card, Col, Descriptions, Dropdown, Form, Input, InputNumber, List, Modal, Popconfirm, Result, Row, Segmented, Select, Skeleton, Space, Tabs, Tag, Timeline, Tooltip, Typography } from 'antd'
+import { BankOutlined, DeleteOutlined, EditOutlined, MoreOutlined, PushpinFilled, PushpinOutlined, UserAddOutlined, UserOutlined } from '@ant-design/icons'
 import { PageHeader } from '../../components/ui/PageHeader'
+import { StatusTag } from '../../components/ui/StatusTag'
+import { EmptyState } from '../../components/ui/EmptyState'
+import { AvatarStack } from '../../components/ui/UserAvatar'
 import { Guard } from '../../auth/RequirePermission'
 import { useCan } from '../../auth/permissions'
 import { useAuth } from '../../auth/AuthProvider'
@@ -13,7 +16,7 @@ import { useTerms } from '../terms/useTerm'
 import { clientsApi, useClient, useClientMutation, useClientNotes, useClients, useConflict, usePortalUsers, useRelationships, useTimeline } from './api'
 import { ClientForm } from './ClientForm'
 import { TinField } from './TinField'
-import { CLIENT_STATUS_COLOR, CLIENT_STATUS_LABEL, ENTITY_LABEL, RELATIONSHIP_LABEL } from './labels'
+import { CLIENT_STATUS_LABEL, ENTITY_LABEL, RELATIONSHIP_LABEL } from './labels'
 import type { Client, ClientStatus, RelationshipType } from '../../api/types'
 
 const DocumentsBrowser = lazy(() => import('../documents/DocumentsBrowser'))
@@ -30,6 +33,7 @@ export default function ClientProfile() {
   const status = useClientMutation((s: ClientStatus) => clientsApi.setStatus(id, s))
   const remove = useClientMutation(() => clientsApi.remove(id))
   const canDocs = useCan('DOCS_VIEW')
+  const users = useUsers({ size: 100 })
   if (client.isPending) return <Skeleton active />
   if (!client.data) return <Result status="404" title={`${t.client} not found`} subTitle={`It does not exist, or it is not one of your ${t.lc.clients}.`} extra={<Link to="/clients">Back to {t.lc.clients}</Link>} />
   const c = client.data
@@ -39,12 +43,21 @@ export default function ClientProfile() {
   return (
     <div>
       <PageHeader
+        eyebrow={t.client}
         title={
-          <span>
-            {c.displayName} <Tag color={CLIENT_STATUS_COLOR[c.status]} style={{ verticalAlign: 'middle' }}>{CLIENT_STATUS_LABEL[c.status]}</Tag>
+          <span className="p-profile-head">
+            <span className="p-profile-icon" aria-hidden>{c.type === 'BUSINESS' ? <BankOutlined /> : <UserOutlined />}</span>
+            <span>{c.displayName}</span>
           </span>
         }
-        subtitle={`${c.clientNumber} · ${c.type === 'BUSINESS' ? ENTITY_LABEL[c.business!.entityType] : 'Individual'}`}
+        description={
+          <span className="p-profile-meta">
+            <Tag className="tabular app-strong">{c.clientNumber}</Tag>
+            <Tag>{c.type === 'BUSINESS' ? ENTITY_LABEL[c.business!.entityType] : 'Individual'}</Tag>
+            <StatusTag kind="client" status={c.status}>{CLIENT_STATUS_LABEL[c.status]}</StatusTag>
+            {c.assignedUserIds.length > 0 && <AvatarStack people={c.assignedUserIds.map((uid) => ({ id: uid, name: users.data?.items.find((u) => u.id === uid)?.name ?? 'Former employee' }))} />}
+          </span>
+        }
         breadcrumbs={[{ title: t.clients, to: '/clients' }, { title: c.displayName }]}
         actions={
           <Guard p="CLIENTS_EDIT" hide>
@@ -89,7 +102,7 @@ export default function ClientProfile() {
 
 function LinkCard({ text, to, label }: { text: string; to: string; label: string }) {
   return (
-    <div className="p-card" style={{ padding: 24 }}>
+    <div className="p-card">
       <Typography.Paragraph type="secondary">{text}</Typography.Paragraph>
       <Link to={to}>{label}</Link>
     </div>
@@ -127,7 +140,7 @@ function Overview({ c }: { c: Client }) {
             <Descriptions.Item label="Phone">{primary(c.phones).map((p) => <div key={p.value}><a href={`tel:${p.value}`}>{p.value}</a> <span className="p-muted">{p.label}</span></div>)}</Descriptions.Item>
             <Descriptions.Item label="Address">{c.addresses.map((a, i) => <div key={i}>{a.line1}{a.line2 ? `, ${a.line2}` : ''}, {a.city}, {a.state} {a.zip}</div>)}</Descriptions.Item>
             <Descriptions.Item label={`Assigned`}>{c.assignedUserIds.map((id) => <Tag key={id}>{staffName(id)}</Tag>)}</Descriptions.Item>
-            <Descriptions.Item label="Services">{c.serviceTypeKeys.map((k) => <Tag key={k} color="cyan">{services.data?.find((s) => s.key === k)?.name ?? k}</Tag>)}</Descriptions.Item>
+            <Descriptions.Item label="Services">{c.serviceTypeKeys.map((k) => <Tag key={k}>{services.data?.find((s) => s.key === k)?.name ?? k}</Tag>)}</Descriptions.Item>
             <Descriptions.Item label="Tags">{c.tags.map((x) => <Tag key={x}>{x}</Tag>)}</Descriptions.Item>
             {c.caseNumber && <Descriptions.Item label="Case number">{c.caseNumber}</Descriptions.Item>}
             {cf.map((d) => (
@@ -158,9 +171,8 @@ function ConflictCard({ c }: { c: Client }) {
   const [note, setNote] = useState('')
   const r = q.data
   if (!r || (r.status === 'NOT_REQUIRED' && !r.matches.length && !enabled)) return null
-  const color = r.status === 'CLEARED' ? 'green' : r.status === 'CONFLICT' ? 'red' : 'orange'
   return (
-    <Card size="small" title="Conflict check" extra={<Tag color={color}>{r.status === 'NOT_REQUIRED' ? 'Not required' : r.status.charAt(0) + r.status.slice(1).toLowerCase()}</Tag>}>
+    <Card size="small" title="Conflict check" extra={<StatusTag kind="conflict" status={r.status}>{r.status === 'NOT_REQUIRED' ? 'Not required' : r.status.charAt(0) + r.status.slice(1).toLowerCase()}</StatusTag>}>
       {r.matches.length ? (
         <List size="small" dataSource={r.matches} renderItem={(m) => <List.Item><Link to={`/clients/${m.clientId}`}>{m.displayName}</Link> <span className="p-muted">{m.reason}</span></List.Item>} />
       ) : (
@@ -275,7 +287,7 @@ function PortalUsers({ c }: { c: Client }) {
             const u = users.data?.items.find((x) => x.id === id)
             return (
               <List.Item actions={[<Guard key="u" p="CLIENTS_EDIT" hide><Popconfirm title="Remove portal access to this profile?" onConfirm={() => unlink.mutateAsync(id).catch((e) => showError(e))}><Button size="small" type="link" danger>Remove</Button></Popconfirm></Guard>]}>
-                <span>{u?.name ?? 'Portal user'} <Typography.Text type="secondary">{u?.email}</Typography.Text> {u?.status === 'INVITED' && <Tag color="blue">Invited</Tag>}</span>
+                <span>{u?.name ?? 'Portal user'} <Typography.Text type="secondary">{u?.email}</Typography.Text> {u?.status === 'INVITED' && <StatusTag kind="user" status="INVITED">Invited</StatusTag>}</span>
               </List.Item>
             )
           }}
@@ -329,14 +341,14 @@ function Notes({ clientId }: { clientId: string }) {
       <List
         loading={notes.isPending}
         dataSource={notes.data ?? []}
-        locale={{ emptyText: <Empty description="No notes yet." /> }}
+        locale={{ emptyText: <EmptyState compact title="No notes yet" description="Notes are internal: clients never see them." /> }}
         renderItem={(n) => {
           const mine = n.authorId === me?.user.id || canEdit
           return (
             <List.Item
               actions={[
                 <Tooltip key="p" title={n.pinned ? 'Unpin' : 'Pin to top'}>
-                  <Button type="text" size="small" aria-label={n.pinned ? 'Unpin note' : 'Pin note'} icon={n.pinned ? <PushpinFilled style={{ color: 'var(--p-primary)' }} /> : <PushpinOutlined />} onClick={() => update.mutate({ id: n.id, pinned: !n.pinned })} />
+                  <Button type="text" size="small" aria-label={n.pinned ? 'Unpin note' : 'Pin note'} icon={n.pinned ? <PushpinFilled className="app-brand-text" /> : <PushpinOutlined />} onClick={() => update.mutate({ id: n.id, pinned: !n.pinned })} />
                 </Tooltip>,
                 ...(mine
                   ? [
@@ -357,7 +369,7 @@ function Notes({ clientId }: { clientId: string }) {
                   </Space>
                 </Space>
               ) : (
-                <List.Item.Meta title={<span style={{ whiteSpace: 'pre-wrap', fontWeight: 400 }}>{n.body}</span>} description={`${n.authorName ?? ''} · ${fromNow(n.createdAt)}${n.updatedAt !== n.createdAt ? ' (edited)' : ''}`} />
+                <List.Item.Meta title={<span className="app-pre app-regular">{n.body}</span>} description={`${n.authorName ?? ''} · ${fromNow(n.createdAt)}${n.updatedAt !== n.createdAt ? ' (edited)' : ''}`} />
               )}
             </List.Item>
           )
@@ -382,12 +394,12 @@ function ClientTimeline({ clientId }: { clientId: string }) {
   const q = useTimeline(clientId, types)
   const f = useFmt()
   return (
-    <div className="p-card" style={{ padding: 16, maxWidth: 900 }}>
+    <div className="p-card app-max-900">
       <Select mode="multiple" allowClear placeholder="All activity" aria-label="Activity types" style={{ minWidth: 260, marginBottom: 16 }} value={types} onChange={setTypes} options={TIMELINE_TYPES} />
       {q.isPending ? (
         <Skeleton active />
       ) : !q.data?.length ? (
-        <Empty description="Nothing yet." />
+        <EmptyState compact title="Nothing yet" description="Activity with this client shows up here." />
       ) : (
         <Timeline
           items={q.data.map((e) => ({
@@ -396,7 +408,7 @@ function ClientTimeline({ clientId }: { clientId: string }) {
               <div>
                 <Tag>{TIMELINE_TYPES.find((x) => x.value === e.type)?.label ?? e.type}</Tag>
                 {e.link ? <Link to={e.link}>{e.summary}</Link> : e.summary}
-                <Typography.Text type="secondary" style={{ display: 'block', fontSize: 12 }}>{e.actorName} · {f.dateTime(e.at)}</Typography.Text>
+                <Typography.Text type="secondary" className="app-block app-small tabular">{e.actorName} · {f.dateTime(e.at)}</Typography.Text>
               </div>
             ),
           }))}

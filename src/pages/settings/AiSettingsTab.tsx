@@ -185,7 +185,7 @@ export default function AiSettingsTab() {
                     <Space>
                       <LockOutlined className="p-muted" />
                       <span className="p-mono" aria-label="Saved key">sk-...{s.apiKeyLast4}</span>
-                      {s.keyUpdatedAt && <span className="p-muted" style={{ fontSize: 12 }}>saved {fromNow(s.keyUpdatedAt)}{s.keyUpdatedByName ? ` by ${s.keyUpdatedByName}` : ''}</span>}
+                      {s.keyUpdatedAt && <span className="p-muted app-small" >saved {fromNow(s.keyUpdatedAt)}{s.keyUpdatedByName ? ` by ${s.keyUpdatedByName}` : ''}</span>}
                     </Space>
                     <Space>
                       <Button onClick={() => setReplacing(true)}>Replace key</Button>
@@ -225,7 +225,7 @@ export default function AiSettingsTab() {
                     )}
                   </form>
                 )}
-                <Typography.Paragraph type="secondary" style={{ margin: '8px 0 0', fontSize: 13 }}>
+                <Typography.Paragraph type="secondary" className="app-mt-2 app-mb-0 app-small">
                   Create a key at{' '}
                   <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">
                     platform.openai.com/api-keys
@@ -265,8 +265,8 @@ export default function AiSettingsTab() {
                   placeholder="Choose a model"
                 />
               )}
-              {models.isError && <div className="p-muted" style={{ fontSize: 12, marginTop: 4 }}>The model list could not be loaded. Type a model id.</div>}
-              {modelHint && !d.model && <div role="status" style={{ fontSize: 12, marginTop: 4 }}>Choose a model, then press Test connection.</div>}
+              {models.isError && <div className="p-muted app-small app-mt-1">The model list could not be loaded. Type a model id.</div>}
+              {modelHint && !d.model && <div role="status" className="app-small app-mt-1">Choose a model, then press Test connection.</div>}
             </div>
 
             <Typography.Text strong style={{ display: 'block', marginBottom: 4 }}>Features</Typography.Text>
@@ -274,7 +274,7 @@ export default function AiSettingsTab() {
               <div key={f.key} className="p-list-item">
                 <div className="p-list-item-main">
                   <div>{f.label}</div>
-                  <div className="p-muted" style={{ fontSize: 12 }}>{f.sends}</div>
+                  <div className="p-muted app-small" >{f.sends}</div>
                 </div>
                 <Switch aria-label={f.label} checked={d.features[f.key]} onChange={(v) => toggleFeature(f.key, v)} />
               </div>
@@ -283,7 +283,7 @@ export default function AiSettingsTab() {
             <div style={{ marginTop: 16 }}>
               <Typography.Text strong style={{ display: 'block', marginBottom: 6 }}>Daily request limit</Typography.Text>
               <InputNumber aria-label="Daily request limit" min={1} max={2000} precision={0} value={d.dailyRequestLimit} onChange={(v) => set({ dailyRequestLimit: Number(v ?? 1) })} />
-              <span className="p-muted" style={{ marginLeft: 8, fontSize: 12 }}>requests per day for the whole workspace</span>
+              <span className="p-muted app-ms-2 app-small">requests per day for the whole workspace</span>
             </div>
 
             <Space wrap style={{ marginTop: 20 }}>
@@ -301,7 +301,7 @@ export default function AiSettingsTab() {
             </Space>
             {test && (
               <div role="status" style={{ marginTop: 12 }}>
-                {test.ok ? <CheckCircleFilled style={{ color: '#16a34a' }} /> : <CloseCircleFilled style={{ color: '#ef4444' }} />} {test.text}
+                {test.ok ? <CheckCircleFilled className="app-success-text" /> : <CloseCircleFilled className="app-danger-text" />} {test.text}
               </div>
             )}
           </Card>
@@ -309,13 +309,13 @@ export default function AiSettingsTab() {
       </Col>
       <Col xs={24} lg={10}>
         <Card size="small" title="Privacy">
-          <Typography.Paragraph style={{ fontSize: 13 }}>
+          <Typography.Paragraph className="app-small">
             Requests go from the {brand.name} server to OpenAI with your workspace's key. Your browser never talks to OpenAI.
           </Typography.Paragraph>
-          <Typography.Paragraph style={{ fontSize: 13 }}>
+          <Typography.Paragraph className="app-small">
             OpenAI does not use API inputs for training by default. It may keep them for up to 30 days to monitor for abuse.
           </Typography.Paragraph>
-          <Typography.Paragraph style={{ fontSize: 13, marginBottom: 0 }}>
+          <Typography.Paragraph className="app-small app-mb-0">
             AI never changes your data. Every AI result is a suggestion that a person confirms.
           </Typography.Paragraph>
         </Card>

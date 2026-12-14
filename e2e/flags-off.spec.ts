@@ -10,7 +10,7 @@ test('the brand comes from the build settings', async ({ page }) => {
   await page.goto('/signin')
   await expect(page).toHaveTitle('Acme Desk')
   await expect(page.getByText('Welcome to Acme Desk.')).toBeVisible()
-  const primary = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--brand-light').trim())
+  const primary = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--app-brand').trim().toLowerCase())
   expect(primary).toBe('#1d4ed8')
 })
 

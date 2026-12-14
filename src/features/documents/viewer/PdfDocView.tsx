@@ -65,7 +65,7 @@ export function PdfDocView({ data, name }: { data: Uint8Array; name: string }) {
         <Space size={4}>
           <Button size="small" icon={<LeftOutlined />} aria-label="Previous page" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} />
           <InputNumber size="small" min={1} max={pages || 1} value={page} onChange={(v) => v && setPage(Math.min(pages, Math.max(1, Number(v))))} aria-label="Page" style={{ width: 64 }} />
-          <Typography.Text type="secondary" style={{ fontSize: 12 }} data-testid="pdf-pages">of {pages || '...'}</Typography.Text>
+          <Typography.Text type="secondary" className="app-small" data-testid="pdf-pages">of {pages || '...'}</Typography.Text>
           <Button size="small" icon={<RightOutlined />} aria-label="Next page" disabled={page >= pages} onClick={() => setPage((p) => p + 1)} />
         </Space>
         <Space size={4}>

@@ -1,10 +1,11 @@
 import { Suspense } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router'
-import { Avatar, Button, Dropdown, Grid, Layout, Menu, Result, Select, Skeleton, Space } from 'antd'
+import { Button, Dropdown, Grid, Layout, Menu, Result, Select, Skeleton } from 'antd'
 import { CheckSquareOutlined, EditOutlined, FolderOpenOutlined, HomeOutlined, LogoutOutlined, MessageOutlined, UserOutlined } from '@ant-design/icons'
 import { useAuth } from '../auth/AuthProvider'
 import { ThemeSwitcher } from '../components/ThemeSwitcher'
-import { LogoMark } from '../components/Logo'
+import { AppLogo } from '../components/ui/AppLogo'
+import { UserAvatar } from '../components/ui/UserAvatar'
 import { IdleTimeout } from '../features/session/IdleTimeout'
 import { NotificationBell } from '../features/notifications/NotificationBell'
 import { PortalProfileProvider } from '../features/portal/profile'
@@ -46,7 +47,7 @@ function ProfileSwitcher() {
       size="middle"
       value={active?.clientId}
       onChange={setActive}
-      style={{ minWidth: 160, maxWidth: 240 }}
+      className="p-portal-profile"
       options={profiles.map((p) => ({ value: p.clientId, label: p.displayName }))}
     />
   )
@@ -61,15 +62,13 @@ function PortalShell() {
   const mobile = !screens.md
   const firm = me?.firm
   const key = selected(location.pathname)
-  const logo = firm?.branding.logoUrl ? <img src={firm.branding.logoUrl} alt="" height={30} style={{ display: 'block' }} /> : <LogoMark size={30} />
 
   return (
-    <Layout style={{ minHeight: '100vh' }} className="p-portal">
-      <Header className="p-header p-portal-header" style={firm?.branding.brandColor ? { borderTop: `3px solid ${firm.branding.brandColor}` } : undefined}>
-        <div className="p-clickable" style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }} onClick={() => navigate('/portal')}>
-          {logo}
-          {!mobile && <b className="p-truncate" style={{ maxWidth: 260 }}>{firm?.name}</b>}
-        </div>
+    <Layout className="p-portal app-shell">
+      <Header className="p-portal-header">
+        <button type="button" className="p-portal-home" onClick={() => navigate('/portal')} aria-label={`${firm?.name ?? 'Portal'} home`}>
+          <AppLogo name={firm?.name} logoUrl={firm?.branding.logoUrl ?? undefined} size="sm" showName={!mobile} />
+        </button>
         {!mobile && (
           <Menu
             mode="horizontal"
@@ -77,11 +76,11 @@ function PortalShell() {
             selectedKeys={[key]}
             items={PORTAL_NAV}
             onClick={({ key: k }) => navigate(k)}
-            style={{ flex: 1, minWidth: 0, borderBottom: 0, background: 'transparent' }}
+            className="p-portal-menu"
           />
         )}
-        {mobile && <div className="p-header-spacer" />}
-        <Space size={4}>
+        {mobile && <div className="app-header-spacer" />}
+        <div className="app-header-tools">
           <ProfileSwitcher />
           <NotificationBell allLink="/portal" />
           {!mobile && <ThemeSwitcher />}
@@ -90,7 +89,7 @@ function PortalShell() {
             placement="bottomRight"
             menu={{
               items: [
-                { key: 'who', disabled: true, label: <div><b>{me?.user.name}</b><div className="p-muted" style={{ fontSize: 12 }}>{me?.user.email}</div></div> },
+                { key: 'who', disabled: true, label: <div className="app-user-menu-who"><span className="app-block app-strong">{me?.user.name}</span><span className="app-block app-small app-muted">{me?.user.email}</span></div> },
                 { type: 'divider' },
                 { key: 'profile', icon: <UserOutlined />, label: 'Profile' },
                 { key: 'signout', icon: <LogoutOutlined />, label: 'Sign out', danger: true },
@@ -104,15 +103,15 @@ function PortalShell() {
               },
             }}
           >
-            <Button type="text" style={{ paddingInline: 4 }}>
+            <Button type="text" className="app-account-btn">
               <span className="p-sr-only">Account menu</span>
-              <Avatar size={30} className="p-initial" data-initial={me?.user.name?.[0] ?? ''} style={{ background: firm?.branding.brandColor ?? 'var(--p-primary)' }} />
+              <UserAvatar id={me?.user.id ?? 'me'} name={me?.user.name ?? ''} size="md" />
             </Button>
           </Dropdown>
-        </Space>
+        </div>
       </Header>
       <Content className="p-app-content">
-        <main className={`p-content p-portal-content ${mobile ? 'p-has-bottom-nav' : ''}`} id="main">
+        <main className={`p-portal-content ${mobile ? 'p-has-bottom-nav' : ''}`} id="main">
           {active ? (
             <Suspense fallback={<Skeleton active paragraph={{ rows: 8 }} />}>
               <Outlet />
@@ -126,7 +125,7 @@ function PortalShell() {
         <nav className="p-bottom-nav" aria-label="Portal menu">
           {PORTAL_NAV.map((i) => (
             <button key={i.key} type="button" className={i.key === key ? 'active' : ''} aria-current={i.key === key ? 'page' : undefined} onClick={() => navigate(i.key)}>
-              {i.icon}
+              <span className="p-bottom-nav-icon" aria-hidden>{i.icon}</span>
               <span>{i.label}</span>
             </button>
           ))}

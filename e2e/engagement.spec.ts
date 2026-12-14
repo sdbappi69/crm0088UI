@@ -43,7 +43,7 @@ test('engagement moves through all 8 stages with one return for correction and o
   await drawer.getByLabel('Title').fill('Workflow e2e return')
   await drawer.getByRole('button', { name: 'Create' }).click()
   await expect(page.getByRole('heading', { name: /E-\d{4}-\d+ Workflow e2e return/ })).toBeVisible()
-  const number = (await page.getByRole('heading', { level: 3 }).innerText()).match(/E-\d{4}-\d+/)![0]
+  const number = (await page.getByRole('heading', { level: 1 }).innerText()).match(/E-\d{4}-\d+/)![0]
   const url = page.url()
 
   // 1. Onboarding: forward is hidden until the required checklist item is done.

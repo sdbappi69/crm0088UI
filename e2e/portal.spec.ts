@@ -22,7 +22,7 @@ test('every portal screen fits a 375 px screen and uses the bottom menu', async 
   await signInAs(page, CLIENT)
   for (const [path, heading] of SCREENS) {
     await page.goto(path)
-    await expect(page.getByRole('heading', { name: heading, level: 3 })).toBeVisible()
+    await expect(page.getByRole('heading', { name: heading, level: 1 })).toBeVisible()
     await expect(page.getByRole('navigation', { name: 'Portal menu' })).toBeVisible()
     await noSideScroll(page)
   }

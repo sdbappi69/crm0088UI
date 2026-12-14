@@ -52,7 +52,7 @@ export default function PortalDocuments() {
         <p className="ant-upload-text">Tap or drop files to send them to your firm</p>
         <p className="ant-upload-hint">They go to this year's Source documents folder.</p>
       </Upload.Dragger>
-      {progress !== null && <Progress percent={Math.round(progress * 100)} style={{ marginBottom: 12 }} />}
+      {progress !== null && <Progress percent={Math.round(progress * 100)} className="app-mb-3" />}
       <Segmented
         block
         value={year}

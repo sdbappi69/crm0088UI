@@ -123,25 +123,25 @@ function EngagementsList() {
           rowKey="id"
           loading={list.isPending}
           dataSource={items}
-          scroll={{ x: 1180 }}
+          scroll={{ x: 1260 }}
           rowClassName={() => 'p-clickable'}
           onRow={(r) => ({ onClick: () => navigate(`/engagements/${r.id}`) })}
           pagination={{ current: (query.page ?? 0) + 1, pageSize: 25, total: list.data?.total ?? 0, showSizeChanger: false, onChange: (p) => set('page', String(p - 1)) }}
           locale={{
-            emptyText: filtered ? (
+            emptyText: list.isPending ? <span /> : filtered ? (
               <EmptyState compact title={`No ${t.lc.engagements} match these filters`} onClear={() => setParams({}, { replace: true })} />
             ) : (
               <EmptyState compact art="folder" title={`No ${t.lc.engagements} yet`} description={`Start one for a ${t.lc.client} to track its stages, tasks and deadlines.`} />
             ),
           }}
           columns={[
-            { title: 'Number', width: 140, render: (_, r) => <Link to={`/engagements/${r.id}`} onClick={(ev) => ev.stopPropagation()} className="app-cell-strong">{r.engagementNumber}</Link> },
-            { title: t.client, dataIndex: 'clientName', width: 280, render: (_, r) => <span className="app-cell-two"><span><span className="app-strong">{r.clientName}</span><span className="app-cell-sub">{r.title}</span></span></span> },
+            { title: 'Number', width: 150, render: (_, r) => <Link to={`/engagements/${r.id}`} onClick={(ev) => ev.stopPropagation()} className="app-cell-strong app-nowrap">{r.engagementNumber}</Link> },
+            { title: t.client, dataIndex: 'clientName', width: 260, render: (_, r) => <span className="app-cell-two"><span><span className="app-strong">{r.clientName}</span><span className="app-cell-sub">{r.title}</span></span></span> },
             { title: t.year, dataIndex: 'year', width: 80, align: 'right', render: (y: number) => <span className="tabular">{y}</span> },
-            { title: 'Stage', dataIndex: 'stageName', width: 190 },
+            { title: 'Stage', dataIndex: 'stageName', width: 180 },
             { title: 'Status', width: 190, render: (_, r) => <StatusTag kind="task" status={r.status}>{STATUS_LABEL[r.status]}</StatusTag> },
             { title: 'Assigned to', width: 180, render: (_, r) => (r.assigneeUserId && userName(r.assigneeUserId) ? <span className="app-cell-two"><UserAvatar id={r.assigneeUserId} name={userName(r.assigneeUserId)!} size="sm" /><span>{userName(r.assigneeUserId)}</span></span> : <Typography.Text type="secondary">Role queue</Typography.Text>) },
-            { title: 'Due', width: 170, render: (_, r) => (r.dueDate ? <span className="app-row"><DueDate overdue={overdue(r)}>{f.date(r.dueDate)}</DueDate>{r.priority !== 'NORMAL' && <StatusTag kind="priority" status={r.priority}>{PRIORITY[r.priority].label}</StatusTag>}</span> : '') },
+            { title: 'Due', width: 210, render: (_, r) => (r.dueDate ? <span className="app-row"><DueDate overdue={overdue(r)}>{f.date(r.dueDate)}</DueDate>{r.priority !== 'NORMAL' && <StatusTag kind="priority" status={r.priority}>{PRIORITY[r.priority].label}</StatusTag>}</span> : '') },
           ]}
         />
       )}

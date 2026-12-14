@@ -1,5 +1,6 @@
+import { StatusTag } from './StatusTag'
 import type { ReactNode } from 'react'
-import { Breadcrumb, Tag, Tooltip } from 'antd'
+import { Breadcrumb, Tooltip } from 'antd'
 import { Link } from 'react-router'
 
 export interface PageHeaderProps {
@@ -31,7 +32,7 @@ export function PageHeader({ eyebrow, title, description, subtitle, actions, bre
             {title}
             {demoData && (
               <Tooltip title="The backend does not have this yet. This page shows sample data from the built-in demo, not your workspace's data.">
-                <Tag color="gold">Demo data</Tag>
+                <StatusTag tone="warning">Demo data</StatusTag>
               </Tooltip>
             )}
           </h1>

@@ -68,7 +68,7 @@ export function useApiError() {
             title: opts.title ?? err.message,
             content: (
               <>
-                {opts.title && <p style={{ marginTop: 0 }}>{err.message}</p>}
+                {opts.title && <p className="app-mt-0">{err.message}</p>}
                 <ul style={{ paddingInlineStart: 18, margin: 0 }}>
                   {err.errors.map((e) => (
                     <li key={e}>{e}</li>

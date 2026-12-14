@@ -48,16 +48,16 @@ function Preferences() {
   const changed = JSON.stringify(initial) !== JSON.stringify(prefs)
 
   return (
-    <div style={{ maxWidth: 760 }}>
+    <div className="app-max-760">
       <Typography.Title level={5}>Theme</Typography.Title>
       <Row gutter={[12, 12]} data-assist="account.theme">
         {(['light', 'dark', 'system'] as ThemeMode[]).map((m) => (
           <Col key={m} xs={24} sm={8}><ThemeCard mode={m} active={prefs.themeMode === m} onClick={() => update({ themeMode: m })} /></Col>
         ))}
       </Row>
-      <Typography.Paragraph type="secondary" style={{ marginTop: 8 }}>System follows your device setting and switches automatically.</Typography.Paragraph>
+      <Typography.Paragraph type="secondary" className="app-mt-2">System follows your device setting and switches automatically.</Typography.Paragraph>
 
-      <Form layout="horizontal" labelCol={{ span: 10 }} wrapperCol={{ span: 14 }} style={{ marginTop: 24 }} labelAlign="start" colon={false}>
+      <Form layout="horizontal" labelCol={{ span: 10 }} wrapperCol={{ span: 14 }} className="app-mt-6" labelAlign="start" colon={false}>
         <Form.Item label="Compact density" extra="Smaller rows and controls. Good for big tables.">
           <Switch checked={prefs.compact} onChange={(v) => update({ compact: v })} />
         </Form.Item>
@@ -69,7 +69,7 @@ function Preferences() {
             options={(['MM/DD/YYYY', 'MMM D, YYYY', 'YYYY-MM-DD'] as const).map((f) => ({ value: f, label: dayjs('2026-12-11').format(f) }))} />
         </Form.Item>
       </Form>
-      <Space style={{ marginTop: 8 }}>
+      <Space className="app-mt-2">
         <Button
           type="primary"
           loading={saving}
@@ -114,17 +114,17 @@ function Profile() {
   return (
     <Row gutter={[24, 24]}>
       <Col xs={24} lg={14}>
-        <Space size={16} style={{ marginBottom: 16 }}>
+        <Space size={16} className="app-mb-4">
           <UserAvatar id={me?.user.id ?? ''} name={me?.user.name ?? ''} size="xl" />
           <div>
-            <Typography.Title level={4} style={{ margin: 0 }}>{me?.user.name}</Typography.Title>
+            <Typography.Title level={4} className="app-m-0">{me?.user.name}</Typography.Title>
             <Typography.Text type="secondary">{me?.user.email}</Typography.Text>
           </div>
           {profileOn && <Button onClick={() => { profileForm.setFieldsValue({ name: me?.user.name }); setEditing(true) }}>Edit profile</Button>}
         </Space>
         <Descriptions bordered size="small" column={1} items={[
           { label: me?.kind === 'CLIENT' ? 'Firm' : 'Firm', children: me?.firm?.name ?? '-' },
-          { label: roleNames.length > 1 ? 'Roles' : 'Role', children: roleNames.length ? roleNames.map((r) => <Tag key={r} color="gold">{r}</Tag>) : me?.kind === 'CLIENT' ? 'Client' : '-' },
+          { label: roleNames.length > 1 ? 'Roles' : 'Role', children: roleNames.length ? roleNames.map((r) => <Tag key={r}>{r}</Tag>) : me?.kind === 'CLIENT' ? 'Client' : '-' },
           { label: 'Identity provider', children: adapter.kind === 'entra' ? 'Microsoft Entra External ID' : 'Demo sign-in (local)' },
         ]} />
       </Col>

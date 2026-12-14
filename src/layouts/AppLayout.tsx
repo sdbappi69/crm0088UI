@@ -153,14 +153,17 @@ function AppShell({ assistantOn }: { assistantOn: boolean }) {
   const siderBottom = (
     <div className="app-sider-bottom app-on-dark">
       <Dropdown menu={userMenu} trigger={['click']} placement="topLeft">
-        <button type="button" className="app-user-card" aria-label={`${name}${role ? `, ${role}` : ''}. User options`}>
+        <button type="button" className="app-user-card">
           <UserAvatar id={userId} name={name} size="md" />
-          {!collapsed && (
+          {collapsed ? (
+            <span className="p-sr-only">{name} {role ?? firmName}</span>
+          ) : (
             <span className="app-grow">
               <span className="app-user-card-name">{name}</span>
               <span className="app-user-card-role">{role ?? firmName}</span>
             </span>
           )}
+          <span className="p-sr-only"> User options</span>
         </button>
       </Dropdown>
       <div className="app-sider-tools">

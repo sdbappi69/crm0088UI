@@ -66,13 +66,13 @@ function Questionnaire({ ob }: { ob: Ob }) {
   return (
     <div className="p-portal-page">
       <h1 className="app-h1 p-portal-title">{qn.data.name}</h1>
-      <Alert type="info" showIcon title="Your answers are saved securely. Tax ID numbers are never stored with your draft: enter them when you submit." style={{ marginBottom: 16 }} />
+      <Alert type="info" showIcon title="Your answers are saved securely. Tax ID numbers are never stored with your draft: enter them when you submit." className="app-mb-4" />
       <Card>
         <Form form={form} layout="vertical" initialValues={initial} requiredMark="optional">
           {qn.data.questions.map((q) => <QuestionField key={q.key} q={q} />)}
         </Form>
       </Card>
-      <Space style={{ marginTop: 16, width: '100%' }} direction="vertical">
+      <Space className="app-mt-4 app-w-full" direction="vertical">
         <Button block onClick={() => save(false)} loading={busy === 'save'}>Save and finish later</Button>
         <Button block type="primary" onClick={() => save(true)} loading={busy === 'submit'}>Submit answers</Button>
       </Space>
@@ -85,8 +85,8 @@ function QuestionField({ q }: { q: Question }) {
   const name = q.key
   switch (q.type) {
     case 'TEXTAREA': return <Form.Item name={name} label={q.label} rules={rules}><Input.TextArea autoSize={{ minRows: 3 }} maxLength={4000} /></Form.Item>
-    case 'NUMBER': return <Form.Item name={name} label={q.label} rules={rules}><InputNumber style={{ width: '100%' }} /></Form.Item>
-    case 'DATE': return <Form.Item name={name} label={q.label} rules={rules}><DatePicker style={{ width: '100%' }} /></Form.Item>
+    case 'NUMBER': return <Form.Item name={name} label={q.label} rules={rules}><InputNumber className="app-w-full" /></Form.Item>
+    case 'DATE': return <Form.Item name={name} label={q.label} rules={rules}><DatePicker className="app-w-full" /></Form.Item>
     case 'SELECT': return <Form.Item name={name} label={q.label} rules={rules}><Select allowClear options={q.options.map((o) => ({ value: o, label: o }))} /></Form.Item>
     case 'MULTISELECT': return <Form.Item name={name} label={q.label} rules={rules}><Checkbox.Group options={q.options} /></Form.Item>
     case 'BOOLEAN': return <Form.Item name={name} label={q.label} valuePropName="checked"><Switch /></Form.Item>
@@ -104,11 +104,11 @@ function QuestionField({ q }: { q: Question }) {
     case 'ADDRESS':
       return (
         <Form.Item label={q.label} required={q.required}>
-          <Form.Item name={[name, 'line1']} rules={rules} style={{ marginBottom: 8 }}><Input placeholder="Street" autoComplete="address-line1" aria-label={`${q.label} street`} /></Form.Item>
+          <Form.Item name={[name, 'line1']} rules={rules} className="app-mb-2"><Input placeholder="Street" autoComplete="address-line1" aria-label={`${q.label} street`} /></Form.Item>
           <Row gutter={8}>
-            <Col xs={24} sm={10}><Form.Item name={[name, 'city']} style={{ marginBottom: 0 }}><Input placeholder="City" aria-label={`${q.label} city`} /></Form.Item></Col>
-            <Col xs={12} sm={6}><Form.Item name={[name, 'state']} style={{ marginBottom: 0 }}><Select showSearch placeholder="State" aria-label={`${q.label} state`} options={US_STATES.map((s) => ({ value: s, label: s }))} /></Form.Item></Col>
-            <Col xs={12} sm={8}><Form.Item name={[name, 'zip']} style={{ marginBottom: 0 }}><Input placeholder="ZIP" inputMode="numeric" aria-label={`${q.label} ZIP`} /></Form.Item></Col>
+            <Col xs={24} sm={10}><Form.Item name={[name, 'city']} className="app-mb-0"><Input placeholder="City" aria-label={`${q.label} city`} /></Form.Item></Col>
+            <Col xs={12} sm={6}><Form.Item name={[name, 'state']} className="app-mb-0"><Select showSearch placeholder="State" aria-label={`${q.label} state`} options={US_STATES.map((s) => ({ value: s, label: s }))} /></Form.Item></Col>
+            <Col xs={12} sm={8}><Form.Item name={[name, 'zip']} className="app-mb-0"><Input placeholder="ZIP" inputMode="numeric" aria-label={`${q.label} ZIP`} /></Form.Item></Col>
           </Row>
         </Form.Item>
       )

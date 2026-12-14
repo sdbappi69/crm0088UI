@@ -13,7 +13,7 @@ import { EmptyState } from '../../components/ui/EmptyState'
 export default function NotificationsPage() {
   return (
     <div>
-      <PageHeader title="Notifications" subtitle="What happened in your work. Emails only say that something happened, never the details." />
+      <PageHeader eyebrow="Firm" title="Notifications" subtitle="What happened in your work. Emails only say that something happened, never the details." />
       <Tabs
         items={[
           { key: 'all', label: 'Notifications', children: <NotificationList /> },
@@ -32,7 +32,7 @@ function NotificationList() {
   const navigate = useNavigate()
   const f = useFmt()
   return (
-    <div className="p-card" style={{ padding: 16 }}>
+    <div className="p-card">
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 8 }}>
         <Segmented
           aria-label="Show"
@@ -82,7 +82,7 @@ function NotificationList() {
               description={
                 <span>
                   <Tag>{NOTIFICATION_LABEL[n.type]}</Tag>
-                  {n.body && <span style={{ marginInlineEnd: 8 }}>{n.body}</span>}
+                  {n.body && <span className="app-me-2">{n.body}</span>}
                   <Typography.Text type="secondary">{f.dateTime(n.createdAt)}</Typography.Text>
                 </span>
               }
@@ -111,7 +111,7 @@ function Preferences() {
   const data = prefs.data ?? {}
   const set = (t: NotificationType, k: 'inApp' | 'email', v: boolean) => save({ ...data, [t]: { ...(data[t] ?? { inApp: true, email: true }), [k]: v } })
   return (
-    <div className="p-card" style={{ padding: 16 }}>
+    <div className="p-card">
       <Table<{ type: NotificationType }>
         rowKey="type"
         loading={prefs.isPending}

@@ -57,7 +57,7 @@ export default function PublicOnboarding() {
           <Form.Item name="email" label="Email" extra="The address the invitation was sent to."><Input disabled /></Form.Item>
           <Button type="primary" htmlType="submit" block loading={busy}>Create my account</Button>
         </Form>
-        <Alert type="info" showIcon style={{ marginTop: 16 }} title="Your information is encrypted in transit and stored securely. The firm will never ask for your password by email." />
+        <Alert type="info" showIcon className="app-mt-4" title="Your information is encrypted in transit and stored securely. The firm will never ask for your password by email." />
       </Card>
     </div>
   )

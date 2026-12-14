@@ -51,7 +51,7 @@ export default function Settings() {
   const blockedKey = unavailableKeyForUrl(`/settings?tab=${tab}`)
   return (
     <>
-      <PageHeader title="Settings" subtitle="How your firm works: people's roles, templates, security and data." />
+      <PageHeader eyebrow="Firm" title="Settings" subtitle="How your firm works: people's roles, templates, security and data." />
       <Card>
         {blockedKey && can(TAB_PERMISSIONS['/settings'][tab] ?? []) ? (
           <RequireAvailable k={blockedKey}>{null}</RequireAvailable>

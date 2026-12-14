@@ -9,6 +9,7 @@ import { aiErrorMessage } from '../../ai/errors'
 import { AiIcon } from '../../components/Ai'
 import { fromNow } from '../../utils/format'
 import { ASSISTANT_NAME, brand } from '../../config/brand'
+import { StatusTag } from '../../components/ui/StatusTag'
 
 /** One row per AI feature (AiFeature on the backend). Say exactly what each one sends to the provider. */
 const FEATURES: { key: AiFeatureKey; label: string; sends: string }[] = [
@@ -166,7 +167,7 @@ export default function AiSettingsTab() {
     label: (
       <Space>
         {m.id}
-        {m.recommended && <Tag color="green">Recommended</Tag>}
+        {m.recommended && <StatusTag tone="success">Recommended</StatusTag>}
       </Space>
     ),
   }))
@@ -174,7 +175,7 @@ export default function AiSettingsTab() {
   return (
     <Row gutter={[24, 24]}>
       <Col xs={24} lg={14}>
-        <Space orientation="vertical" size={20} style={{ width: '100%' }}>
+        <Space orientation="vertical" size={20} className="app-w-full">
           <StatusCard s={s} />
 
           {!ollama && (
@@ -202,7 +203,7 @@ export default function AiSettingsTab() {
                       void saveKey()
                     }}
                   >
-                    <Space.Compact style={{ width: '100%' }}>
+                    <Space.Compact className="app-w-full">
                       <Input.Password
                         aria-label="OpenAI API key"
                         name="tax0088-ai-credential"
@@ -237,12 +238,12 @@ export default function AiSettingsTab() {
           )}
 
           <Card size="small" title={<Space><AiIcon />Model and features</Space>} extra={<Space><span className="p-muted">Enable AI</span><Switch aria-label="Enable AI" checked={d.enabled} onChange={(v) => set({ enabled: v })} /></Space>}>
-            <div data-assist="settings.ai.model" style={{ marginBottom: 16 }}>
-              <Typography.Text strong style={{ display: 'block', marginBottom: 6 }}>Model</Typography.Text>
+            <div data-assist="settings.ai.model" className="app-mb-4">
+              <Typography.Text strong className="app-block app-mb-1">Model</Typography.Text>
               {models.isError ? (
                 <AutoComplete
                   aria-label="Model"
-                  style={{ width: '100%', maxWidth: 360 }}
+                  className="app-w-full app-max-360"
                   value={d.model ?? ''}
                   onChange={(v: string) => set({ model: v || null })}
                   options={s.recommendedModels.map((m) => ({ value: m }))}
@@ -251,7 +252,7 @@ export default function AiSettingsTab() {
               ) : (
                 <Select
                   aria-label="Model"
-                  style={{ width: '100%', maxWidth: 360 }}
+                  className="app-w-full app-max-360"
                   value={d.model ?? undefined}
                   allowClear
                   open={modelOpen}
@@ -269,7 +270,7 @@ export default function AiSettingsTab() {
               {modelHint && !d.model && <div role="status" className="app-small app-mt-1">Choose a model, then press Test connection.</div>}
             </div>
 
-            <Typography.Text strong style={{ display: 'block', marginBottom: 4 }}>Features</Typography.Text>
+            <Typography.Text strong className="app-block app-mb-1">Features</Typography.Text>
             {FEATURES.map((f) => (
               <div key={f.key} className="p-list-item">
                 <div className="p-list-item-main">
@@ -280,13 +281,13 @@ export default function AiSettingsTab() {
               </div>
             ))}
 
-            <div style={{ marginTop: 16 }}>
-              <Typography.Text strong style={{ display: 'block', marginBottom: 6 }}>Daily request limit</Typography.Text>
+            <div className="app-mt-4">
+              <Typography.Text strong className="app-block app-mb-1">Daily request limit</Typography.Text>
               <InputNumber aria-label="Daily request limit" min={1} max={2000} precision={0} value={d.dailyRequestLimit} onChange={(v) => set({ dailyRequestLimit: Number(v ?? 1) })} />
               <span className="p-muted app-ms-2 app-small">requests per day for the whole workspace</span>
             </div>
 
-            <Space wrap style={{ marginTop: 20 }}>
+            <Space wrap className="app-mt-5">
               <Button type="primary" loading={busy === 'save'} disabled={!dirty} onClick={save}>Save</Button>
               {testBlocked ? (
                 <Tooltip title={testBlocked}>
@@ -300,7 +301,7 @@ export default function AiSettingsTab() {
               {dirty && <Button onClick={() => setDraft(null)}>Discard changes</Button>}
             </Space>
             {test && (
-              <div role="status" style={{ marginTop: 12 }}>
+              <div role="status" className="app-mt-3">
                 {test.ok ? <CheckCircleFilled className="app-success-text" /> : <CloseCircleFilled className="app-danger-text" />} {test.text}
               </div>
             )}

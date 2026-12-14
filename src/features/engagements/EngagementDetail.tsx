@@ -114,7 +114,7 @@ export default function EngagementDetail({ id }: { id: string }) {
       <div className="eng-grid">
         <div>
           <section className="p-card app-mb-4" aria-labelledby="eng-tasks">
-            <Typography.Title level={5} id="eng-tasks" style={{ marginTop: 0 }}>Stage tasks</Typography.Title>
+            <Typography.Title level={5} id="eng-tasks" className="app-mt-0">Stage tasks</Typography.Title>
             <List
               loading={tasks.isPending}
               dataSource={[...stageTasks].sort((a, b) => stages.findIndex((s) => s.key === a.stageKey) - stages.findIndex((s) => s.key === b.stageKey))}
@@ -137,7 +137,7 @@ function StageTask({ task, current, canEdit, assignee, onToggle }: { task: Task;
   const done = task.status === 'COMPLETED'
   return (
     <List.Item className={current ? 'eng-task-current' : undefined} aria-current={current ? 'step' : undefined}>
-      <div style={{ width: '100%' }}>
+      <div className="app-w-full">
         <Space wrap size={6}>
           {done && <CheckCircleFilled className="eng-done-icon" aria-hidden />}
           <Typography.Text strong={current}>{task.title}</Typography.Text>
@@ -165,7 +165,7 @@ function History({ id }: { id: string }) {
   const f = useFmt()
   return (
     <section className="p-card app-mb-4" aria-labelledby="eng-history">
-      <Typography.Title level={5} id="eng-history" style={{ marginTop: 0 }}>History</Typography.Title>
+      <Typography.Title level={5} id="eng-history" className="app-mt-0">History</Typography.Title>
       {(h.data ?? []).length === 0 ? <EmptyState compact title="No history yet" description={null} /> : (
         <Timeline
           items={(h.data ?? []).map((x, i) => ({
@@ -196,13 +196,13 @@ function Comments({ id }: { id: string }) {
   const add = useMut((body: string) => engagementsApi.comment(id, body), engKeys.sub(id, 'comments'))
   return (
     <section className="p-card app-mb-4" aria-labelledby="eng-comments">
-      <Typography.Title level={5} id="eng-comments" style={{ marginTop: 0 }}>Internal comments</Typography.Title>
+      <Typography.Title level={5} id="eng-comments" className="app-mt-0">Internal comments</Typography.Title>
       <List
         dataSource={c.data ?? []}
         locale={{ emptyText: 'No comments yet' }}
         renderItem={(x) => <List.Item><List.Item.Meta title={<Space size={8}><span>{x.authorName}</span><Typography.Text type="secondary" className="app-small">{f.dateTime(x.createdAt)}</Typography.Text></Space>} description={<span className="app-pre">{x.body}</span>} /></List.Item>}
       />
-      <Space.Compact block style={{ marginTop: 8 }}>
+      <Space.Compact block className="app-mt-2">
         <Input.TextArea value={text} onChange={(ev) => setText(ev.target.value)} autoSize={{ minRows: 1, maxRows: 6 }} placeholder="Add a comment for the team" aria-label="Comment" maxLength={4000} />
         <Button type="primary" disabled={!text.trim()} loading={add.isPending} onClick={() => add.mutateAsync(text.trim()).then(() => setText(''))}>Post</Button>
       </Space.Compact>
@@ -216,7 +216,7 @@ function Linked({ clientId, engagementId }: { clientId: string; engagementId: st
   const f = useFmt()
   return (
     <section className="p-card app-mb-4" aria-labelledby="eng-linked">
-      <Typography.Title level={5} id="eng-linked" style={{ marginTop: 0 }}>Documents and requests</Typography.Title>
+      <Typography.Title level={5} id="eng-linked" className="app-mt-0">Documents and requests</Typography.Title>
       <List
         size="small"
         header={<Typography.Text type="secondary">Requests</Typography.Text>}

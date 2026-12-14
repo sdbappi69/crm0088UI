@@ -11,7 +11,7 @@ export function FindBar({ term, onTerm, index, count, onStep }: { term: string; 
         placeholder="Find"
         aria-label="Find in document"
         value={term}
-        style={{ width: 170 }}
+        className="app-w-170"
         onChange={(e) => onTerm(e.target.value)}
         onPressEnter={(e) => onStep(e.shiftKey ? -1 : 1)}
       />

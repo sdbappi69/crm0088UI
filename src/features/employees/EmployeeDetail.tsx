@@ -52,7 +52,7 @@ export default function EmployeeDetail() {
             key: 'details',
             label: 'Details',
             children: (
-              <div className="p-card" style={{ padding: 16 }}>
+              <div className="p-card app-p-4">
                 <Descriptions column={{ xs: 1, md: 2 }}>
                   <Descriptions.Item label="Status"><StatusTag s={u.status} /></Descriptions.Item>
                   <Descriptions.Item label="Roles"><RoleTags ids={u.roleIds} roles={roles.data ?? []} /></Descriptions.Item>
@@ -66,7 +66,7 @@ export default function EmployeeDetail() {
             key: 'activity',
             label: 'Activity',
             children: (
-              <div className="p-card" style={{ padding: 16 }}>
+              <div className="p-card app-p-4">
                 <Table<AuditEvent>
                   rowKey="id"
                   loading={activity.isPending}

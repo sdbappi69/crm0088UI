@@ -38,10 +38,10 @@ function SignaturesList() {
   }
   return (
     <>
-      <PageHeader title="E-Signatures" subtitle="Send PDFs for signature and keep the signed copy with its audit trail." actions={<Button type="primary" icon={<PlusOutlined />} onClick={() => navigate(`/signatures/new${clientId ? `?clientId=${clientId}` : ''}`)}>New request</Button>} />
+      <PageHeader eyebrow="Client exchange" title="E-Signatures" subtitle="Send PDFs for signature and keep the signed copy with its audit trail." actions={<Button type="primary" icon={<PlusOutlined />} onClick={() => navigate(`/signatures/new${clientId ? `?clientId=${clientId}` : ''}`)}>New request</Button>} />
       <div className="p-card">
-        <Space wrap style={{ marginBottom: 12 }}>
-          <Select allowClear placeholder="Any status" aria-label="Status" style={{ width: 190 }} value={status} onChange={(v) => set('status', v)} options={Object.entries(SIG_STATUS).map(([k, v]) => ({ value: k, label: v.label }))} />
+        <Space wrap className="app-mb-3">
+          <Select allowClear placeholder="Any status" aria-label="Status" className="app-w-190" value={status} onChange={(v) => set('status', v)} options={Object.entries(SIG_STATUS).map(([k, v]) => ({ value: k, label: v.label }))} />
           <ClientPicker value={clientId} onChange={(v) => set('clientId', v)} style={{ width: 280 }} placeholder={`Any ${t.lc.client}`} />
         </Space>
         <Table<SignatureRequest>
@@ -85,6 +85,7 @@ function SignatureDetail({ id }: { id: string }) {
   return (
     <>
       <PageHeader
+        eyebrow="Client exchange"
         title={s.title}
         breadcrumbs={[{ title: 'E-Signatures', to: '/signatures' }, { title: s.title }]}
         actions={
@@ -101,7 +102,7 @@ function SignatureDetail({ id }: { id: string }) {
           </Space>
         }
       />
-      <div className="p-card" style={{ marginBottom: 16 }}>
+      <div className="p-card app-mb-4">
         <Descriptions size="small" column={{ xs: 1, sm: 2, lg: 3 }}>
           <Descriptions.Item label={t.client}><Link to={`/clients/${s.clientId}`}>{s.clientName}</Link></Descriptions.Item>
           <Descriptions.Item label="Status"><StatusTag kind="signature" status={s.status}>{SIG_STATUS[s.status].label}</StatusTag></Descriptions.Item>
@@ -112,7 +113,7 @@ function SignatureDetail({ id }: { id: string }) {
         </Descriptions>
         {s.message && <Typography.Paragraph type="secondary" style={{ whiteSpace: 'pre-wrap', marginTop: 8 }}>{s.message}</Typography.Paragraph>}
       </div>
-      <div className="p-card" style={{ marginBottom: 16 }}>
+      <div className="p-card app-mb-4">
         <Typography.Title level={5}>Signers</Typography.Title>
         <Table<Signer>
           rowKey="id"
@@ -131,8 +132,8 @@ function SignatureDetail({ id }: { id: string }) {
         />
       </div>
       <div className="p-card">
-        <Space style={{ marginBottom: 12 }}>
-          <Typography.Title level={5} style={{ margin: 0 }}>Audit trail</Typography.Title>
+        <Space className="app-mb-3">
+          <Typography.Title level={5} className="app-m-0">Audit trail</Typography.Title>
           {trail.data && (trail.data.valid
             ? <StatusTag tone="success" icon={<CheckCircleOutlined />} data-testid="trail-valid">Verified: no event was changed</StatusTag>
             : <StatusTag tone="danger" icon={<CloseCircleOutlined />} data-testid="trail-valid">Broken: the trail was changed</StatusTag>)}

@@ -54,7 +54,7 @@ function Exports() {
   }
   return (
     <section aria-labelledby="data-export">
-      <Typography.Title level={5} id="data-export" style={{ marginTop: 0 }}>Export all firm data</Typography.Title>
+      <Typography.Title level={5} id="data-export" className="app-mt-0">Export all firm data</Typography.Title>
       <Typography.Paragraph type="secondary">
         A ZIP with every record as JSON and the current version of every document. SSN and EIN are not included. The download stays available for 24 hours.
       </Typography.Paragraph>
@@ -105,7 +105,7 @@ function Retention() {
       .catch(showError)
   return (
     <section aria-labelledby="data-retention">
-      <Typography.Title level={5} id="data-retention" style={{ marginTop: 0 }}>Due for disposal</Typography.Title>
+      <Typography.Title level={5} id="data-retention" className="app-mt-0">Due for disposal</Typography.Title>
       <Typography.Paragraph type="secondary">
         {t.clients} whose records are past the firm's retention period. Disposing removes their documents for good; the {t.lc.client} record and the audit trail stay.
       </Typography.Paragraph>
@@ -125,7 +125,7 @@ function Retention() {
           { title: 'Why', dataIndex: 'reason' },
         ]}
       />
-      <Button danger icon={<DeleteOutlined />} disabled={!selected.length} style={{ marginTop: 12 }} onClick={() => { setTyped(''); setConfirming(true) }}>
+      <Button danger icon={<DeleteOutlined />} disabled={!selected.length} className="app-mt-3" onClick={() => { setTyped(''); setConfirming(true) }}>
         Dispose {selected.length || ''} selected
       </Button>
       <Modal

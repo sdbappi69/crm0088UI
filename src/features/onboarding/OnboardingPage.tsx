@@ -21,7 +21,7 @@ export default function OnboardingPage() {
   const tab = params.get('tab') ?? 'invitations'
   return (
     <>
-      <PageHeader title="Onboarding" subtitle={`Invite new ${t.lc.clients} and follow them from registration to their first documents.`} actions={<Button type="primary" icon={<PlusOutlined />} onClick={() => setInviting(true)}>Invite a {t.lc.client}</Button>} />
+      <PageHeader eyebrow="Client exchange" title="Onboarding" subtitle={`Invite new ${t.lc.clients} and follow them from registration to their first documents.`} actions={<Button type="primary" icon={<PlusOutlined />} onClick={() => setInviting(true)}>Invite a {t.lc.client}</Button>} />
       <div className="p-card">
         <Tabs activeKey={tab} onChange={(k) => setParams({ tab: k }, { replace: true })} items={[
           { key: 'invitations', label: 'Invitations', children: <Invitations onLink={setLink} /> },
@@ -46,7 +46,7 @@ function Invitations({ onLink }: { onLink: (l: { email: string; link: string }) 
   const resend = useMut(onboardingApi.resend, obKeys.all)
   return (
     <>
-      <Select allowClear placeholder="Any status" aria-label="Invitation status" style={{ width: 170, marginBottom: 12 }} value={status} onChange={setStatus} options={Object.entries(INVITATION_STATUS).map(([k, v]) => ({ value: k, label: v.label }))} />
+      <Select allowClear placeholder="Any status" aria-label="Invitation status" className="app-w-170 app-mb-3" value={status} onChange={setStatus} options={Object.entries(INVITATION_STATUS).map(([k, v]) => ({ value: k, label: v.label }))} />
       <Table<Invitation>
         rowKey="id"
         loading={list.isPending}

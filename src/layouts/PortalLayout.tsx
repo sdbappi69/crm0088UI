@@ -66,8 +66,9 @@ function PortalShell() {
   return (
     <Layout className="p-portal app-shell">
       <Header className="p-portal-header">
-        <button type="button" className="p-portal-home" onClick={() => navigate('/portal')} aria-label={`${firm?.name ?? 'Portal'} home`}>
+        <button type="button" className="p-portal-home" onClick={() => navigate('/portal')}>
           <AppLogo name={firm?.name} logoUrl={firm?.branding.logoUrl ?? undefined} size="sm" showName={!mobile} />
+          <span className="p-sr-only"> home</span>
         </button>
         {!mobile && (
           <Menu

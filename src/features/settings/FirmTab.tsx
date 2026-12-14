@@ -46,7 +46,7 @@ export function FirmTab() {
       form={form}
       layout="vertical"
       requiredMark={false}
-      style={{ maxWidth: 900 }}
+      className="app-max-900"
       onFinish={async (v) => {
         try {
           await save.mutateAsync(v)
@@ -80,7 +80,7 @@ export function FirmTab() {
           </Col>
         ))}
       </Row>
-      <Card size="small" title="Preview" style={{ marginBottom: 24 }}>
+      <Card size="small" title="Preview" className="app-mb-6">
         <Descriptions
           size="small"
           column={{ xs: 1, md: 2 }}
@@ -123,27 +123,27 @@ export function FirmTab() {
       <Row gutter={16}>
         <Col xs={24} sm={12} md={8}>
           <Form.Item name="idleTimeoutMinutes" label="Sign out after inactivity (minutes)" rules={[{ required: true, type: 'number', min: 2, max: 240 }]}>
-            <InputNumber min={2} max={240} style={{ width: '100%' }} />
+            <InputNumber min={2} max={240} className="app-w-full" />
           </Form.Item>
         </Col>
         <Col xs={24} sm={12} md={8}>
           <Form.Item name={['retention', 'years']} label="Keep documents for (years)" rules={[{ required: true, type: 'number', min: 1, max: 30 }]}>
-            <InputNumber min={1} max={30} style={{ width: '100%' }} />
+            <InputNumber min={1} max={30} className="app-w-full" />
           </Form.Item>
         </Col>
         <Col xs={24} sm={12} md={8}>
           <Form.Item name={['retention', 'recycleBinDays']} label="Recycle bin keeps files (days)" rules={[{ required: true, type: 'number', min: 1, max: 365 }]}>
-            <InputNumber min={1} max={365} style={{ width: '100%' }} />
+            <InputNumber min={1} max={365} className="app-w-full" />
           </Form.Item>
         </Col>
         <Col xs={24} sm={12} md={8}>
           <Form.Item name={['upload', 'maxFileMb']} label="Largest upload (MB)" rules={[{ required: true, type: 'number', min: 1, max: 500 }]}>
-            <InputNumber min={1} max={500} style={{ width: '100%' }} />
+            <InputNumber min={1} max={500} className="app-w-full" />
           </Form.Item>
         </Col>
         <Col xs={24} sm={12} md={8}>
           <Form.Item name={['upload', 'maxFiles']} label="Files per upload" rules={[{ required: true, type: 'number', min: 1, max: 100 }]}>
-            <InputNumber min={1} max={100} style={{ width: '100%' }} />
+            <InputNumber min={1} max={100} className="app-w-full" />
           </Form.Item>
         </Col>
         <Col xs={24} sm={12} md={8}>

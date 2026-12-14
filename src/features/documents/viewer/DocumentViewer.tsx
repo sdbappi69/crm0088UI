@@ -97,8 +97,8 @@ export default function DocumentViewer({ id, onClose, portal = false }: { id: st
       className="p-viewer-modal"
       title={
         <Space wrap size={8} style={{ paddingRight: 32 }}>
-          <span className="p-truncate" style={{ maxWidth: 420 }}>{d?.name ?? 'Document'}</span>
-          {d?.visibility === 'INTERNAL' && <Tag icon={<LockOutlined />} color="orange">Internal</Tag>}
+          <span className="p-truncate app-max-420">{d?.name ?? 'Document'}</span>
+          {d?.visibility === 'INTERNAL' && <StatusTag tone="warning" icon={<LockOutlined />}>Internal</StatusTag>}
           {d && <Tag>v{d.currentVersion}</Tag>}
           {d && scan === 'CLEAN' && canDownload && <Button size="small" icon={<CloudDownloadOutlined />} onClick={download}>Download</Button>}
           {d && previewable && canPrint && PRINTABLE.includes(kind) && <Button size="small" icon={<PrinterOutlined />} onClick={print} disabled={!content.data}>Print</Button>}
@@ -234,7 +234,7 @@ function Comments({ doc }: { doc: Doc }) {
       <Button
         size="small"
         type="primary"
-        style={{ marginTop: 6, marginBottom: 8 }}
+        className="app-mt-1 app-mb-2"
         disabled={!text.trim()}
         loading={add.isPending}
         onClick={() => add.mutateAsync(text.trim()).then(() => { setText(''); message.success('Comment added') }).catch((e) => showError(e))}

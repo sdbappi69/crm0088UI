@@ -151,7 +151,7 @@ function Overview({ c }: { c: Client }) {
         </Card>
       </Col>
       <Col xs={24} lg={10}>
-        <Space direction="vertical" style={{ width: '100%' }} size={16}>
+        <Space direction="vertical" className="app-w-full" size={16}>
           <ConflictCard c={c} />
           <Relationships c={c} />
           <PortalUsers c={c} />
@@ -178,10 +178,10 @@ function ConflictCard({ c }: { c: Client }) {
       ) : (
         <Typography.Text type="secondary">No possible conflicts found.</Typography.Text>
       )}
-      {r.decidedBy && <Typography.Paragraph type="secondary" style={{ marginTop: 8, marginBottom: 0 }}>Decided by {r.decidedBy}{r.note ? `: ${r.note}` : ''}</Typography.Paragraph>}
+      {r.decidedBy && <Typography.Paragraph type="secondary" className="app-mt-2 app-mb-0">Decided by {r.decidedBy}{r.note ? `: ${r.note}` : ''}</Typography.Paragraph>}
       {r.status === 'PENDING' && (
         <Guard p="CLIENTS_EDIT" hide>
-          <Space direction="vertical" style={{ width: '100%', marginTop: 8 }}>
+          <Space direction="vertical" className="app-w-full app-mt-2">
             <Input.TextArea aria-label="Decision note" placeholder="Note (required for a conflict)" rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
             <Space>
               <Button onClick={() => decide.mutateAsync({ decision: 'CLEARED', note }).catch((e) => showError(e))}>Mark cleared</Button>
@@ -247,7 +247,7 @@ function Relationships({ c }: { c: Client }) {
         }}
       >
         <Form form={form} layout="vertical" preserve={false} initialValues={{ type: 'SPOUSE' as RelationshipType }}>
-          <Segmented style={{ marginBottom: 12 }} value={mode} onChange={(v) => setMode(v as 'client' | 'other')} options={[{ value: 'client', label: 'Existing client' }, { value: 'other', label: 'Someone else' }]} />
+          <Segmented className="app-mb-3" value={mode} onChange={(v) => setMode(v as 'client' | 'other')} options={[{ value: 'client', label: 'Existing client' }, { value: 'other', label: 'Someone else' }]} />
           {mode === 'client' ? (
             <Form.Item name="relatedClientId" label="Client" rules={[{ required: true, message: 'Pick a client' }]}>
               <Select showSearch filterOption={false} onSearch={setSearch} options={(others.data?.items ?? []).filter((x) => x.id !== c.id).map((x) => ({ value: x.id, label: `${x.displayName} (${x.clientNumber})` }))} />
@@ -257,7 +257,7 @@ function Relationships({ c }: { c: Client }) {
           )}
           <Row gutter={12}>
             <Col span={14}><Form.Item name="type" label="Relationship"><Select options={(Object.keys(RELATIONSHIP_LABEL) as RelationshipType[]).map((k) => ({ value: k, label: RELATIONSHIP_LABEL[k] }))} /></Form.Item></Col>
-            <Col span={10}><Form.Item name="ownershipPct" label="Ownership %"><InputNumber min={0} max={100} style={{ width: '100%' }} /></Form.Item></Col>
+            <Col span={10}><Form.Item name="ownershipPct" label="Ownership %"><InputNumber min={0} max={100} className="app-w-full" /></Form.Item></Col>
           </Row>
           <Form.Item name="notes" label="Notes"><Input /></Form.Item>
         </Form>
@@ -332,9 +332,9 @@ function Notes({ clientId }: { clientId: string }) {
   const [draft, setDraft] = useState('')
   const [editing, setEditing] = useState<{ id: string; body: string } | null>(null)
   return (
-    <div style={{ maxWidth: 820 }}>
-      <Alert type="info" showIcon title="Internal notes. Clients never see them." style={{ marginBottom: 12 }} />
-      <Space.Compact style={{ width: '100%', marginBottom: 16 }}>
+    <div className="app-max-820">
+      <Alert type="info" showIcon title="Internal notes. Clients never see them." className="app-mb-3" />
+      <Space.Compact className="app-w-full app-mb-4">
         <Input.TextArea aria-label="New note" autoSize={{ minRows: 2, maxRows: 6 }} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Write a note" maxLength={4000} />
         <Button type="primary" disabled={!draft.trim()} loading={add.isPending} onClick={() => add.mutateAsync({ body: draft, pinned: false }).then(() => setDraft('')).catch((e) => showError(e))} style={{ height: 'auto' }}>Add note</Button>
       </Space.Compact>
@@ -361,7 +361,7 @@ function Notes({ clientId }: { clientId: string }) {
               ]}
             >
               {editing?.id === n.id ? (
-                <Space direction="vertical" style={{ width: '100%' }}>
+                <Space direction="vertical" className="app-w-full">
                   <Input.TextArea aria-label="Edit note" autoSize value={editing.body} onChange={(e) => setEditing({ ...editing, body: e.target.value })} />
                   <Space>
                     <Button size="small" type="primary" onClick={() => update.mutateAsync({ id: n.id, body: editing.body }).then(() => setEditing(null)).catch((e) => showError(e))}>Save</Button>
@@ -395,7 +395,7 @@ function ClientTimeline({ clientId }: { clientId: string }) {
   const f = useFmt()
   return (
     <div className="p-card app-max-900">
-      <Select mode="multiple" allowClear placeholder="All activity" aria-label="Activity types" style={{ minWidth: 260, marginBottom: 16 }} value={types} onChange={setTypes} options={TIMELINE_TYPES} />
+      <Select mode="multiple" allowClear placeholder="All activity" aria-label="Activity types" className="app-minw-260 app-mb-4" value={types} onChange={setTypes} options={TIMELINE_TYPES} />
       {q.isPending ? (
         <Skeleton active />
       ) : !q.data?.length ? (

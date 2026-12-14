@@ -133,15 +133,15 @@ function SignFlow({ id }: { id: string }) {
       {s.status === 'COMPLETED' && (
         <Result status="success" title="Everyone has signed" extra={doc.data && <Button type="primary" onClick={() => saveBlob(doc.data!.blob, doc.data!.name)}>Download the signed copy</Button>} />
       )}
-      {done && s.status !== 'COMPLETED' && <Alert type="success" showIcon title="You signed. We will let you know when everyone has signed." style={{ marginBottom: 12 }} />}
-      {(s.status === 'DECLINED' || s.status === 'EXPIRED' || s.status === 'CANCELLED') && <Alert type="warning" showIcon title={`This request is ${SIG_STATUS[s.status].label.toLowerCase()}.`} style={{ marginBottom: 12 }} />}
-      {!s.myTurn && !done && (s.status === 'SENT' || s.status === 'PARTIALLY_SIGNED') && <Alert type="info" showIcon title="Someone else signs first. We will tell you when it is your turn." style={{ marginBottom: 12 }} />}
+      {done && s.status !== 'COMPLETED' && <Alert type="success" showIcon title="You signed. We will let you know when everyone has signed." className="app-mb-3" />}
+      {(s.status === 'DECLINED' || s.status === 'EXPIRED' || s.status === 'CANCELLED') && <Alert type="warning" showIcon title={`This request is ${SIG_STATUS[s.status].label.toLowerCase()}.`} className="app-mb-3" />}
+      {!s.myTurn && !done && (s.status === 'SENT' || s.status === 'PARTIALLY_SIGNED') && <Alert type="info" showIcon title="Someone else signs first. We will tell you when it is your turn." className="app-mb-3" />}
 
       {s.myTurn && !s.consentAt && (
         <Card title="Before you sign" data-testid="esign-consent">
           {ESIGN_TEXT.map((p) => <Typography.Paragraph key={p}>{p}</Typography.Paragraph>)}
           <Checkbox checked={agree} onChange={(e) => setAgree(e.target.checked)}>I agree to sign electronically</Checkbox>
-          <Space style={{ marginTop: 12, width: '100%' }} direction="vertical">
+          <Space className="app-mt-3 app-w-full" direction="vertical">
             <Button type="primary" block disabled={!agree} loading={busy} onClick={consent}>Continue</Button>
             <Button block danger type="text" onClick={() => setDeclining(true)}>Decline to sign</Button>
           </Space>
@@ -177,7 +177,7 @@ function SignFlow({ id }: { id: string }) {
           ) : doc.isError ? <Alert type="error" title="The document could not be loaded." /> : <Spin />}
 
           {s.myTurn && !done && (
-            <Card title="Your signature" style={{ marginTop: 16 }}>
+            <Card title="Your signature" className="app-mt-4">
               <Segmented block value={mode} onChange={(v) => setMode(v as 'draw' | 'type')} options={[{ value: 'draw', label: 'Draw' }, { value: 'type', label: 'Type' }]} style={{ marginBottom: 12 }} aria-label="Signature method" />
               {mode === 'type' ? (
                 <>
@@ -185,7 +185,7 @@ function SignFlow({ id }: { id: string }) {
                   {typedImage && <img src={typedImage} alt="Typed signature preview" style={{ marginTop: 8, maxWidth: '100%', height: 56 }} />}
                 </>
               ) : (
-                <Space direction="vertical" style={{ width: '100%' }}>
+                <Space direction="vertical" className="app-w-full">
                   <Button block onClick={() => setPadFor('SIGNATURE')}>{image ? 'Redraw signature' : 'Draw your signature'}</Button>
                   {image && <img src={image} alt="Your signature" style={{ maxHeight: 60, maxWidth: '100%' }} />}
                   {needsInitials && <Button block onClick={() => setPadFor('INITIALS')}>{initials ? 'Redraw initials' : 'Draw your initials'}</Button>}
@@ -193,10 +193,10 @@ function SignFlow({ id }: { id: string }) {
                 </Space>
               )}
               {s.fields.filter((f) => f.type === 'TEXT').map((f) => (
-                <Input key={f.id} style={{ marginTop: 8 }} placeholder={`Text field${f.required ? '' : ' (optional)'}`} value={texts[f.id] ?? ''} onChange={(e) => setTexts({ ...texts, [f.id]: e.target.value })} aria-label="Text field" />
+                <Input key={f.id} className="app-mt-2" placeholder={`Text field${f.required ? '' : ' (optional)'}`} value={texts[f.id] ?? ''} onChange={(e) => setTexts({ ...texts, [f.id]: e.target.value })} aria-label="Text field" />
               ))}
               <Typography.Paragraph type="secondary" className="app-small app-mt-2">The date fields fill in with today's date. We record the time, your device and your sign-in with your signature.</Typography.Paragraph>
-              <Space direction="vertical" style={{ width: '100%' }}>
+              <Space direction="vertical" className="app-w-full">
                 <Button type="primary" block size="large" disabled={!ready} loading={busy} onClick={sign}>Sign</Button>
                 <Button block danger type="text" onClick={() => setDeclining(true)}>Decline to sign</Button>
               </Space>

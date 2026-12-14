@@ -79,21 +79,21 @@ function PortalThread({ id, subject, onBack }: { id: string; subject?: string; o
     <div className="p-portal-page p-thread">
       <div className="p-thread-head">
         <Button size="small" onClick={onBack}>Back</Button>
-        <Typography.Title level={5} style={{ margin: 0 }} className="p-truncate">{subject ?? 'Conversation'}</Typography.Title>
+        <Typography.Title level={5} className="app-m-0 p-truncate">{subject ?? 'Conversation'}</Typography.Title>
       </div>
       <div className="p-thread-body p-portal-thread" aria-live="polite">
         {msgs.map((m) => (
           <div key={m.id} className={`p-msg${m.senderId === me?.user.id ? ' p-msg-mine' : ''}`}>
             <div className="p-msg-meta">{m.senderId === me?.user.id ? 'You' : m.senderName}, {f.dateTime(m.createdAt)}</div>
             {m.body && <div className="p-msg-body">{m.body}</div>}
-            {m.attachments.map((a) => <Button key={a.documentId} size="small" icon={<FileOutlined />} style={{ marginTop: 4 }} onClick={() => setViewing({ id: a.documentId, name: a.name })}>{a.name}</Button>)}
+            {m.attachments.map((a) => <Button key={a.documentId} size="small" icon={<FileOutlined />} className="app-mt-1" onClick={() => setViewing({ id: a.documentId, name: a.name })}>{a.name}</Button>)}
           </div>
         ))}
         <div ref={end} />
       </div>
       <div className="p-composer">
         <Input.TextArea value={text} onChange={(e) => setText(e.target.value)} autoSize={{ minRows: 2, maxRows: 6 }} maxLength={10_000} placeholder="Write a message" aria-label="Message" />
-        <Button type="primary" block style={{ marginTop: 6 }} onClick={send} loading={sending} disabled={!text.trim()}>Send</Button>
+        <Button type="primary" block className="app-mt-1" onClick={send} loading={sending} disabled={!text.trim()}>Send</Button>
       </div>
       {viewing && <Suspense fallback={null}><Viewer doc={{ ...viewing, contentType: '' }} onClose={() => setViewing(null)} /></Suspense>}
     </div>

@@ -74,7 +74,7 @@ export function PdfDocView({ data, name }: { data: Uint8Array; name: string }) {
           <Tooltip title="Zoom in"><Button size="small" icon={<ZoomInOutlined />} aria-label="Zoom in" disabled={zoom >= ZOOMS[ZOOMS.length - 1]} onClick={() => setZoom((z) => ZOOMS[Math.min(ZOOMS.length - 1, ZOOMS.indexOf(z) + 1)])} /></Tooltip>
           <Tooltip title="Rotate"><Button size="small" icon={<RotateRightOutlined />} aria-label="Rotate" onClick={() => setRotation((r) => (r + 90) % 360)} /></Tooltip>
         </Space>
-        <span style={{ flex: 1 }} />
+        <span className="app-flex-1" />
         <FindBar term={term} onTerm={(t) => { setTerm(t); setAt(-1) }} index={at} count={matches.length} onStep={go} />
       </div>
       {doc && <PdfPage doc={doc} page={page} zoom={zoom} rotation={rotation} label={`${name}, page ${page} of ${pages}`} />}

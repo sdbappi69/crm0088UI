@@ -49,7 +49,7 @@ export function RolesTab() {
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 12 }}>
-        <Typography.Text type="secondary" style={{ maxWidth: 640 }}>
+        <Typography.Text type="secondary" className="app-max-640">
           An employee gets every permission of every role they hold. The Client role is fixed to portal access. The firm owner role always keeps Manage roles and Manage employees.
         </Typography.Text>
         <Space wrap>

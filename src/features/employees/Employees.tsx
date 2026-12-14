@@ -23,6 +23,7 @@ export default function Employees() {
   return (
     <div>
       <PageHeader
+        eyebrow="Firm"
         title="Employees"
         subtitle="Invite people, give them roles and suspend or deactivate access."
         actions={
@@ -31,19 +32,19 @@ export default function Employees() {
           </Button>
         }
       />
-      <div className="p-card" style={{ padding: 16 }}>
-        <Space wrap style={{ marginBottom: 12 }}>
-          <Input.Search allowClear placeholder="Search name or email" aria-label="Search employees" style={{ width: 260 }} onSearch={(q) => setQuery((p) => ({ ...p, q: q || undefined, page: 0 }))} />
+      <div className="p-card">
+        <Space wrap className="app-mb-3">
+          <Input.Search allowClear placeholder="Search name or email" aria-label="Search employees" className="app-w-260" onSearch={(q) => setQuery((p) => ({ ...p, q: q || undefined, page: 0 }))} />
           <Select
             allowClear
             placeholder="Any status"
             aria-label="Status"
-            style={{ width: 160 }}
+            className="app-w-160"
             value={query.status}
             onChange={(s) => setQuery((p) => ({ ...p, status: s, page: 0 }))}
             options={(Object.keys(STATUS_LABEL) as UserStatus[]).map((s) => ({ value: s, label: STATUS_LABEL[s] }))}
           />
-          <Select allowClear placeholder="Any role" aria-label="Role" style={{ width: 200 }} value={query.roleId} onChange={(r) => setQuery((p) => ({ ...p, roleId: r, page: 0 }))} options={staffRoleOptions(roleList)} />
+          <Select allowClear placeholder="Any role" aria-label="Role" className="app-w-200" value={query.roleId} onChange={(r) => setQuery((p) => ({ ...p, roleId: r, page: 0 }))} options={staffRoleOptions(roleList)} />
         </Space>
         <Table<AppUser>
           rowKey="id"

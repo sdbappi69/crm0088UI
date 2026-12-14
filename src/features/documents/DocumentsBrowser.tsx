@@ -129,7 +129,7 @@ export default function DocumentsBrowser({ clientId }: { clientId: string }) {
       <div className="p-docs-main p-card">
         <Space wrap style={{ marginBottom: 12, width: '100%', justifyContent: 'space-between' }}>
           <Space wrap>
-            <Input.Search allowClear placeholder="Search names and tags" aria-label="Search documents" style={{ width: 240 }} onSearch={setQ} disabled={bin} />
+            <Input.Search allowClear placeholder="Search names and tags" aria-label="Search documents" className="app-w-240" onSearch={setQ} disabled={bin} />
             {selected.length > 0 && canDownload && !bin && (
               <Button
                 icon={<CloudDownloadOutlined />}
@@ -185,7 +185,7 @@ export default function DocumentsBrowser({ clientId }: { clientId: string }) {
               ? [{ title: 'Deleted', dataIndex: 'deletedAt', width: 170, render: (v: string) => f.dateTime(v) }]
               : [
                   { title: 'Uploaded', width: 190, render: (_: unknown, d: Doc) => { const v = d.versions.find((x) => x.version === d.currentVersion) ?? d.versions[0]; return <span>{f.date(v.uploadedAt)} <span className="p-muted">{v.uploadedByName}</span></span> } },
-                  { title: 'Ver.', dataIndex: 'currentVersion', width: 60, render: (v: number) => <Button type="link" size="small" style={{ padding: 0 }} onClick={() => setVersions(rows.find((r) => r.currentVersion === v) ?? null)}>v{v}</Button> },
+                  { title: 'Ver.', dataIndex: 'currentVersion', width: 60, render: (v: number) => <Button type="link" size="small" className="app-p-0" onClick={() => setVersions(rows.find((r) => r.currentVersion === v) ?? null)}>v{v}</Button> },
                 ]),
             {
               title: '',
@@ -330,8 +330,8 @@ function FolderDialog({ mode, clientId, folder, tree, folders, onClose }: { mode
       >
         {mode === 'copy' ? (
           <Space>
-            <Form.Item name="fromYear" label="From" rules={[{ required: true }]}><Select style={{ width: 120 }} options={years.map((y) => ({ value: y, label: y }))} /></Form.Item>
-            <Form.Item name="toYear" label="To" rules={[{ required: true }]}><Select style={{ width: 120 }} options={[0, 1, 2].map((i) => (years[0] ?? thisYear) + i).concat(years).filter((y, i, a) => a.indexOf(y) === i).map((y) => ({ value: y, label: y }))} /></Form.Item>
+            <Form.Item name="fromYear" label="From" rules={[{ required: true }]}><Select className="app-w-120" options={years.map((y) => ({ value: y, label: y }))} /></Form.Item>
+            <Form.Item name="toYear" label="To" rules={[{ required: true }]}><Select className="app-w-120" options={[0, 1, 2].map((i) => (years[0] ?? thisYear) + i).concat(years).filter((y, i, a) => a.indexOf(y) === i).map((y) => ({ value: y, label: y }))} /></Form.Item>
           </Space>
         ) : (
           <>

@@ -77,7 +77,7 @@ function StatusMenu({ task }: { task: TaskRow }) {
         value={task.status}
         disabled={!canEdit || next.length === 0}
         loading={move.isPending}
-        style={{ minWidth: 170 }}
+        className="app-minw-170"
         onChange={(s) => (STATUS_NEEDS_REASON.includes(s) ? (setReason(''), setAsking(s)) : go(s))}
         options={[{ value: task.status, label: STATUS_LABEL[task.status], disabled: true }, ...next.map((s) => ({ value: s, label: `Move to ${STATUS_LABEL[s]}` }))]}
         labelRender={() => <StatusTag kind="task" status={task.status}>{STATUS_LABEL[task.status]}</StatusTag>}
@@ -144,7 +144,7 @@ function TaskDetails({ id, today }: { id: string; today: string }) {
       <Typography.Text type="secondary">Subtasks</Typography.Text>
       <List size="small" dataSource={x.subtasks ?? []} locale={{ emptyText: 'No subtasks' }} renderItem={(s) => <TaskItem task={s} today={today} nested />} />
       {canEdit && (
-        <Space.Compact style={{ marginTop: 6, maxWidth: 420, width: '100%' }}>
+        <Space.Compact className="app-mt-1 app-max-420 app-w-full">
           <Input size="small" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Add a subtask" aria-label="New subtask" onPressEnter={() => title.trim() && addSub.mutateAsync(title.trim()).then(() => setTitle('')).catch(showError)} />
           <Button size="small" disabled={!title.trim()} loading={addSub.isPending} onClick={() => addSub.mutateAsync(title.trim()).then(() => setTitle('')).catch(showError)}>Add</Button>
         </Space.Compact>
@@ -188,7 +188,7 @@ function NewTask({ onClose }: { onClose: () => void }) {
         <Form.Item name="description" label="Details"><Input.TextArea autoSize={{ minRows: 2 }} maxLength={4000} /></Form.Item>
         <Space wrap size={16}>
           <Form.Item name="dueDate" label="Due date"><DatePicker /></Form.Item>
-          <Form.Item name="priority" label="Priority"><Select style={{ width: 140 }} options={Object.entries(PRIORITY).map(([k, v]) => ({ value: k, label: v.label }))} /></Form.Item>
+          <Form.Item name="priority" label="Priority"><Select className="app-w-140" options={Object.entries(PRIORITY).map(([k, v]) => ({ value: k, label: v.label }))} /></Form.Item>
         </Space>
         <Form.Item name="assignee" label="Assign to" extra="Leave empty to keep it yourself."><AssigneeSelect placeholder="Me" /></Form.Item>
       </Form>

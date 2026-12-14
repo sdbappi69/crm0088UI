@@ -82,7 +82,7 @@ export default function ClientsList() {
         scroll={{ x: 900 }}
         onRow={(c) => ({ onDoubleClick: () => navigate(`/clients/${c.id}`) })}
         locale={{
-          emptyText: filtered ? (
+          emptyText: list.isPending ? <span /> : filtered ? (
             <EmptyState compact title={`No ${t.lc.clients} match these filters`} onClear={() => setParams({}, { replace: true })} />
           ) : (
             <EmptyState compact art="folder" title={`No ${t.lc.clients} yet`} description={`Add your first ${t.lc.client} to start a profile, documents and ${t.lc.engagements}.`} action={newButton} />

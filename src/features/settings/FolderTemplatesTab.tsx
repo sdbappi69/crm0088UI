@@ -52,10 +52,10 @@ function Editor({ current, all, onSelect: setSelectedId }: { current: FolderTemp
 
   return (
     <div>
-      <Space wrap style={{ marginBottom: 12 }}>
+      <Space wrap className="app-mb-3">
         <Select
           aria-label="Folder template"
-          style={{ minWidth: 260 }}
+          className="app-minw-260"
           value={current.id}
           onChange={(id) => setSelectedId(id)}
           options={all.map((x) => ({ value: x.id, label: `${x.name}${x.isDefault ? ' (default)' : ''}` }))}
@@ -80,14 +80,14 @@ function Editor({ current, all, onSelect: setSelectedId }: { current: FolderTemp
         )}
       </Space>
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(260px, 1fr) minmax(260px, 1fr)', gap: 16 }} className="p-folder-editor">
-        <div className="p-card" style={{ padding: 12 }}>
-          <Space wrap style={{ marginBottom: 8 }}>
+        <div className="p-card app-p-3">
+          <Space wrap className="app-mb-2">
             <Input aria-label="Template name" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} style={{ width: 220 }} />
             <Select
               aria-label="Service type"
               allowClear
               placeholder="Any service"
-              style={{ width: 180 }}
+              className="app-w-180"
               value={draft.serviceTypeKey ?? undefined}
               onChange={(v) => setDraft({ ...draft, serviceTypeKey: v ?? null })}
               options={(st.data ?? []).map((s) => ({ value: s.key, label: s.name }))}
@@ -102,15 +102,15 @@ function Editor({ current, all, onSelect: setSelectedId }: { current: FolderTemp
             onSelect={(k) => setSel(k.length ? String(k[0]).split('-').map(Number) : null)}
             treeData={toData(tree)}
           />
-          <Space style={{ marginTop: 8 }}>
+          <Space className="app-mt-2">
             <Button size="small" icon={<PlusOutlined />} onClick={() => setNewName('')}>
               {sel ? 'Add subfolder' : 'Add top folder'}
             </Button>
           </Space>
         </div>
-        <div className="p-card" style={{ padding: 12 }}>
+        <div className="p-card app-p-3">
           {selected && sel ? (
-            <Space direction="vertical" style={{ width: '100%' }}>
+            <Space direction="vertical" className="app-w-full">
               <Typography.Text strong>Folder</Typography.Text>
               <Input aria-label="Folder name" value={selected.name} onChange={(e) => setTree(treeOps.set(tree, sel, { name: e.target.value }))} disabled={selected.name === '{year}'} />
               <Space>
@@ -132,7 +132,7 @@ function Editor({ current, all, onSelect: setSelectedId }: { current: FolderTemp
           )}
         </div>
       </div>
-      <Space style={{ marginTop: 12 }}>
+      <Space className="app-mt-3">
         <Button
           type="primary"
           disabled={!dirty}

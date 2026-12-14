@@ -109,7 +109,7 @@ export function PdfView({ data, pages = [0], clip, label, overlay, hideZoom }: P
           <Tooltip title="Zoom out">
             <Button size="small" icon={<ZoomOutOutlined />} aria-label="Zoom out" disabled={zoom <= ZOOMS[0]} onClick={() => setZoom((z) => ZOOMS[Math.max(0, ZOOMS.indexOf(z) - 1)])} />
           </Tooltip>
-          <Button size="small" onClick={() => setZoom(1)} aria-label="Fit width" icon={zoom === 1 ? <CompressOutlined /> : undefined} style={{ minWidth: 64 }}>
+          <Button size="small" onClick={() => setZoom(1)} aria-label="Fit width" icon={zoom === 1 ? <CompressOutlined /> : undefined} className="app-minw-64">
             {Math.round(zoom * 100)}%
           </Button>
           <Tooltip title="Zoom in">

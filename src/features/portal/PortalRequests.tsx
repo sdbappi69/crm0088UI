@@ -36,7 +36,7 @@ export default function PortalRequests() {
     <div className="p-portal-page">
       <h1 className="app-h1 p-portal-title">Requests</h1>
       {requests.isPending ? null : list.length === 0 ? <EmptyState compact title="Your firm has not asked for anything right now." /> : list.map((r) => (
-        <Card key={r.id} style={{ marginBottom: 16 }} title={<span className="p-truncate">{r.title}</span>} extra={r.status === 'COMPLETE' ? <StatusTag tone="success">Complete</StatusTag> : r.dueDate ? <Tag>Due {f.date(r.dueDate)}</Tag> : null}>
+        <Card key={r.id} className="app-mb-4" title={<span className="p-truncate">{r.title}</span>} extra={r.status === 'COMPLETE' ? <StatusTag tone="success">Complete</StatusTag> : r.dueDate ? <Tag>Due {f.date(r.dueDate)}</Tag> : null}>
           {r.instructions && <Typography.Paragraph className="app-pre">{r.instructions}</Typography.Paragraph>}
           <List
             dataSource={r.items}
@@ -44,17 +44,17 @@ export default function PortalRequests() {
               const canUpload = r.status !== 'COMPLETE' && i.status !== 'ACCEPTED'
               return (
                 <List.Item>
-                  <div style={{ width: '100%' }}>
+                  <div className="app-w-full">
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
                       <span><strong>{i.name}</strong>{!i.required && <Typography.Text type="secondary"> (optional)</Typography.Text>}</span>
                       <StatusTag kind="requestItem" status={i.status}>{ITEM_STATUS[i.status].label}</StatusTag>
                     </div>
                     {i.description && <Typography.Text type="secondary">{i.description}</Typography.Text>}
-                    {i.status === 'REJECTED' && i.rejectionReason && <Alert type="error" showIcon style={{ marginTop: 6 }} title="Please upload this again" description={i.rejectionReason} />}
+                    {i.status === 'REJECTED' && i.rejectionReason && <Alert type="error" showIcon className="app-mt-1" title="Please upload this again" description={i.rejectionReason} />}
                     {i.documentNames.length > 0 && <div className="app-small app-mt-1">Sent: {i.documentNames.join(', ')}</div>}
                     {canUpload && (
                       <Upload multiple showUploadList={false} disabled={!!busy} beforeUpload={(file, files) => { if (file === files[0]) void upload(r.id, i.id, files as File[]); return false }}>
-                        <Button size="small" icon={<UploadOutlined />} style={{ marginTop: 6 }} aria-label={`${i.status === 'PENDING' ? 'Upload' : 'Upload again'}: ${i.name}`}>{i.status === 'PENDING' ? 'Upload' : 'Upload again'}</Button>
+                        <Button size="small" icon={<UploadOutlined />} className="app-mt-1" aria-label={`${i.status === 'PENDING' ? 'Upload' : 'Upload again'}: ${i.name}`}>{i.status === 'PENDING' ? 'Upload' : 'Upload again'}</Button>
                       </Upload>
                     )}
                     {busy?.item === i.id && <Progress size="small" percent={Math.round(busy.p * 100)} />}

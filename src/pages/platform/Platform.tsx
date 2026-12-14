@@ -41,9 +41,9 @@ export default function Platform() {
 
   return (
     <div>
-      <PageHeader title="Firms" subtitle="You see firms, not their data. You can enter a firm only while it has granted support access; the session is read-only and recorded in the firm's audit log." />
-      <div className="p-card" style={{ padding: 16 }}>
-        <Input.Search allowClear placeholder="Search firms" aria-label="Search firms" style={{ maxWidth: 320, marginBottom: 12 }} onChange={(e) => setQ(e.target.value)} />
+      <PageHeader eyebrow="Platform" title="Firms" subtitle="You see firms, not their data. You can enter a firm only while it has granted support access; the session is read-only and recorded in the firm's audit log." />
+      <div className="p-card">
+        <Input.Search allowClear placeholder="Search firms" aria-label="Search firms" className="app-search app-mb-3" onChange={(e) => setQ(e.target.value)} />
         <Table<PlatformFirm>
           rowKey="id"
           loading={firms.isPending}

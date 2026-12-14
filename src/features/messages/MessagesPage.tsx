@@ -48,18 +48,19 @@ export default function MessagesPage() {
   return (
     <>
       <PageHeader
+        eyebrow="Client exchange"
         title="Messages"
         subtitle={`Secure conversations with ${t.lc.clients} and internal threads for the team.`}
         actions={<Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating(true)}>New conversation</Button>}
       />
       <div className={`p-messages${id ? ' p-messages-open' : ''}`}>
         <div className="p-card p-messages-list">
-          <Space direction="vertical" style={{ width: '100%' }} size={8}>
+          <Space direction="vertical" className="app-w-full" size={8}>
             <Input.Search allowClear defaultValue={query.q} placeholder="Search subjects and messages" aria-label="Search messages" onSearch={(v) => set('q', v || undefined)} />
             <Segmented block size="small" value={query.kind ?? 'ALL'} onChange={(v) => set('kind', v === 'ALL' ? undefined : String(v))} options={[{ value: 'ALL', label: 'All' }, { value: 'CLIENT', label: t.client }, { value: 'INTERNAL', label: 'Internal' }]} aria-label="Conversation kind" />
             <ClientPicker value={query.clientId} onChange={(v) => set('clientId', v)} style={{ width: '100%' }} placeholder={`Any ${t.lc.client}`} />
             <Space wrap>
-              <Select size="small" allowClear placeholder={t.year} style={{ width: 110 }} value={query.year} onChange={(v) => set('year', v ? String(v) : undefined)} options={years.map((y) => ({ value: y, label: y }))} aria-label={t.year} />
+              <Select size="small" allowClear placeholder={t.year} className="app-w-110" value={query.year} onChange={(v) => set('year', v ? String(v) : undefined)} options={years.map((y) => ({ value: y, label: y }))} aria-label={t.year} />
               <Space size={4}><Switch size="small" checked={!!query.unread} onChange={(v) => set('unread', v ? 'true' : undefined)} aria-label="Unread only" /><Typography.Text className="app-small">Unread only</Typography.Text></Space>
             </Space>
           </Space>
@@ -131,7 +132,7 @@ function Thread({ id, onBack }: { id: string; onBack: () => void }) {
       <div className="p-thread-head">
         <Button className="p-thread-back" size="small" onClick={onBack}>Back</Button>
         <div style={{ minWidth: 0, flex: 1 }}>
-          <Typography.Title level={5} style={{ margin: 0 }} className="p-truncate">{c.subject}</Typography.Title>
+          <Typography.Title level={5} className="app-m-0 p-truncate">{c.subject}</Typography.Title>
           <Space size={6} wrap>
             {c.kind === 'INTERNAL' ? <StatusTag tone="warning" icon={<LockOutlined />}>Internal</StatusTag> : <StatusTag tone="info">{t.client}</StatusTag>}
             {c.clientId && <Link to={`/clients/${c.clientId}`}>{c.clientName}</Link>}
@@ -142,7 +143,7 @@ function Thread({ id, onBack }: { id: string; onBack: () => void }) {
           <Tooltip title="Assigned staff member">
             <Select
               size="small"
-              style={{ width: 200 }}
+              className="app-w-200"
               suffixIcon={<UserSwitchOutlined />}
               value={c.assignedUserId ?? undefined}
               placeholder="Not assigned"
@@ -153,7 +154,7 @@ function Thread({ id, onBack }: { id: string; onBack: () => void }) {
           </Tooltip>
         )}
       </div>
-      {c.kind === 'INTERNAL' && <Alert type="warning" showIcon icon={<LockOutlined />} title={`Internal, never visible to the ${t.lc.client}`} style={{ marginBottom: 8 }} />}
+      {c.kind === 'INTERNAL' && <Alert type="warning" showIcon icon={<LockOutlined />} title={`Internal, never visible to the ${t.lc.client}`} className="app-mb-2" />}
       <div className="p-thread-body" aria-live="polite">
         {msgs.length === 0 && <EmptyState compact title="No messages yet" />}
         {msgs.map((m) => (
@@ -195,7 +196,7 @@ function Composer({ conv }: { conv: Conversation }) {
   return (
     <div className="p-composer">
       {docs.length > 0 && (
-        <Space wrap size={4} style={{ marginBottom: 6 }}>
+        <Space wrap size={4} className="app-mb-1">
           {docs.map((d) => <Tag key={d.id} closable onClose={() => setDocs(docs.filter((x) => x.id !== d.id))} icon={<PaperClipOutlined />}>{d.name}</Tag>)}
         </Space>
       )}

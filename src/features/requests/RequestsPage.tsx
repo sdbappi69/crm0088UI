@@ -71,7 +71,7 @@ function RequestsList() {
         rowClassName={() => 'p-clickable'}
         onRow={(r) => ({ onClick: () => navigate(`/requests/${r.id}`) })}
         locale={{
-          emptyText: query.q || query.status || query.clientId || query.overdue ? (
+          emptyText: list.isPending ? <span /> : query.q || query.status || query.clientId || query.overdue ? (
             <EmptyState compact title="No requests match these filters" onClear={() => setParams({}, { replace: true })} />
           ) : (
             <EmptyState compact art="inbox" title="No document requests yet" description={`Ask a ${t.lc.client} for the documents you need; their uploads land here.`} />
@@ -149,8 +149,8 @@ function RequestDetail({ id }: { id: string }) {
                     {i.description && <div>{i.description}</div>}
                     {i.rejectionReason && <Typography.Text type="danger">Rejected: {i.rejectionReason}</Typography.Text>}
                     {i.documentIds.length > 0 && (
-                      <div style={{ marginTop: 4 }}>
-                        {i.documentIds.map((d, n) => <Button key={d} size="small" icon={<FileOutlined />} style={{ marginInlineEnd: 4, marginTop: 4 }} onClick={() => setViewing(d)}>File {n + 1}</Button>)}
+                      <div className="app-mt-1">
+                        {i.documentIds.map((d, n) => <Button key={d} size="small" icon={<FileOutlined />} className="app-me-1 app-mt-1" onClick={() => setViewing(d)}>File {n + 1}</Button>)}
                         {i.receivedAt && <Typography.Text type="secondary" className="app-small">Received {f.dateTime(i.receivedAt)}</Typography.Text>}
                       </div>
                     )}

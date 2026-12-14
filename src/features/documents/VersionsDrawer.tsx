@@ -24,7 +24,7 @@ export function VersionsDrawer({ doc, onClose }: { doc: Doc; onClose: () => void
     <Drawer open onClose={onClose} title={`Versions of ${d.name}`} size={620}>
       {canUpload && (
         <Upload showUploadList={false} beforeUpload={(file) => { add.mutateAsync(file).catch((e) => showError(e)); return false }}>
-          <Button icon={<UploadOutlined />} loading={add.isPending} style={{ marginBottom: 12 }}>Upload a new version</Button>
+          <Button icon={<UploadOutlined />} loading={add.isPending} className="app-mb-3">Upload a new version</Button>
         </Upload>
       )}
       <Table<DocumentVersion>

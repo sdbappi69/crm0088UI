@@ -11,7 +11,7 @@ export function useWorkflowError() {
     (err: unknown) => {
       const c = workflowConflict(err)
       if (!c) return showError(err)
-      modal.warning({ title: 'That step is not possible right now', content: <><p style={{ marginTop: 0 }}>{c.message}</p><p style={{ marginBottom: 0 }}>{c.next}</p></> })
+      modal.warning({ title: 'That step is not possible right now', content: <><p className="app-mt-0">{c.message}</p><p className="app-mb-0">{c.next}</p></> })
     },
     [modal, showError],
   )

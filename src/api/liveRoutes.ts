@@ -84,6 +84,7 @@ const LIVE: [HttpMethod, string][] = [
 
   // Dashboard
   ['GET', '/dashboard/admin'], ['GET', '/dashboard/me'],
+  ['GET', '/dashboard/admin/insights'], ['GET', '/dashboard/me/insights'],
 
   // Audit, security, export, platform
   ['GET', '/audit'], ['GET', '/security/logins'],

@@ -4,6 +4,7 @@ import { enc, q } from '../../api/endpoints'
 import type {
   AdminDashboard,
   AdminDashboardQuery,
+  AdminInsights,
   Engagement,
   EngagementAction,
   EngagementActionBody,
@@ -11,6 +12,7 @@ import type {
   EngagementQuery,
   HistoryEntry,
   MyDashboard,
+  MyInsights,
   Page,
   Priority,
   Task,
@@ -75,6 +77,8 @@ export const tasksApi = {
 export const dashboardApi = {
   admin: (p: AdminDashboardQuery) => http.get<AdminDashboard>('/dashboard/admin', q(p)),
   me: () => http.get<MyDashboard>('/dashboard/me'),
+  adminInsights: (p: AdminDashboardQuery, weeks = 12) => http.get<AdminInsights>('/dashboard/admin/insights', q({ ...p, weeks })),
+  myInsights: (weeks = 8) => http.get<MyInsights>('/dashboard/me/insights', q({ weeks })),
 }
 
 export const engKeys = {
@@ -84,7 +88,13 @@ export const engKeys = {
   sub: (id: string, what: string) => ['engagements', 'one', id, what] as const,
 }
 export const taskKeys = { all: ['tasks'] as const, list: (p: object) => ['tasks', 'list', p] as const, one: (id: string) => ['tasks', 'one', id] as const }
-export const dashKeys = { all: ['dashboard'] as const, admin: (p: object) => ['dashboard', 'admin', p] as const, me: ['dashboard', 'me'] as const }
+export const dashKeys = {
+  all: ['dashboard'] as const,
+  admin: (p: object) => ['dashboard', 'admin', p] as const,
+  me: ['dashboard', 'me'] as const,
+  adminInsights: (p: object) => ['dashboard', 'admin-insights', p] as const,
+  myInsights: ['dashboard', 'me-insights'] as const,
+}
 /** Everything a workflow change can touch. */
 export const WORK_KEYS = [engKeys.all, taskKeys.all, dashKeys.all, ['requests'], ['clients']] as const
 
@@ -96,3 +106,10 @@ export const useTasks = (p: TaskQuery, enabled = true) => useQuery({ queryKey: t
 export const useTask = (id: string | undefined) => useQuery({ queryKey: taskKeys.one(id ?? ''), queryFn: () => tasksApi.get(id!), enabled: !!id, retry: false })
 export const useAdminDashboard = (p: AdminDashboardQuery, enabled = true) => useQuery({ queryKey: dashKeys.admin(p), queryFn: () => dashboardApi.admin(p), placeholderData: keepPreviousData, enabled, refetchInterval: 60_000 })
 export const useMyDashboard = () => useQuery({ queryKey: dashKeys.me, queryFn: dashboardApi.me, refetchInterval: 60_000 })
+/**
+ * Chart series, separate from the counts so the tiles paint first. They share the counts' filter state; aggregations
+ * cost more than counts, so they refresh every 5 minutes and count as fresh for a minute.
+ */
+const INSIGHTS = { placeholderData: keepPreviousData, staleTime: 60_000, refetchInterval: 300_000 } as const
+export const useAdminInsights = (p: AdminDashboardQuery, enabled = true) => useQuery({ queryKey: dashKeys.adminInsights(p), queryFn: () => dashboardApi.adminInsights(p), enabled, ...INSIGHTS })
+export const useMyInsights = () => useQuery({ queryKey: dashKeys.myInsights, queryFn: () => dashboardApi.myInsights(), ...INSIGHTS })

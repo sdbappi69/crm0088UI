@@ -1,7 +1,8 @@
 import { db, newId, nowIso, type Db } from '../db'
 import { accessibleClientIds, addDays, audit, bool, can, conflict, firm, firmId, invalid, notFound, notify, num, paged, requireAny, requirePerm, route, rule, scopedClient, sorted, str, today, user, userName, usersWithRoleId, type Ctx } from '../server'
 import { createEngagement, isOverdue, newItem, record, refreshClientStage, roleIdByKey, setEngagementState, stageTask, templateFor, uploadedAtOf } from '../domain'
-import { actionState, ALL_ACTIONS, ACTION_PERMISSION, nextTaskStatuses, REASON_REQUIRED, STATUS_LABEL } from '../../features/engagements/workflow'
+import { actionState, ALL_ACTIONS, ACTION_PERMISSION, nextTaskStatuses, REASON_REQUIRED, STATUS_LABEL, TASK_STATUSES } from '../../features/engagements/workflow'
+import { onTimeOf, perDay, perWeek, WEEKS, weekStartsFor, ZONE, zoneDate } from '../insights'
 import type { Engagement, EngagementAction, HistoryEntry, Task, TaskStatus } from '../../api/types'
 
 type EngRec = Db['engagements'][number]
@@ -365,15 +366,21 @@ route('GET', '/tasks/:id/history', ({ params }) => {
 
 /* ---------- dashboard (R13) ---------- */
 
-route('GET', '/dashboard/admin', ({ query }: Ctx) => {
-  requirePerm('DASHBOARD_ADMIN')
+/** Engagement statuses that count as open (not done). */
+const OPEN_ENG = (s: TaskStatus) => s !== 'COMPLETED' && s !== 'ARCHIVED'
+/** Task statuses that count as active (open and started): the overdue, deadline and workload rule. */
+const ACTIVE_TASK = (s: TaskStatus) => !['COMPLETED', 'ARCHIVED', 'NOT_STARTED'].includes(s)
+
+/**
+ * The firm dashboard filters, shared by the counts and the insights so both use the same semantics (the backend's
+ * DashboardFilters): client scope, then service type, year, status and employee on engagements; tasks follow their
+ * engagement (or the client filter when standalone) and the employee.
+ */
+function adminScope(query: Ctx['query']) {
   const fid = firmId()
   const d = db()
   const ids = accessibleClientIds()
   const inClient = (cid: string | null | undefined) => !!cid && ids.has(cid) && (!query.clientId || cid === query.clientId)
-  const from = str(query.from) || '0000'
-  const to = str(query.to) || '9999'
-  const inRange = (at: string | null | undefined) => !!at && at.slice(0, 10) >= from && at.slice(0, 10) <= to
   let engs = d.engagements.filter((e) => e.firmId === fid && inClient(e.clientId))
   if (query.serviceType) engs = engs.filter((e) => e.serviceTypeKey === query.serviceType)
   if (num(query.year)) engs = engs.filter((e) => e.year === num(query.year))
@@ -381,7 +388,17 @@ route('GET', '/dashboard/admin', ({ query }: Ctx) => {
   if (query.employeeId) engs = engs.filter((e) => e.assigneeUserId === query.employeeId)
   const engIds = new Set(engs.map((e) => e.id))
   const tasks = d.tasks.filter((t) => t.firmId === fid && (t.engagementId ? engIds.has(t.engagementId) : inClient(t.clientId) || (!t.clientId && !query.clientId)) && (!query.employeeId || t.assigneeUserId === query.employeeId))
-  const open = (s: TaskStatus) => !['COMPLETED', 'ARCHIVED', 'NOT_STARTED'].includes(s)
+  const overdue = tasks.filter((t) => isOverdue(t.dueDate, t.status) && ACTIVE_TASK(t.status))
+  return { fid, d, inClient, engs, tasks, overdue }
+}
+
+route('GET', '/dashboard/admin', ({ query }: Ctx) => {
+  requirePerm('DASHBOARD_ADMIN')
+  const { fid, d, inClient, engs, tasks, overdue } = adminScope(query)
+  const from = str(query.from) || '0000'
+  const to = str(query.to) || '9999'
+  const inRange = (at: string | null | undefined) => !!at && at.slice(0, 10) >= from && at.slice(0, 10) <= to
+  const open = ACTIVE_TASK
   const weekAgo = new Date(Date.now() - 7 * 86_400_000).toISOString()
   const in14 = addDays(today(), 14)
   const docs = d.documents.filter((x) => x.firmId === fid && inClient(x.clientId) && !x.deletedAt && uploadedAtOf(x) >= weekAgo)
@@ -393,7 +410,6 @@ route('GET', '/dashboard/admin', ({ query }: Ctx) => {
   })
   const sigs = d.signatures.filter((s) => s.firmId === fid && inClient(s.clientId) && (s.status === 'SENT' || s.status === 'PARTIALLY_SIGNED'))
   const review = engs.filter((e) => e.status === 'READY_FOR_REVIEW')
-  const overdue = tasks.filter((t) => isOverdue(t.dueDate, t.status) && open(t.status))
   const upcoming = engs.filter((e) => e.dueDate && e.dueDate >= today() && e.dueDate <= in14 && !['COMPLETED', 'ARCHIVED'].includes(e.status))
   const completed = engs.filter((e) => e.status === 'COMPLETED' && inRange(e.completedAt))
   const staff = d.users.filter((x) => x.firmId === fid && x.kind === 'STAFF' && x.status === 'ACTIVE' && (!query.employeeId || x.id === query.employeeId))
@@ -407,7 +423,7 @@ route('GET', '/dashboard/admin', ({ query }: Ctx) => {
   return {
     counts: {
       activeClients: d.clients.filter((c) => c.firmId === fid && inClient(c.id) && c.status === 'ACTIVE').length,
-      openEngagements: engs.filter((e) => !['COMPLETED', 'ARCHIVED'].includes(e.status)).length,
+      openEngagements: engs.filter((e) => OPEN_ENG(e.status)).length,
       newDocuments7d: docs.length,
       outstandingRequests: reqs.length,
       unreadClientMessages: unreadClient.length,
@@ -430,11 +446,19 @@ route('GET', '/dashboard/admin', ({ query }: Ctx) => {
   }
 })
 
-route('GET', '/dashboard/me', () => {
+/** "Mine" on the personal dashboard: assigned to me, or unassigned and assigned to one of my roles. */
+const isMine = (t: TaskRec, u: { id: string; roleIds: string[] }) => t.assigneeUserId === u.id || (!t.assigneeUserId && !!t.assigneeRoleId && u.roleIds.includes(t.assigneeRoleId))
+
+function myTasks() {
   const u = user()
   const d = db()
   const ids = accessibleClientIds()
-  const mine = d.tasks.filter((t) => t.firmId === u.firmId && (!t.clientId || ids.has(t.clientId)) && (t.assigneeUserId === u.id || (!t.assigneeUserId && t.assigneeRoleId && u.roleIds.includes(t.assigneeRoleId))) && !['COMPLETED', 'ARCHIVED', 'NOT_STARTED'].includes(t.status))
+  const all = d.tasks.filter((t) => t.firmId === u.firmId && (!t.clientId || ids.has(t.clientId)))
+  return { u, d, all, mine: all.filter((t) => isMine(t, u) && ACTIVE_TASK(t.status)) }
+}
+
+route('GET', '/dashboard/me', () => {
+  const { u, d, mine } = myTasks()
   const row = (t: TaskRec) => ({ id: t.id, title: t.title, subtitle: t.clientId ? d.clients.find((c) => c.id === t.clientId)?.displayName : null, at: t.dueDate, link: t.engagementId ? `/engagements/${t.engagementId}` : '/tasks' })
   const overdue = mine.filter((t) => isOverdue(t.dueDate, t.status))
   const reviews = mine.filter((t) => t.status === 'READY_FOR_REVIEW')
@@ -447,3 +471,69 @@ route('GET', '/dashboard/me', () => {
   }
 })
 
+/* ---------- dashboard insights (the chart series; docs/api/dashboard-insights.md) ---------- */
+
+/** Mock completion time of a task: its last update while COMPLETED or ARCHIVED (the backend stores completedAt). */
+const taskDoneAt = (t: TaskRec) => (t.status === 'COMPLETED' || t.status === 'ARCHIVED' ? t.updatedAt : null)
+/** Who uploaded the first version: the system, a client user or staff (the backend's Doc.source; null counts as STAFF). */
+function docSource(by: string | undefined): 'CLIENT' | 'STAFF' | 'SYSTEM' {
+  if (by === 'system') return 'SYSTEM'
+  return db().users.find((u) => u.id === by)?.kind === 'CLIENT' ? 'CLIENT' : 'STAFF'
+}
+
+function weeksParam(raw: unknown, fallback: number) {
+  if (raw === undefined || raw === null || raw === '') return fallback
+  const n = num(raw)
+  if (n === undefined || !Number.isInteger(n) || n < WEEKS.min || n > WEEKS.max) invalid([`weeks: must be a whole number from ${WEEKS.min} to ${WEEKS.max}`])
+  return n!
+}
+
+route('GET', '/dashboard/admin/insights', ({ query }: Ctx) => {
+  requirePerm('DASHBOARD_ADMIN')
+  const weeks = weeksParam(query.weeks, WEEKS.admin)
+  const { fid, d, inClient, engs, tasks, overdue } = adminScope(query)
+  const asOf = zoneDate(new Date())
+  const starts = weekStartsFor(asOf, weeks, str(query.from) || undefined, str(query.to) || undefined)
+  if (starts.length < 1 || starts.length > WEEKS.max) invalid([`from, to: the range must cover 1 to ${WEEKS.max} weeks`])
+  const open = engs.filter((e) => OPEN_ENG(e.status))
+  const docs = d.documents.filter((x) => x.firmId === fid && inClient(x.clientId) && !x.deletedAt)
+  const bySource = (src: 'CLIENT' | 'STAFF' | 'SYSTEM') => perWeek(starts, docs.filter((x) => docSource(x.versions[0]?.uploadedBy) === src), uploadedAtOf)
+  const catalog = d.serviceTypes.filter((st) => st.firmId === fid)
+  const serviceMix: { key: string | null; name: string; count: number }[] = catalog.map((st) => ({ key: st.key, name: st.name, count: open.filter((e) => e.serviceTypeKey === st.key).length }))
+  const noService = open.filter((e) => !catalog.some((st) => st.key === e.serviceTypeKey)).length
+  if (noService > 0) serviceMix.push({ key: null, name: 'No service', count: noService })
+  const clients = d.clients.filter((c) => c.firmId === fid && inClient(c.id))
+  const active = clients.filter((c) => c.status === 'ACTIVE')
+  return {
+    zone: ZONE,
+    asOf,
+    weekStarts: starts,
+    engagementsOpened: perWeek(starts, engs, (e) => e.startedAt),
+    engagementsCompleted: perWeek(starts, engs, (e) => e.completedAt),
+    tasksCompleted: perWeek(starts, tasks, taskDoneAt),
+    documentsBySource: { CLIENT: bySource('CLIENT'), STAFF: bySource('STAFF'), SYSTEM: bySource('SYSTEM') },
+    pipeline: TASK_STATUSES.filter(OPEN_ENG).map((status) => ({ status, count: open.filter((e) => e.status === status).length })),
+    serviceMix,
+    clients: { individual: active.filter((c) => c.type === 'INDIVIDUAL').length, business: active.filter((c) => c.type === 'BUSINESS').length, prospective: clients.filter((c) => c.status === 'PROSPECTIVE').length },
+    deadlines: perDay(asOf, 14, tasks.filter((t) => ACTIVE_TASK(t.status)), (t) => t.dueDate),
+    overdue: overdue.length,
+    onTime: onTimeOf(asOf, tasks, taskDoneAt, (t) => t.dueDate),
+  }
+})
+
+route('GET', '/dashboard/me/insights', ({ query }: Ctx) => {
+  const weeks = weeksParam(query.weeks, WEEKS.me)
+  const { u, all, mine } = myTasks()
+  const asOf = zoneDate(new Date())
+  const starts = weekStartsFor(asOf, weeks)
+  const doneByMe = all.filter((t) => t.assigneeUserId === u.id)
+  return {
+    zone: ZONE,
+    asOf,
+    weekStarts: starts,
+    completedByMe: perWeek(starts, doneByMe, taskDoneAt),
+    byStatus: TASK_STATUSES.filter(ACTIVE_TASK).map((status) => ({ status, count: mine.filter((t) => t.status === status).length })),
+    deadlines: perDay(asOf, 14, mine, (t) => t.dueDate),
+    onTime: onTimeOf(asOf, doneByMe, taskDoneAt, (t) => t.dueDate),
+  }
+}, 'staff')

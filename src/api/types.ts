@@ -981,6 +981,48 @@ export interface MyDashboard {
   counts: { openTasks: number; overdue: number; reviews: number; unreadMessages: number }
 }
 
+/**
+ * Dashboard insights (GET /dashboard/admin/insights and /dashboard/me/insights): aggregated series for the charts,
+ * per the backend contract docs/api/dashboard-insights.md. Week arrays are oldest first, zero-filled, one entry per
+ * week (Monday weeks in `zone`); `weekStarts` holds each week's Monday.
+ */
+export interface WeekSeries {
+  zone: string
+  asOf: ISODate
+  weekStarts: ISODate[]
+}
+export interface DayCount {
+  date: ISODate
+  count: number
+}
+/** Tasks completed in the last `windowDays` that had a due date: on time when completed on or before it. */
+export interface OnTime {
+  onTime: number
+  late: number
+  windowDays: number
+}
+export interface AdminInsights extends WeekSeries {
+  engagementsOpened: number[]
+  engagementsCompleted: number[]
+  tasksCompleted: number[]
+  documentsBySource: { CLIENT: number[]; STAFF: number[]; SYSTEM: number[] }
+  /** Open engagements per status, every open status in enum order (zeros included). */
+  pipeline: { status: TaskStatus; count: number }[]
+  /** Open engagements per service type, in catalog order; key null is "No service" (only when above zero). */
+  serviceMix: { key: string | null; name: string; count: number }[]
+  clients: { individual: number; business: number; prospective: number }
+  /** Open tasks due on each of the next 14 days, starting today in `zone`. */
+  deadlines: DayCount[]
+  overdue: number
+  onTime: OnTime
+}
+export interface MyInsights extends WeekSeries {
+  completedByMe: number[]
+  byStatus: { status: TaskStatus; count: number }[]
+  deadlines: DayCount[]
+  onTime: OnTime
+}
+
 /* ---------- Audit, security, export, platform ---------- */
 
 export interface AuditEvent {

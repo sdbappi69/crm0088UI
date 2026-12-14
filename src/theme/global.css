@@ -340,6 +340,22 @@ a.app-stat-featured:hover, button.app-stat-featured:hover { color: var(--app-whi
 .app-stat-featured:focus-visible { outline-color: var(--app-focus-on-dark); }
 html[data-theme='dark'] .app-stat-featured { border-color: var(--app-glass-border); }
 .app-stat-danger .app-stat-value { color: var(--app-tone-danger-fg); }
+/* Accent chips: a fixed chart slot per metric (tokens.ts chart.accentAlpha); attention tones win over accents. */
+.app-stat-accent-1 .app-stat-icon { background: var(--app-chart-accent-1-bg); color: var(--app-chart-accent-1-fg); }
+.app-stat-accent-2 .app-stat-icon { background: var(--app-chart-accent-2-bg); color: var(--app-chart-accent-2-fg); }
+.app-stat-accent-3 .app-stat-icon { background: var(--app-chart-accent-3-bg); color: var(--app-chart-accent-3-fg); }
+.app-stat-accent-4 .app-stat-icon { background: var(--app-chart-accent-4-bg); color: var(--app-chart-accent-4-fg); }
+.app-stat-accent-5 .app-stat-icon { background: var(--app-chart-accent-5-bg); color: var(--app-chart-accent-5-fg); }
+.app-stat-accent-6 .app-stat-icon { background: var(--app-chart-accent-6-bg); color: var(--app-chart-accent-6-fg); }
+.app-stat-danger .app-stat-icon { background: var(--app-tone-danger-bg); color: var(--app-tone-danger-fg); }
+.app-stat-warning .app-stat-icon { background: var(--app-tone-warning-bg); color: var(--app-tone-warning-fg); }
+/* The sparkline sits beside the number, on its baseline. */
+.app-stat { --app-stat-spark-featured: color-mix(in srgb, var(--app-white) 80%, transparent); }
+.app-stat-body { flex: 1; }
+.app-stat-value-row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--app-space-3); min-width: 0; }
+.app-stat-spark { line-height: 0; flex: none; margin-bottom: 6px; }
+.app-sparkline path { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (forced-colors: active) { .app-sparkline { forced-color-adjust: none; } }
 .app-stat-warning .app-stat-value { color: var(--app-tone-warning-fg); }
 
 /* StatusTag (an antd Tag restyled as a pill) */
@@ -566,11 +582,27 @@ body.p-assist-docked .p-app-content { margin-right: var(--p-assist-width); }
 .dash-row-chev { color: var(--app-text-3); font-size: 12px; }
 .dash-overdue { color: var(--app-tone-danger-fg); font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
 .dash-list .app-empty { padding-block: var(--app-space-6); }
-.dash-bar { display: flex; align-items: center; gap: var(--app-space-2); min-width: 140px; }
-.dash-bar-track { flex: 1; height: 8px; border-radius: var(--app-radius-pill); background: var(--app-brand-soft); overflow: hidden; }
-.dash-bar-fill { display: block; height: 100%; border-radius: var(--app-radius-pill); background: var(--app-brand); }
-.dash-bar-num { min-width: 2ch; text-align: end; font-weight: 600; font-variant-numeric: tabular-nums; }
-@media (max-width: 1100px) { .dash-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Charts: a 12 column grid with 24 px gaps; two columns on tablets, one on phones (dash-w = desktop span, dash-t = tablet span). */
+.dash-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--app-space-6); align-items: stretch; }
+.dash-w4 { grid-column: span 4; } .dash-w5 { grid-column: span 5; } .dash-w7 { grid-column: span 7; } .dash-w8 { grid-column: span 8; } .dash-w12 { grid-column: span 12; }
+.dash-ring-detail { margin: 0; color: var(--app-text-2); font-size: var(--app-type-small-size); line-height: var(--app-type-small-line); text-align: center; }
+.dash-ring-late { margin: 0; color: var(--app-tone-danger-fg); font-weight: 600; font-size: var(--app-type-small-size); line-height: var(--app-type-small-line); display: inline-flex; align-items: center; gap: 4px; }
+.dash-overdue-chip { line-height: 0; border-radius: var(--app-radius-pill); }
+.dash-overdue-chip .ant-tag { margin: 0; cursor: pointer; }
+.dash-chart-footer-link { align-self: center; font-size: var(--app-type-small-size); font-weight: 600; }
+.dash-lists { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+@media (min-width: 1280px) { .dash-tiles-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 1100px) {
+  .dash-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dash-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dash-t1 { grid-column: span 1; } .dash-t2 { grid-column: span 2; }
+  .dash-lists { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .dash-grid { grid-template-columns: minmax(0, 1fr); gap: var(--app-space-4); }
+  .dash-t1, .dash-t2 { grid-column: auto; }
+  .dash-grid .app-chart-card { padding: var(--app-space-4); }
+}
 @media (max-width: 575px) { .dash-tiles { grid-template-columns: 1fr; } .dash-lists { grid-template-columns: 1fr; } .dash-filters { justify-content: flex-start; } }
 
 /* ---------- Sign-in, password reset, sign-up (AuthLayout.tsx) ---------- */

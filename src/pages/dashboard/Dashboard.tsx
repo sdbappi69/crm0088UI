@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { DatePicker, InputNumber, Segmented, Select, Skeleton, Table } from 'antd'
+import { DatePicker, InputNumber, Segmented, Select, Skeleton } from 'antd'
 import {
   AuditOutlined,
   CalendarOutlined,
@@ -24,7 +24,7 @@ import { canOpenUrl } from '../../auth/routePermissions'
 import { useFmt } from '../../utils/format'
 import { useServiceTypes, useUsers } from '../../features/admin/api'
 import { ClientPicker } from '../../features/clients/ClientPicker'
-import { useAdminDashboard, useMyDashboard } from '../../features/engagements/api'
+import { useAdminDashboard, useAdminInsights, useMyDashboard, useMyInsights } from '../../features/engagements/api'
 import { STATUS_LABEL, TASK_STATUSES } from '../../features/engagements/workflow'
 import { useTerms } from '../../features/terms/useTerm'
 import { StatCard } from '../../components/ui/StatCard'
@@ -33,6 +33,8 @@ import { EmptyState } from '../../components/ui/EmptyState'
 import { UserAvatar } from '../../components/ui/UserAvatar'
 import type { AdminDashboard, AdminDashboardQuery, DashboardListRow, TaskStatus } from '../../api/types'
 import type { Tone } from '../../theme/tokens'
+import { ACCENT, docsPerWeek, sumOf } from './chartData'
+import { ClientsCard, DeadlinesCard, DocumentsCard, MyCompletedCard, MyStatusCard, OnTimeCard, PipelineCard, ServiceMixCard, ThroughputCard, WorkloadCard } from './DashboardCharts'
 
 /** R13: the firm dashboard for DASHBOARD_ADMIN, and everyone's own dashboard. */
 export default function Dashboard() {
@@ -154,17 +156,8 @@ function RowList({ title, rows, empty, kind, viewAll, loading }: { title: string
   )
 }
 
-/** Workload bar: the employee's open total against the busiest employee, with the number beside it. */
-function Bar({ value, max }: { value: number; max: number }) {
-  return (
-    <span className="dash-bar">
-      <span className="dash-bar-track" aria-hidden>
-        <span className="dash-bar-fill" style={{ width: `${max ? Math.round((value / max) * 100) : 0}%` }} />
-      </span>
-      <span className="dash-bar-num">{value}</span>
-    </span>
-  )
-}
+/** What a chart card needs from a query: skeleton on the first load, an error (only without data) and a retry. */
+const stateOf = (q: { isPending: boolean; isError: boolean; data?: unknown; refetch: () => unknown }) => ({ loading: q.isPending, error: q.isError && !q.data ? true : undefined, onRetry: () => void q.refetch() })
 
 function AdminView({ toggle }: { toggle: ReactNode }) {
   const t = useTerms()
@@ -172,12 +165,15 @@ function AdminView({ toggle }: { toggle: ReactNode }) {
   const services = useServiceTypes()
   const [q, setQ] = useState<AdminDashboardQuery>({})
   const d = useAdminDashboard(q)
+  const ins = useAdminInsights(q)
   const set = (patch: Partial<AdminDashboardQuery>) => setQ((p) => ({ ...p, ...patch }))
   const c: Partial<AdminDashboard['counts']> = d.data?.counts ?? {}
   const lists = d.data?.lists
-  const workload = d.data?.workload ?? []
-  const max = Math.max(0, ...workload.map((w) => w.total))
   const loading = d.isPending
+  const data = ins.data
+  const ranged = !!(q.from || q.to)
+  const catalog = useMemo(() => services.data?.map((s) => s.key), [services.data])
+  const insState = stateOf(ins)
   const filters = (
     <div className="dash-filters" role="group" aria-label="Dashboard filters">
       <Select allowClear showSearch={{ optionFilterProp: 'label' }} placeholder="Every employee" aria-label="Employee" className="dash-filter-employee" value={q.employeeId} onChange={(v) => set({ employeeId: v })} options={(users.data?.items ?? []).filter((u) => u.kind === 'STAFF').map((u) => ({ value: u.id, label: u.name }))} />
@@ -192,16 +188,26 @@ function AdminView({ toggle }: { toggle: ReactNode }) {
     <>
       <Greeting review={c.awaitingReview} overdue={c.overdueTasks} toggle={toggle} filters={filters} />
       <div className="dash-tiles" aria-busy={loading}>
-        <StatCard featured label={`Open ${t.lc.engagements}`} value={c.openEngagements ?? '-'} sub={c.upcomingDeadlines14d !== undefined ? `${plural(c.upcomingDeadlines14d, 'deadline')} in 14 days` : undefined} to="/engagements" icon={<ProjectOutlined />} loading={loading} />
-        <StatCard label={`Active ${t.lc.clients}`} value={c.activeClients ?? '-'} to="/clients?status=ACTIVE" icon={<TeamOutlined />} loading={loading} />
-        <StatCard label="Awaiting review" value={c.awaitingReview ?? '-'} to="/engagements?status=READY_FOR_REVIEW" icon={<AuditOutlined />} tone={c.awaitingReview ? 'warning' : undefined} loading={loading} />
-        <StatCard label="Overdue tasks" value={c.overdueTasks ?? '-'} to="/tasks" icon={<ExclamationCircleOutlined />} tone={c.overdueTasks ? 'danger' : undefined} loading={loading} />
-        <StatCard label="New documents (7 days)" value={c.newDocuments7d ?? '-'} to="/documents" icon={<FileAddOutlined />} loading={loading} />
-        <StatCard label="Outstanding requests" value={c.outstandingRequests ?? '-'} to="/requests" icon={<FileSearchOutlined />} loading={loading} />
-        <StatCard label={`Unread ${t.lc.client} messages`} value={c.unreadClientMessages ?? '-'} to="/messages?unread=true" icon={<MessageOutlined />} tone={c.unreadClientMessages ? 'warning' : undefined} loading={loading} />
-        <StatCard label="Pending signatures" value={c.pendingSignatures ?? '-'} to="/signatures" icon={<EditOutlined />} loading={loading} />
-        <StatCard label="Deadlines in 14 days" value={c.upcomingDeadlines14d ?? '-'} to="/engagements" icon={<CalendarOutlined />} loading={loading} />
-        <StatCard label="Completed" value={c.completedEngagements ?? '-'} to="/engagements?status=COMPLETED" icon={<CheckCircleOutlined />} loading={loading} />
+        <StatCard featured label={`Open ${t.lc.engagements}`} value={c.openEngagements ?? '-'} sub={c.upcomingDeadlines14d !== undefined ? `${plural(c.upcomingDeadlines14d, 'deadline')} in 14 days` : undefined} to="/engagements" icon={<ProjectOutlined />} trend={data?.engagementsOpened} loading={loading} />
+        <StatCard label={`Active ${t.lc.clients}`} value={c.activeClients ?? '-'} to="/clients?status=ACTIVE" icon={<TeamOutlined />} accent={ACCENT.activeClients} loading={loading} />
+        <StatCard label="Awaiting review" value={c.awaitingReview ?? '-'} to="/engagements?status=READY_FOR_REVIEW" icon={<AuditOutlined />} tone={c.awaitingReview ? 'warning' : undefined} accent={ACCENT.awaitingReview} loading={loading} />
+        <StatCard label="Overdue tasks" value={c.overdueTasks ?? '-'} to="/tasks" icon={<ExclamationCircleOutlined />} tone={c.overdueTasks ? 'danger' : undefined} accent={ACCENT.overdue} loading={loading} />
+        <StatCard label="New documents (7 days)" value={c.newDocuments7d ?? '-'} to="/documents" icon={<FileAddOutlined />} accent={ACCENT.newDocuments} trend={data && docsPerWeek(data.documentsBySource)} loading={loading} />
+        <StatCard label="Outstanding requests" value={c.outstandingRequests ?? '-'} to="/requests" icon={<FileSearchOutlined />} accent={ACCENT.outstandingRequests} loading={loading} />
+        <StatCard label={`Unread ${t.lc.client} messages`} value={c.unreadClientMessages ?? '-'} to="/messages?unread=true" icon={<MessageOutlined />} tone={c.unreadClientMessages ? 'warning' : undefined} accent={ACCENT.unreadMessages} loading={loading} />
+        <StatCard label="Pending signatures" value={c.pendingSignatures ?? '-'} to="/signatures" icon={<EditOutlined />} accent={ACCENT.pendingSignatures} loading={loading} />
+        <StatCard label="Deadlines in 14 days" value={c.upcomingDeadlines14d ?? '-'} to="/engagements" icon={<CalendarOutlined />} accent={ACCENT.deadlines} loading={loading} />
+        <StatCard label="Completed" value={c.completedEngagements ?? '-'} to="/engagements?status=COMPLETED" icon={<CheckCircleOutlined />} accent={ACCENT.completed} trend={data?.engagementsCompleted} loading={loading} />
+      </div>
+      <div className="dash-grid dash-section">
+        <ThroughputCard className="dash-w8 dash-t1" data={data} ranged={ranged} {...insState} />
+        <OnTimeCard className="dash-w4 dash-t1" onTime={data?.onTime} {...insState} />
+        <PipelineCard className="dash-w7 dash-t2" data={data} completed={c.completedEngagements ?? 0} {...insState} loading={ins.isPending || d.isPending} />
+        <ServiceMixCard className="dash-w5 dash-t1" data={data} catalog={catalog} {...insState} />
+        <DocumentsCard className="dash-w8 dash-t1" data={data} ranged={ranged} {...insState} />
+        <ClientsCard className="dash-w4 dash-t1" data={data} {...insState} />
+        <DeadlinesCard className="dash-w12 dash-t1" id="dash-deadlines" title="Deadlines, next 14 days" days={data?.deadlines} today={data?.asOf} overdue={data?.overdue} {...insState} />
+        <WorkloadCard className="dash-w12 dash-t2" workload={d.data?.workload} {...stateOf(d)} />
       </div>
       <div className="dash-lists dash-section">
         <RowList kind="review" title="Awaiting review" rows={lists?.awaitingReview} empty="Nothing waiting for review" viewAll="/engagements?status=READY_FOR_REVIEW" loading={loading} />
@@ -212,43 +218,33 @@ function AdminView({ toggle }: { toggle: ReactNode }) {
         <RowList kind="completed" title={`Completed ${t.lc.engagements}`} rows={lists?.completedEngagements} empty="Nothing completed in this range" viewAll="/engagements?status=COMPLETED" loading={loading} />
         <RowList kind="activity" title="Recent activity" rows={lists?.recentActivity} empty="No activity" viewAll="/settings?tab=audit" loading={loading} />
       </div>
-      <section className="app-surface dash-section" aria-labelledby="dash-workload">
-        <div className="app-section-head">
-          <h2 className="app-h3" id="dash-workload">Workload</h2>
-        </div>
-        <Table
-          size="middle"
-          rowKey="userId"
-          loading={loading}
-          pagination={false}
-          scroll={{ x: 640 }}
-          dataSource={workload}
-          columns={[
-            { title: 'Employee', render: (_, r) => <Link to={`/employees/${r.userId}`} className="app-cell-two"><UserAvatar id={r.userId} name={r.name} size="sm" /><span className="app-strong">{r.name}</span></Link> },
-            { title: 'Assigned', dataIndex: 'assigned', width: 100, align: 'right' },
-            { title: 'In progress', dataIndex: 'inProgress', width: 110, align: 'right' },
-            { title: 'Awaiting review', dataIndex: 'awaitingReview', width: 140, align: 'right' },
-            { title: 'Overdue', dataIndex: 'overdue', width: 100, align: 'right', render: (v: number) => (v ? <span className="dash-overdue"><ClockCircleOutlined aria-hidden /> {v}</span> : v) },
-            { title: 'Total open', dataIndex: 'total', width: 200, render: (v: number) => <Bar value={v} max={max} /> },
-          ]}
-        />
-      </section>
     </>
   )
 }
 
 function MyView({ toggle }: { toggle: ReactNode }) {
   const d = useMyDashboard()
+  const ins = useMyInsights()
   const c = d.data?.counts
   const loading = d.isPending
+  const data = ins.data
+  const insState = stateOf(ins)
+  const done = data ? sumOf(data.completedByMe) : undefined
   return (
     <>
       <Greeting review={c?.reviews} overdue={c?.overdue} toggle={toggle} />
-      <div className="dash-tiles">
+      <div className="dash-tiles dash-tiles-5">
         <StatCard featured label="My open tasks" value={c?.openTasks ?? '-'} to="/tasks" icon={<CheckSquareOutlined />} loading={loading} />
-        <StatCard label="Overdue" value={c?.overdue ?? '-'} to="/tasks" icon={<ExclamationCircleOutlined />} tone={c?.overdue ? 'danger' : undefined} loading={loading} />
-        <StatCard label="Reviews for me" value={c?.reviews ?? '-'} to="/tasks" icon={<AuditOutlined />} tone={c?.reviews ? 'warning' : undefined} loading={loading} />
-        <StatCard label="Unread messages" value={c?.unreadMessages ?? '-'} to="/messages?unread=true" icon={<MessageOutlined />} loading={loading} />
+        <StatCard label="Overdue" value={c?.overdue ?? '-'} to="/tasks" icon={<ExclamationCircleOutlined />} tone={c?.overdue ? 'danger' : undefined} accent={ACCENT.overdue} loading={loading} />
+        <StatCard label="Reviews for me" value={c?.reviews ?? '-'} to="/tasks" icon={<AuditOutlined />} tone={c?.reviews ? 'warning' : undefined} accent={ACCENT.reviews} loading={loading} />
+        <StatCard label="Unread messages" value={c?.unreadMessages ?? '-'} to="/messages?unread=true" icon={<MessageOutlined />} accent={ACCENT.unreadMessages} loading={loading} />
+        <StatCard label={`Completed (${data?.completedByMe.length ?? 8} weeks)`} value={done ?? '-'} icon={<CheckCircleOutlined />} accent={ACCENT.completed} trend={data?.completedByMe} loading={ins.isPending} />
+      </div>
+      <div className="dash-grid dash-section">
+        <MyStatusCard className="dash-w5 dash-t1" data={data} openTasks={c?.openTasks} {...insState} />
+        <MyCompletedCard className="dash-w7 dash-t1" data={data} {...insState} />
+        <DeadlinesCard className="dash-w8 dash-t1" id="dash-my-deadlines" title="Due in the next 14 days" days={data?.deadlines} today={data?.asOf} overdue={c?.overdue} {...insState} />
+        <OnTimeCard className="dash-w4 dash-t1" onTime={data?.onTime} {...insState} />
       </div>
       <div className="dash-lists">
         <RowList kind="task" title="My open tasks" rows={d.data?.openTasks} empty="Nothing open. Nice work." viewAll="/tasks" loading={loading} />

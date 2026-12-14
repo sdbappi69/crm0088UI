@@ -378,7 +378,10 @@ function advance(_d: Db, fid: string, e: ReturnType<typeof createEngagement>, to
   const stage = tpl.stages[target]
   setEngagementState(e, { stageKey: to, status, assigneeUserId: assignee?.id ?? null, assigneeRoleId: assignee ? null : roleIdByKey(fid, stage.defaultRoleKey) })
   if (status === 'COMPLETED' || status === 'ARCHIVED') {
-    stageTask(e.id, to)!.status = status
+    const last = stageTask(e.id, to)!
+    last.status = status
+    // Finished on the same day as the engagement, not at seed time.
+    last.updatedAt = ago(day)
     e.completedAt = ago(day)
   }
 }

@@ -1,4 +1,6 @@
 export type AuthProviderKind = 'mock' | 'entra'
+/** 'easyauth': Azure App Service Authentication (Microsoft Entra ID) guards the whole site, see src/auth/easyAuth.ts. */
+export type PlatformAuthKind = 'none' | 'easyauth'
 
 export const env = {
   /** When true, every API call is answered by src/mocks (no backend needed). */
@@ -22,6 +24,15 @@ export const env = {
   dashboardRefreshMs: Number(import.meta.env.VITE_DASHBOARD_REFRESH_MS) > 0 ? Number(import.meta.env.VITE_DASHBOARD_REFRESH_MS) : 60_000,
   apiBaseUrl: (import.meta.env.VITE_API_BASE_URL ?? '/api').replace(/\/$/, ''),
   authProvider: (import.meta.env.VITE_AUTH_PROVIDER === 'entra' ? 'entra' : 'mock') as AuthProviderKind,
+  /**
+   * VITE_PLATFORM_AUTH (default 'none'). 'easyauth' (the Azure demo): every visitor already signed in with Microsoft at
+   * App Service Authentication; an expired session sends the page to the Microsoft sign-in, and the user menu shows the
+   * Microsoft account and "Sign out of Microsoft". Mock sign-in may only be built for deployment with this on
+   * (src/config/deployGuard.ts).
+   */
+  platformAuth: (import.meta.env.VITE_PLATFORM_AUTH === 'easyauth' ? 'easyauth' : 'none') as PlatformAuthKind,
+  /** VITE_DEMO_BANNER (default false): the "Demo environment, fictional data" banner and the demo persona picker. */
+  demoBanner: import.meta.env.VITE_DEMO_BANNER === 'true',
   /** VITE_CONTACT_EMAIL: the "Contact us" address on /signup (self-signup is Phase 2). Empty hides the button. */
   contactEmail: (import.meta.env.VITE_CONTACT_EMAIL ?? '').trim(),
   /** The app version (package.json), shown on the sign-in page. */

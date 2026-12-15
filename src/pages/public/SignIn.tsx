@@ -8,6 +8,14 @@ import { DEMO_USER, DEMO_USERS } from '../../mocks/demoUsers'
 import { useAvailable } from '../../config/availability'
 import { brand } from '../../config/brand'
 import { StatusTag } from '../../components/ui/StatusTag'
+import { env } from '../../config/env'
+import { DEMO_PERSONAS } from '../../config/demoPersonas'
+import { useMicrosoftAccount } from '../../auth/microsoftAccount'
+
+/** The persona picker: the API's demo personas in the Azure demo, otherwise the mock API's users. */
+const PERSONAS = env.demoBanner ? DEMO_PERSONAS : DEMO_USERS
+const DEFAULT_EMAIL = env.demoBanner ? DEMO_PERSONAS[0].email : DEMO_USER.email
+const easyAuth = env.platformAuth === 'easyauth'
 
 interface Values {
   email: string
@@ -17,6 +25,7 @@ interface Values {
 
 export default function SignIn() {
   const { signIn, adapter } = useAuth()
+  const microsoftAccount = useMicrosoftAccount()
   const navigate = useNavigate()
   const location = useLocation()
   const [loading, setLoading] = useState(false)
@@ -53,6 +62,11 @@ export default function SignIn() {
       <span className="app-eyebrow">Welcome back</span>
       <h1 className="app-h1">Sign in</h1>
       <Typography.Paragraph type="secondary" className="p-signin-lede">Welcome to {brand.name}.</Typography.Paragraph>
+      {easyAuth && microsoftAccount && (
+        <Typography.Paragraph type="secondary" className="app-small">
+          Signed in with Microsoft as {microsoftAccount}. Pick a demo persona to continue.
+        </Typography.Paragraph>
+      )}
       {idleMinutes && <Alert type="warning" showIcon className="app-mb-4" title={`You were signed out after ${idleMinutes} minutes without activity.`} />}
       {error && <Alert type="error" showIcon role="alert" className="app-mb-4" title={error} />}
 
@@ -63,16 +77,16 @@ export default function SignIn() {
       ) : (
         <>
           <div className="p-auth-demo-as">
-            <Typography.Text type="secondary" className="app-small">Demo as</Typography.Text>
+            <Typography.Text type="secondary" className="app-small">{env.demoBanner ? 'Demo personas' : 'Demo as'}</Typography.Text>
             <Select
               aria-label="Demo role"
               className="app-grow"
-              defaultValue={DEMO_USER.email}
+              defaultValue={DEFAULT_EMAIL}
               onChange={(email: string) => form.setFieldValue('email', email)}
-              options={DEMO_USERS.map((u) => ({ value: u.email, label: `${u.label}: ${u.name}` }))}
+              options={PERSONAS.map((u) => ({ value: u.email, label: `${u.label}: ${u.name}` }))}
             />
           </div>
-          <Form form={form} layout="vertical" requiredMark={false} onFinish={submit} initialValues={{ email: DEMO_USER.email, remember: true }}>
+          <Form form={form} layout="vertical" requiredMark={false} onFinish={submit} initialValues={{ email: DEFAULT_EMAIL, remember: true }}>
             <Form.Item name="email" label="Email" rules={[{ required: true, type: 'email', message: 'Enter a valid email' }]}>
               {/* The first field of the page: focused so the keyboard can start right away. */}
               <Input size="large" prefix={<MailOutlined className="p-muted" />} autoComplete="username" autoFocus onKeyDown={watchCaps} onKeyUp={watchCaps} />
@@ -97,14 +111,19 @@ export default function SignIn() {
               Sign in
             </Button>
           </Form>
-          <Divider plain className="p-signin-or">
-            <span className="p-muted app-small">or</span>
-          </Divider>
-          {/* Microsoft Entra ID sign-in comes at go-live (VITE_AUTH_PROVIDER=entra). */}
-          <Button size="large" block disabled icon={<WindowsFilled />} className="p-signin-ms">
-            Continue with Microsoft
-            <StatusTag tone="neutral">Coming soon</StatusTag>
-          </Button>
+          {/* Behind Easy Auth the visitor already signed in with Microsoft, so the placeholder button would only confuse. */}
+          {!easyAuth && (
+            <>
+              <Divider plain className="p-signin-or">
+                <span className="p-muted app-small">or</span>
+              </Divider>
+              {/* Microsoft Entra ID sign-in comes at go-live (VITE_AUTH_PROVIDER=entra). */}
+              <Button size="large" block disabled icon={<WindowsFilled />} className="p-signin-ms">
+                Continue with Microsoft
+                <StatusTag tone="neutral">Coming soon</StatusTag>
+              </Button>
+            </>
+          )}
         </>
       )}
 
@@ -113,7 +132,11 @@ export default function SignIn() {
         <Link to="/signup">Create your firm account</Link>
       </div>
       <p className="p-auth-note">
-        {adapter.interaction === 'redirect' ? '' : 'This is development sign-in: any email works and nothing is checked against a directory. '}
+        {adapter.interaction === 'redirect'
+          ? ''
+          : easyAuth
+            ? 'Demo sign-in: you signed in with Microsoft to reach this page; the persona only picks which demo role you see. '
+            : 'This is development sign-in: any email works and nothing is checked against a directory. '}
         Accounts are created by your firm. Clients join through the invitation link in their email.
       </p>
     </div>

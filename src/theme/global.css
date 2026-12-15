@@ -1067,3 +1067,21 @@ html[data-theme='dark'] .eng-card { border-color: var(--app-hairline); }
 
 /* WCAG 2.2 target size: the show/hide control of password and SSN fields gets a 24 px target. */
 .ant-input-affix-wrapper .ant-input-password-icon { display: inline-grid; place-items: center; min-width: 24px; min-height: 24px; margin-inline-end: -4px; }
+
+/* Demo environment banner (VITE_DEMO_BANNER, src/components/DemoBanner.tsx): slim, non-dismissible, theme tokens only. */
+.p-demo-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--app-space-2);
+  padding: var(--app-space-1) var(--app-space-4);
+  font-size: var(--app-type-small-size);
+  line-height: var(--app-type-small-line);
+  font-weight: 600;
+  text-align: center;
+  color: var(--app-tone-warning-fg);
+  background: var(--app-tone-warning-bg);
+  border-bottom: 1px solid var(--app-tone-warning-fg);
+}
+.p-demo-banner-icon { flex: none; }
+.p-auth-main > .p-demo-banner { align-self: stretch; border-radius: var(--app-radius-sm); border: 1px solid var(--app-tone-warning-fg); }

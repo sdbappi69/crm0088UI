@@ -6,13 +6,18 @@ import { AppLogo } from '../components/ui/AppLogo'
 import { ThemeSwitcher } from '../components/ThemeSwitcher'
 import { useAuth } from '../auth/AuthProvider'
 import { IdleTimeout } from '../features/session/IdleTimeout'
+import { DemoBanner } from '../components/DemoBanner'
+import { signOutOfMicrosoft, useMicrosoftAccount } from '../auth/microsoftAccount'
+import { env } from '../config/env'
 
 /** The platform administrator's shell (R14.9): no firm data, only the firm list. */
 export default function PlatformLayout() {
   const { me, signOut } = useAuth()
+  const microsoftAccount = useMicrosoftAccount()
   const navigate = useNavigate()
   return (
     <Layout className="app-shell">
+      <DemoBanner />
       <Layout.Header className="p-portal-header">
         <AppLogo size="sm" />
         <span className="app-eyebrow">Platform</span>
@@ -29,6 +34,11 @@ export default function PlatformLayout() {
           >
             Sign out
           </Button>
+          {env.platformAuth === 'easyauth' && (
+            <Button danger title={microsoftAccount ? `Signed in with Microsoft as ${microsoftAccount}` : undefined} onClick={() => signOutOfMicrosoft(signOut)}>
+              Sign out of Microsoft
+            </Button>
+          )}
         </div>
       </Layout.Header>
       <Layout.Content className="p-app-content">

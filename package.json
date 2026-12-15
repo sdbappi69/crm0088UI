@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:azure-demo": "tsc -b && vite build --mode azure-demo",
+    "build:mock-demo": "tsc -b && vite build --mode mock-demo",
     "typecheck": "tsc -b",
     "lint": "oxlint && npm run lint:colors",
     "lint:colors": "node scripts/check-raw-colors.mjs",

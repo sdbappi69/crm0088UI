@@ -3,6 +3,8 @@ import { Outlet, useLocation, useNavigate } from 'react-router'
 import { Button, Dropdown, Grid, Layout, Menu, Result, Select, Skeleton } from 'antd'
 import { CheckSquareOutlined, EditOutlined, FolderOpenOutlined, HomeOutlined, LogoutOutlined, MessageOutlined, UserOutlined } from '@ant-design/icons'
 import { useAuth } from '../auth/AuthProvider'
+import { DemoBanner } from '../components/DemoBanner'
+import { MS_SIGNOUT_KEY, microsoftMenuItems, signOutOfMicrosoft, useMicrosoftAccount } from '../auth/microsoftAccount'
 import { ThemeSwitcher } from '../components/ThemeSwitcher'
 import { AppLogo } from '../components/ui/AppLogo'
 import { UserAvatar } from '../components/ui/UserAvatar'
@@ -55,6 +57,7 @@ function ProfileSwitcher() {
 
 function PortalShell() {
   const { me, signOut } = useAuth()
+  const microsoftAccount = useMicrosoftAccount()
   const { active } = usePortalProfile()
   const navigate = useNavigate()
   const location = useLocation()
@@ -65,6 +68,7 @@ function PortalShell() {
 
   return (
     <Layout className="p-portal app-shell">
+      <DemoBanner />
       <Header className="p-portal-header">
         <button type="button" className="p-portal-home" onClick={() => navigate('/portal')}>
           <AppLogo name={firm?.name} logoUrl={firm?.branding.logoUrl ?? undefined} size="sm" showName={!mobile} />
@@ -94,10 +98,12 @@ function PortalShell() {
                 { type: 'divider' },
                 { key: 'profile', icon: <UserOutlined />, label: 'Profile' },
                 { key: 'signout', icon: <LogoutOutlined />, label: 'Sign out', danger: true },
+                ...microsoftMenuItems(microsoftAccount),
               ],
               onClick: async ({ key: k }) => {
                 if (k === 'profile') navigate('/portal/profile')
-                else {
+                else if (k === MS_SIGNOUT_KEY) await signOutOfMicrosoft(signOut)
+                else if (k === 'signout') {
                   await signOut()
                   navigate('/signin')
                 }

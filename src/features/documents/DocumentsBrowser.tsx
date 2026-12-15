@@ -1,5 +1,5 @@
 import { lazy, Suspense, useMemo, useState } from 'react'
-import { App, Button, Dropdown, Empty, Form, Input, Modal, Popconfirm, Select, Space, Switch, Table, Tag, Tooltip, Tree, TreeSelect, Typography } from 'antd'
+import { App, Button, Dropdown, Form, Input, Modal, Popconfirm, Select, Space, Switch, Table, Tag, Tooltip, Tree, TreeSelect, Typography } from 'antd'
 import { CloudDownloadOutlined, DeleteOutlined, EyeOutlined, FileOutlined, FolderAddOutlined, FolderOutlined, LockOutlined, MoreOutlined, RestOutlined, UploadOutlined, WarningOutlined } from '@ant-design/icons'
 import type { DataNode } from 'antd/es/tree'
 import { useCan } from '../../auth/permissions'
@@ -14,10 +14,13 @@ import { buildTree, formatBytes, type FolderNode } from './folders'
 import { UploadDialog } from './UploadDialog'
 import { VersionsDrawer } from './VersionsDrawer'
 import type { Doc, Folder, ScanStatus, Visibility } from '../../api/types'
+import { StatusTag } from '../../components/ui/StatusTag'
+import { EmptyState } from '../../components/ui/EmptyState'
+import { SearchInput } from '../../components/ui/SearchInput'
 
 const Viewer = lazy(() => import('./viewer/DocumentViewer'))
 
-const SCAN: Record<ScanStatus, { color: string; label: string }> = { CLEAN: { color: 'green', label: 'Clean' }, PENDING: { color: 'blue', label: 'Scanning' }, INFECTED: { color: 'red', label: 'Blocked' }, ERROR: { color: 'orange', label: 'Scan failed' } }
+const SCAN: Record<ScanStatus, { label: string }> = { CLEAN: { label: 'Clean' }, PENDING: { label: 'Scanning' }, INFECTED: { label: 'Blocked' }, ERROR: { label: 'Scan failed' } }
 
 function treeData(nodes: FolderNode[], yearLabel: string): DataNode[] {
   return nodes.map((n) => ({
@@ -26,8 +29,8 @@ function treeData(nodes: FolderNode[], yearLabel: string): DataNode[] {
     title: (
       <span>
         {n.kind === 'YEAR' && !n.parentId ? `${yearLabel} ${n.name}` : n.name}
-        {n.visibility === 'INTERNAL' && <Tag color="orange" style={{ marginInlineStart: 6, fontSize: 11 }}>Internal</Tag>}
-        {n.allowedRoleIds.length > 0 && <Tag style={{ marginInlineStart: 4, fontSize: 11 }}>Restricted</Tag>}
+        {n.visibility === 'INTERNAL' && <StatusTag tone="warning">Internal</StatusTag>}
+        {n.allowedRoleIds.length > 0 && <Tag className="app-ms-1 app-xsmall">Restricted</Tag>}
       </span>
     ),
     children: treeData(n.children, yearLabel),
@@ -119,7 +122,7 @@ export default function DocumentsBrowser({ clientId }: { clientId: string }) {
           </Button>
         )}
         {storage.data && (
-          <Typography.Paragraph type="secondary" style={{ fontSize: 12, marginTop: 12, marginBottom: 0 }} data-testid="storage-usage">
+          <Typography.Paragraph type="secondary" className="app-small app-mt-3 app-mb-0" data-testid="storage-usage">
             {storage.data.documentCount} files, {formatBytes(storage.data.totalBytes)}
           </Typography.Paragraph>
         )}
@@ -127,7 +130,7 @@ export default function DocumentsBrowser({ clientId }: { clientId: string }) {
       <div className="p-docs-main p-card">
         <Space wrap style={{ marginBottom: 12, width: '100%', justifyContent: 'space-between' }}>
           <Space wrap>
-            <Input.Search allowClear placeholder="Search names and tags" aria-label="Search documents" style={{ width: 240 }} onSearch={setQ} disabled={bin} />
+            <SearchInput placeholder="Search names and tags" aria-label="Search documents" className="app-w-260" onSearch={(v) => setQ(v ?? '')} disabled={bin} />
             {selected.length > 0 && canDownload && !bin && (
               <Button
                 icon={<CloudDownloadOutlined />}
@@ -160,7 +163,7 @@ export default function DocumentsBrowser({ clientId }: { clientId: string }) {
           pagination={rows.length > 50 ? { pageSize: 50 } : false}
           scroll={{ x: 820 }}
           rowSelection={!bin && canDownload ? { selectedRowKeys: selected, onChange: (k) => setSelected(k as string[]) } : undefined}
-          locale={{ emptyText: <Empty description={bin ? 'The recycle bin is empty.' : current ? 'No files in this folder.' : 'No files yet.'} /> }}
+          locale={{ emptyText: <EmptyState compact title={bin ? 'The recycle bin is empty.' : current ? 'No files in this folder.' : 'No files yet.'} /> }}
           columns={[
             {
               title: 'Name',
@@ -168,10 +171,10 @@ export default function DocumentsBrowser({ clientId }: { clientId: string }) {
                 const scan = d.versions.find((v) => v.version === d.currentVersion)?.scanStatus ?? 'CLEAN'
                 return (
                   <Space size={6}>
-                    {d.visibility === 'INTERNAL' ? <Tooltip title="Internal: clients never see it"><LockOutlined style={{ color: 'var(--p-warning, #d97706)' }} /></Tooltip> : <FileOutlined />}
+                    {d.visibility === 'INTERNAL' ? <Tooltip title="Internal: clients never see it"><LockOutlined className="p-internal-icon" /></Tooltip> : <FileOutlined />}
                     <Button type="link" style={{ padding: 0, height: 'auto', whiteSpace: 'normal', textAlign: 'left' }} onClick={() => setViewing(d.id)} disabled={bin}>{d.name}</Button>
-                    {scan !== 'CLEAN' && <Tag color={SCAN[scan].color} icon={<WarningOutlined />}>{SCAN[scan].label}</Tag>}
-                    {d.releasedToClient && <Tag color="green">Released</Tag>}
+                    {scan !== 'CLEAN' && <StatusTag kind="scan" status={scan} icon={<WarningOutlined />}>{SCAN[scan].label}</StatusTag>}
+                    {d.releasedToClient && <StatusTag tone="success">Released</StatusTag>}
                     {d.duplicateOfId && <Tooltip title="Same content as another file of this client"><Tag>Copy</Tag></Tooltip>}
                   </Space>
                 )
@@ -183,7 +186,7 @@ export default function DocumentsBrowser({ clientId }: { clientId: string }) {
               ? [{ title: 'Deleted', dataIndex: 'deletedAt', width: 170, render: (v: string) => f.dateTime(v) }]
               : [
                   { title: 'Uploaded', width: 190, render: (_: unknown, d: Doc) => { const v = d.versions.find((x) => x.version === d.currentVersion) ?? d.versions[0]; return <span>{f.date(v.uploadedAt)} <span className="p-muted">{v.uploadedByName}</span></span> } },
-                  { title: 'Ver.', dataIndex: 'currentVersion', width: 60, render: (v: number) => <Button type="link" size="small" style={{ padding: 0 }} onClick={() => setVersions(rows.find((r) => r.currentVersion === v) ?? null)}>v{v}</Button> },
+                  { title: 'Ver.', dataIndex: 'currentVersion', width: 60, render: (v: number) => <Button type="link" size="small" className="app-p-0" onClick={() => setVersions(rows.find((r) => r.currentVersion === v) ?? null)}>v{v}</Button> },
                 ]),
             {
               title: '',
@@ -328,8 +331,8 @@ function FolderDialog({ mode, clientId, folder, tree, folders, onClose }: { mode
       >
         {mode === 'copy' ? (
           <Space>
-            <Form.Item name="fromYear" label="From" rules={[{ required: true }]}><Select style={{ width: 120 }} options={years.map((y) => ({ value: y, label: y }))} /></Form.Item>
-            <Form.Item name="toYear" label="To" rules={[{ required: true }]}><Select style={{ width: 120 }} options={[0, 1, 2].map((i) => (years[0] ?? thisYear) + i).concat(years).filter((y, i, a) => a.indexOf(y) === i).map((y) => ({ value: y, label: y }))} /></Form.Item>
+            <Form.Item name="fromYear" label="From" rules={[{ required: true }]}><Select className="app-w-120" options={years.map((y) => ({ value: y, label: y }))} /></Form.Item>
+            <Form.Item name="toYear" label="To" rules={[{ required: true }]}><Select className="app-w-120" options={[0, 1, 2].map((i) => (years[0] ?? thisYear) + i).concat(years).filter((y, i, a) => a.indexOf(y) === i).map((y) => ({ value: y, label: y }))} /></Form.Item>
           </Space>
         ) : (
           <>

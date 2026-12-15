@@ -25,20 +25,6 @@ export const STATUS_LABEL: Record<TaskStatus, string> = {
   ARCHIVED: 'Archived',
 }
 
-export const STATUS_COLOR: Record<TaskStatus, string> = {
-  NOT_STARTED: 'default',
-  ASSIGNED: 'blue',
-  IN_PROGRESS: 'processing',
-  WAITING_FOR_CLIENT: 'gold',
-  ON_HOLD: 'orange',
-  READY_FOR_REVIEW: 'purple',
-  RETURNED_FOR_CORRECTION: 'red',
-  APPROVED: 'cyan',
-  READY_FOR_FINALIZATION: 'geekblue',
-  COMPLETED: 'green',
-  ARCHIVED: 'default',
-}
-
 export const CLIENT_STAGE_LABEL: Record<ClientStage, string> = {
   RECEIVED: 'Received',
   IN_PROGRESS: 'In progress',
@@ -200,3 +186,30 @@ export function clientStageOf(status: TaskStatus, stageClientStage: ClientStage 
   if (status === 'WAITING_FOR_CLIENT') return 'WAITING_ON_YOU'
   return stageClientStage ?? 'IN_PROGRESS'
 }
+
+/* ---------- workflow phases (dashboard charts) ---------- */
+
+export type Phase = 'INTAKE' | 'PREPARING' | 'WAITING' | 'REVIEW' | 'FINALIZING' | 'COMPLETED'
+
+/**
+ * The open statuses grouped into the phases of the work, in workflow order, plus the finished phase. A phase's index
+ * is its chart color (ordinal step in the pipeline, categorical slot in the status mix), so a status keeps one color
+ * in every view. `waiting` labels take the firm's word for client.
+ */
+export const PHASES: { key: Phase; label: (client: string) => string; statuses: TaskStatus[] }[] = [
+  { key: 'INTAKE', label: () => 'Intake', statuses: ['NOT_STARTED', 'ASSIGNED'] },
+  { key: 'PREPARING', label: () => 'Preparing', statuses: ['IN_PROGRESS', 'RETURNED_FOR_CORRECTION'] },
+  { key: 'WAITING', label: (client) => `Waiting on ${client}`, statuses: ['WAITING_FOR_CLIENT', 'ON_HOLD'] },
+  { key: 'REVIEW', label: () => 'Review', statuses: ['READY_FOR_REVIEW', 'APPROVED'] },
+  { key: 'FINALIZING', label: () => 'Finalizing', statuses: ['READY_FOR_FINALIZATION'] },
+  { key: 'COMPLETED', label: () => 'Completed (range)', statuses: ['COMPLETED'] },
+]
+
+/** The phase of a status (ARCHIVED counts as completed). */
+export function phaseOf(status: TaskStatus): Phase {
+  if (status === 'ARCHIVED') return 'COMPLETED'
+  return PHASES.find((p) => p.statuses.includes(status))!.key
+}
+
+/** 1-based index of the phase: its ordinal step and categorical slot. */
+export const phaseIndex = (phase: Phase) => PHASES.findIndex((p) => p.key === phase) + 1

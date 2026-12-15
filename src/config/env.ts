@@ -22,6 +22,10 @@ export const env = {
   dashboardRefreshMs: Number(import.meta.env.VITE_DASHBOARD_REFRESH_MS) > 0 ? Number(import.meta.env.VITE_DASHBOARD_REFRESH_MS) : 60_000,
   apiBaseUrl: (import.meta.env.VITE_API_BASE_URL ?? '/api').replace(/\/$/, ''),
   authProvider: (import.meta.env.VITE_AUTH_PROVIDER === 'entra' ? 'entra' : 'mock') as AuthProviderKind,
+  /** VITE_CONTACT_EMAIL: the "Contact us" address on /signup (self-signup is Phase 2). Empty hides the button. */
+  contactEmail: (import.meta.env.VITE_CONTACT_EMAIL ?? '').trim(),
+  /** The app version (package.json), shown on the sign-in page. */
+  version: typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev',
   entra: {
     clientId: import.meta.env.VITE_ENTRA_CLIENT_ID ?? '',
     authority: import.meta.env.VITE_ENTRA_AUTHORITY ?? '',

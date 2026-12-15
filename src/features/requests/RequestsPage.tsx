@@ -1,8 +1,11 @@
 import { lazy, Suspense, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
-import { App, Button, Descriptions, Empty, Input, List, Modal, Popconfirm, Progress, Result, Select, Space, Switch, Table, Tag, Typography } from 'antd'
-import { BellOutlined, CheckOutlined, CloseOutlined, FileOutlined, PlusOutlined } from '@ant-design/icons'
-import { PageHeader } from '../../components/PageHeader'
+import { App, Button, Descriptions, Input, List, Modal, Popconfirm, Progress, Result, Select, Space, Switch, Table, Tag, Typography } from 'antd'
+import { BellOutlined, CheckOutlined, CloseOutlined, FileOutlined, FileSearchOutlined, PlusOutlined } from '@ant-design/icons'
+import { PageHeader } from '../../components/ui/PageHeader'
+import { FilterBar } from '../../components/ui/FilterBar'
+import { EmptyState } from '../../components/ui/EmptyState'
+import { DueDate } from '../../components/ui/DueDate'
 import { useCan } from '../../auth/permissions'
 import { useApiError } from '../../api/errors'
 import { useMut } from '../../api/useMut'
@@ -12,6 +15,8 @@ import { useTerms } from '../terms/useTerm'
 import { ITEM_STATUS, REQUEST_STATUS, reqKeys, requestsApi, useRequest, useRequests, type RequestQuery } from './api'
 import { RequestForm } from './RequestForm'
 import type { DocumentRequest, RequestItem, RequestStatus } from '../../api/types'
+import { StatusTag } from '../../components/ui/StatusTag'
+import { SearchInput } from '../../components/ui/SearchInput'
 
 const Viewer = lazy(() => import('../documents/viewer/DocumentViewer'))
 
@@ -49,30 +54,38 @@ function RequestsList() {
   }
   return (
     <>
-      <PageHeader title="Document Requests" subtitle={`Ask ${t.lc.clients} for documents and track what came in.`} actions={canManage && <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating(true)}>New request</Button>} />
-      <div className="p-card">
-        <Space wrap style={{ marginBottom: 12 }}>
-          <Input.Search allowClear defaultValue={query.q} placeholder={`Title or ${t.lc.client}`} aria-label="Search requests" onSearch={(v) => set('q', v || undefined)} style={{ width: 240 }} />
-          <Select allowClear placeholder="Any status" aria-label="Status" style={{ width: 150 }} value={query.status} onChange={(v) => set('status', v)} options={Object.entries(REQUEST_STATUS).map(([k, v]) => ({ value: k, label: v.label }))} />
-          <ClientPicker value={query.clientId} onChange={(v) => set('clientId', v)} style={{ width: 260 }} placeholder={`Any ${t.lc.client}`} />
-          <Space size={4}><Switch size="small" checked={!!query.overdue} onChange={(v) => set('overdue', v ? 'true' : undefined)} aria-label="Overdue only" /><span>Overdue only</span></Space>
-        </Space>
-        <Table<DocumentRequest>
-          rowKey="id"
-          loading={list.isPending}
-          dataSource={list.data?.items ?? []}
-          scroll={{ x: 760 }}
-          onRow={(r) => ({ onClick: () => navigate(`/requests/${r.id}`), style: { cursor: 'pointer' } })}
-          pagination={{ current: (query.page ?? 0) + 1, pageSize: 25, total: list.data?.total ?? 0, showSizeChanger: false, onChange: (p) => set('page', String(p - 1)) }}
-          columns={[
-            { title: 'Request', render: (_, r) => <Link to={`/requests/${r.id}`} onClick={(e) => e.stopPropagation()}>{r.title}</Link> },
-            { title: t.client, dataIndex: 'clientName' },
-            { title: 'Status', width: 130, render: (_, r) => <Tag color={REQUEST_STATUS[r.status].color}>{REQUEST_STATUS[r.status].label}</Tag> },
-            { title: 'Received', width: 150, render: (_, r) => <Progress size="small" aria-label={`${r.items.filter((i) => i.status === 'ACCEPTED').length} of ${r.items.length} accepted`} percent={progress(r)} format={() => `${r.items.filter((i) => i.status === 'ACCEPTED').length}/${r.items.length}`} /> },
-            { title: 'Due', width: 130, render: (_, r) => (r.dueDate ? <span style={{ color: isOverdue(r) ? 'var(--p-danger, #dc2626)' : undefined }}>{f.date(r.dueDate)}{isOverdue(r) && <Tag color="red" style={{ marginInlineStart: 6 }}>Overdue</Tag>}</span> : '') },
-          ]}
-        />
-      </div>
+      <PageHeader eyebrow={list.data ? `Client exchange · ${list.data.total} ${list.data.total === 1 ? 'request' : 'requests'}` : 'Client exchange'} title="Document Requests" description={`Ask ${t.lc.clients} for documents and track what came in.`} actions={canManage && <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating(true)}>New request</Button>} />
+      <FilterBar
+        label="Filter requests"
+        search={<SearchInput value={query.q} placeholder={`Title or ${t.lc.client}`} aria-label="Search requests" onSearch={(v) => set('q', v)} />}
+      >
+        <Select allowClear placeholder="Any status" aria-label="Status" className="app-w-150" value={query.status} onChange={(v) => set('status', v)} options={Object.entries(REQUEST_STATUS).map(([k, v]) => ({ value: k, label: v.label }))} />
+        <ClientPicker value={query.clientId} onChange={(v) => set('clientId', v)} className="app-w-260" placeholder={`Any ${t.lc.client}`} />
+        <Space size={4}><Switch size="small" checked={!!query.overdue} onChange={(v) => set('overdue', v ? 'true' : undefined)} aria-label="Overdue only" /><span>Overdue only</span></Space>
+      </FilterBar>
+      <Table<DocumentRequest>
+        rowKey="id"
+        loading={list.isPending}
+        dataSource={list.data?.items ?? []}
+        scroll={{ x: 820 }}
+        rowClassName={() => 'p-clickable'}
+        onRow={(r) => ({ onClick: () => navigate(`/requests/${r.id}`) })}
+        locale={{
+          emptyText: list.isPending ? <span /> : query.q || query.status || query.clientId || query.overdue ? (
+            <EmptyState compact title="No requests match these filters" onClear={() => setParams({}, { replace: true })} />
+          ) : (
+            <EmptyState compact art="inbox" title="No document requests yet" description={`Ask a ${t.lc.client} for the documents you need; their uploads land here.`} />
+          ),
+        }}
+        pagination={{ current: (query.page ?? 0) + 1, pageSize: 25, total: list.data?.total ?? 0, showSizeChanger: false, onChange: (p) => set('page', String(p - 1)) }}
+        columns={[
+          { title: 'Request', render: (_, r) => <span className="app-cell-two"><span className="dash-row-icon" aria-hidden><FileSearchOutlined /></span><span><Link to={`/requests/${r.id}`} onClick={(e) => e.stopPropagation()} className="app-strong">{r.title}</Link><span className="app-cell-sub tabular">{r.items.length} {r.items.length === 1 ? "item" : "items"}</span></span></span> },
+          { title: t.client, dataIndex: 'clientName' },
+          { title: 'Status', width: 140, render: (_, r) => <StatusTag kind="request" status={r.status}>{REQUEST_STATUS[r.status].label}</StatusTag> },
+          { title: 'Received', width: 150, render: (_, r) => <Progress size="small" aria-label={`${r.items.filter((i) => i.status === 'ACCEPTED').length} of ${r.items.length} accepted`} percent={progress(r)} format={() => `${r.items.filter((i) => i.status === 'ACCEPTED').length}/${r.items.length}`} /> },
+          { title: 'Due', width: 150, render: (_, r) => (r.dueDate ? <DueDate overdue={isOverdue(r)}>{f.date(r.dueDate)}</DueDate> : '') },
+        ]}
+      />
       {creating && <RequestForm clientId={query.clientId} onClose={() => setCreating(false)} onSaved={(r) => { setCreating(false); navigate(`/requests/${r.id}`) }} />}
     </>
   )
@@ -109,10 +122,10 @@ function RequestDetail({ id }: { id: string }) {
           </Space>
         )}
       />
-      <div className="p-card" style={{ marginBottom: 16 }}>
+      <div className="p-card app-mb-4">
         <Descriptions size="small" column={{ xs: 1, sm: 2, lg: 3 }}>
           <Descriptions.Item label={t.client}><Link to={`/clients/${r.clientId}`}>{r.clientName}</Link></Descriptions.Item>
-          <Descriptions.Item label="Status"><Tag color={REQUEST_STATUS[r.status].color}>{REQUEST_STATUS[r.status].label}</Tag>{isOverdue(r) && <Tag color="red">Overdue</Tag>}</Descriptions.Item>
+          <Descriptions.Item label="Status"><StatusTag kind="request" status={r.status}>{REQUEST_STATUS[r.status].label}</StatusTag>{isOverdue(r) && <StatusTag tone="danger">Overdue</StatusTag>}</Descriptions.Item>
           <Descriptions.Item label="Due">{r.dueDate ? f.date(r.dueDate) : 'No due date'}</Descriptions.Item>
           <Descriptions.Item label="Reminders">{r.reminder.enabled ? `Every ${r.reminder.everyDays} days, then every ${r.reminder.afterDueEveryDays} after the due date, at most ${r.reminder.max}` : 'Off'}; {r.reminder.sentCount} sent</Descriptions.Item>
           <Descriptions.Item label="Created">{f.dateTime(r.createdAt)}</Descriptions.Item>
@@ -130,15 +143,15 @@ function RequestDetail({ id }: { id: string }) {
               ] : []}
             >
               <List.Item.Meta
-                title={<Space wrap size={6}><span>{i.name}</span><Tag color={ITEM_STATUS[i.status].color}>{ITEM_STATUS[i.status].label}</Tag>{!i.required && <Tag>Optional</Tag>}</Space>}
+                title={<Space wrap size={6}><span>{i.name}</span><StatusTag kind="requestItem" status={i.status}>{ITEM_STATUS[i.status].label}</StatusTag>{!i.required && <Tag>Optional</Tag>}</Space>}
                 description={
                   <>
                     {i.description && <div>{i.description}</div>}
                     {i.rejectionReason && <Typography.Text type="danger">Rejected: {i.rejectionReason}</Typography.Text>}
                     {i.documentIds.length > 0 && (
-                      <div style={{ marginTop: 4 }}>
-                        {i.documentIds.map((d, n) => <Button key={d} size="small" icon={<FileOutlined />} style={{ marginInlineEnd: 4, marginTop: 4 }} onClick={() => setViewing(d)}>File {n + 1}</Button>)}
-                        {i.receivedAt && <Typography.Text type="secondary" style={{ fontSize: 12 }}>Received {f.dateTime(i.receivedAt)}</Typography.Text>}
+                      <div className="app-mt-1">
+                        {i.documentIds.map((d, n) => <Button key={d} size="small" icon={<FileOutlined />} className="app-me-1 app-mt-1" onClick={() => setViewing(d)}>File {n + 1}</Button>)}
+                        {i.receivedAt && <Typography.Text type="secondary" className="app-small">Received {f.dateTime(i.receivedAt)}</Typography.Text>}
                       </div>
                     )}
                   </>
@@ -146,7 +159,7 @@ function RequestDetail({ id }: { id: string }) {
               />
             </List.Item>
           )}
-          locale={{ emptyText: <Empty description="No items" /> }}
+          locale={{ emptyText: <EmptyState compact title="No items" /> }}
         />
       </div>
       {rejecting && <RejectDialog item={rejecting} onClose={() => setRejecting(null)} onReject={(reason) => review.mutateAsync({ itemId: rejecting.id, decision: 'REJECT', reason }).then(() => setRejecting(null))} />}

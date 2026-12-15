@@ -33,7 +33,7 @@ export function CrudTab<T extends { id: string }>({ noun, query, crud, columns, 
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 12, flexWrap: 'wrap' }}>
-        <div className="p-muted" style={{ maxWidth: 680 }}>{intro}</div>
+        <div className="p-muted app-max-680">{intro}</div>
         <Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing('new')}>
           Add {noun.toLowerCase()}
         </Button>

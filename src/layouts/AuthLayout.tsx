@@ -1,55 +1,80 @@
+import type { ReactNode } from 'react'
 import { Outlet, Link } from 'react-router'
-import { Typography } from 'antd'
-import { FolderOpenOutlined, ProjectOutlined, SafetyCertificateOutlined, TeamOutlined } from '@ant-design/icons'
-import { Logo } from '../components/Logo'
+import { AuditOutlined, FolderOpenOutlined, LockOutlined } from '@ant-design/icons'
+import { AppLogo } from '../components/ui/AppLogo'
+import { Glass } from '../components/ui/Glass'
 import { ThemeSegmented } from '../components/ThemeSwitcher'
-import { brand } from '../config/brand'
+import { env } from '../config/env'
 
-/** The sign-in side panel. */
-const features = [
-  { icon: <TeamOutlined />, title: 'Clients and portal', text: 'One record per client, with a secure portal for documents, requests, messages and signatures.' },
-  { icon: <FolderOpenOutlined />, title: 'Documents', text: 'Year folders, versions, previews and internal files clients never see.' },
-  { icon: <ProjectOutlined />, title: 'Workflow', text: 'Engagements move through stages with checklists, reviews and a full history.' },
-  { icon: <SafetyCertificateOutlined />, title: 'Secure by default', text: 'Roles you control, masked tax ids and an audit trail of every action.' },
+const points = [
+  { icon: <LockOutlined />, title: 'Private by design', text: 'Encrypted at rest, with role-based access for every person.' },
+  { icon: <FolderOpenOutlined />, title: 'Everything in one place', text: 'Documents, requests, messages and e-signatures per client.' },
+  { icon: <AuditOutlined />, title: 'Nothing goes unrecorded', text: 'A full audit trail of who saw and changed what.' },
 ]
 
+/**
+ * Sign-in, password reset and sign-up: the brand panel (55%, a short band under 900 px) on the signature gradient
+ * with slowly drifting light, and the form in a glass-3 card floating over the color field. The panel carries only
+ * the headline and the three value points: no figures, so nothing on a public page looks like real data.
+ */
 export function AuthLayout() {
   return (
+    <AuthShell>
+      <Outlet />
+    </AuthShell>
+  )
+}
+
+/** The page around the form card (also shown in the dev style guide). */
+export function AuthShell({ children }: { children: ReactNode }) {
+  return (
     <div className="p-auth">
-      <aside className="p-auth-side">
-        <Link to="/" style={{ color: 'inherit' }}>
-          <Logo size={36} />
+      <aside className="p-auth-brand app-on-dark">
+        <span className="p-auth-drift" aria-hidden />
+        <Link to="/" className="app-logo-link p-auth-logo">
+          <AppLogo white />
+          <span className="p-sr-only"> home</span>
         </Link>
-        <div>
-          <Typography.Title level={2} style={{ color: '#fff', letterSpacing: '-0.02em', maxWidth: 460 }}>
-            Welcome to {brand.name}.
-          </Typography.Title>
-          <p className="p-auth-quote" style={{ marginBottom: 28 }}>
-            Your firm's client work in one place.
-          </p>
-          {features.map((f) => (
-            <div key={f.title} className="p-auth-feature">
-              <div className="p-auth-feature-ic">{f.icon}</div>
-              <div>
-                <div style={{ fontWeight: 600 }}>{f.title}</div>
-                <div style={{ opacity: 0.8, fontSize: 13 }}>{f.text}</div>
-              </div>
-            </div>
-          ))}
+        <div className="p-auth-hero">
+          <span className="app-eyebrow">Secure client workspace</span>
+          <p className="app-display p-auth-headline">Every client, every document, one calm workspace.</p>
+          <ul className="p-auth-points">
+            {points.map((pt) => (
+              <li key={pt.title}>
+                <span className="p-auth-point-icon" aria-hidden>
+                  {pt.icon}
+                </span>
+                <span>
+                  <strong>{pt.title}</strong>
+                  <span className="p-auth-point-text">{pt.text}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
-        <div style={{ opacity: 0.7, fontSize: 12 }}>© {new Date().getFullYear()} {brand.name}</div>
       </aside>
+      <div className="p-auth-band app-on-dark">
+        <span className="p-auth-drift" aria-hidden />
+        <Link to="/" className="app-logo-link">
+          <AppLogo white size="sm" />
+          <span className="p-sr-only"> home</span>
+        </Link>
+        <span className="app-eyebrow">Secure client workspace</span>
+      </div>
       <main className="p-auth-main">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Link to="/" className="p-show-mobile" style={{ color: 'inherit' }}>
-            <Logo size={30} />
-          </Link>
-          <span />
+        <div className="p-auth-top">
           <ThemeSegmented />
         </div>
-        <div className="p-auth-card">
-          <Outlet />
-        </div>
+        <Glass level={3} className="p-auth-card">
+          {children}
+        </Glass>
+        <footer className="p-auth-footer">
+          <span>Version {env.version}</span>
+          <span aria-hidden>·</span>
+          <span title="Coming soon">Privacy</span>
+          <span aria-hidden>·</span>
+          <span title="Coming soon">Terms</span>
+        </footer>
       </main>
     </div>
   )

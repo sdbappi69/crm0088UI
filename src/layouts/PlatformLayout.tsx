@@ -1,8 +1,8 @@
 import { Suspense } from 'react'
 import { Outlet, useNavigate } from 'react-router'
-import { Button, Layout, Skeleton, Space } from 'antd'
+import { Button, Layout, Skeleton } from 'antd'
 import { LogoutOutlined } from '@ant-design/icons'
-import { Logo } from '../components/Logo'
+import { AppLogo } from '../components/ui/AppLogo'
 import { ThemeSwitcher } from '../components/ThemeSwitcher'
 import { useAuth } from '../auth/AuthProvider'
 import { IdleTimeout } from '../features/session/IdleTimeout'
@@ -12,13 +12,13 @@ export default function PlatformLayout() {
   const { me, signOut } = useAuth()
   const navigate = useNavigate()
   return (
-    <Layout style={{ minHeight: '100vh' }}>
-      <Layout.Header className="p-header">
-        <Logo size={28} />
-        <span className="p-muted">Platform</span>
-        <div className="p-header-spacer" />
-        <Space>
-          <span className="p-muted" style={{ fontSize: 13 }}>{me?.user.email}</span>
+    <Layout className="app-shell">
+      <Layout.Header className="p-portal-header">
+        <AppLogo size="sm" />
+        <span className="app-eyebrow">Platform</span>
+        <div className="app-header-spacer" />
+        <div className="app-header-tools">
+          <span className="p-muted app-small p-hide-mobile">{me?.user.email}</span>
           <ThemeSwitcher />
           <Button
             icon={<LogoutOutlined />}
@@ -29,10 +29,10 @@ export default function PlatformLayout() {
           >
             Sign out
           </Button>
-        </Space>
+        </div>
       </Layout.Header>
       <Layout.Content className="p-app-content">
-        <main className="p-content" id="main">
+        <main className="app-content" id="main">
           <Suspense fallback={<Skeleton active />}>
             <Outlet />
           </Suspense>

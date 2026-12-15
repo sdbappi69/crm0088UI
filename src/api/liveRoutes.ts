@@ -3,7 +3,7 @@ import { compileRoute, matchRoute } from './routes'
 
 /**
  * Routes the Spring Boot backend implements (all under /api): the whole shared Phase 1 contract, built in parallel
- * in ../tax0088API. Everything else is answered by the mock API while VITE_MOCK_FALLBACK is not 'false'.
+ * in ../crm0088API. Everything else is answered by the mock API while VITE_MOCK_FALLBACK is not 'false'.
  * Remove a line here if the backend does not ship that endpoint, so the UI falls back to demo data instead of a 404.
  */
 const LIVE: [HttpMethod, string][] = [
@@ -84,6 +84,7 @@ const LIVE: [HttpMethod, string][] = [
 
   // Dashboard
   ['GET', '/dashboard/admin'], ['GET', '/dashboard/me'],
+  ['GET', '/dashboard/admin/insights'], ['GET', '/dashboard/me/insights'],
 
   // Audit, security, export, platform
   ['GET', '/audit'], ['GET', '/security/logins'],

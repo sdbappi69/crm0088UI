@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { fixed } from '../theme/tokens'
 import { Button, Space, Tooltip } from 'antd'
 import { CompressOutlined, ZoomInOutlined, ZoomOutOutlined } from '@ant-design/icons'
 import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist'
@@ -108,7 +109,7 @@ export function PdfView({ data, pages = [0], clip, label, overlay, hideZoom }: P
           <Tooltip title="Zoom out">
             <Button size="small" icon={<ZoomOutOutlined />} aria-label="Zoom out" disabled={zoom <= ZOOMS[0]} onClick={() => setZoom((z) => ZOOMS[Math.max(0, ZOOMS.indexOf(z) - 1)])} />
           </Tooltip>
-          <Button size="small" onClick={() => setZoom(1)} aria-label="Fit width" icon={zoom === 1 ? <CompressOutlined /> : undefined} style={{ minWidth: 64 }}>
+          <Button size="small" onClick={() => setZoom(1)} aria-label="Fit width" icon={zoom === 1 ? <CompressOutlined /> : undefined} className="app-minw-64">
             {Math.round(zoom * 100)}%
           </Button>
           <Tooltip title="Zoom in">
@@ -148,7 +149,7 @@ function PageCanvas({ doc, page, region, scale, onDrawn }: { doc: PDFDocumentPro
       const off = document.createElement('canvas')
       off.width = Math.round(region.w * s)
       off.height = Math.round(region.h * s)
-      task = pg.render({ canvas: off, viewport, background: '#ffffff' })
+      task = pg.render({ canvas: off, viewport, background: fixed.paper.bg })
       task.promise
         .then(() => {
           if (!alive || !ref.current) return

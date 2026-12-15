@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { Alert, App, Button, Card, Empty, List, Progress, Tag, Typography, Upload } from 'antd'
+import { Alert, App, Button, Card, List, Progress, Tag, Typography, Upload } from 'antd'
 import { UploadOutlined } from '@ant-design/icons'
 import { useApiError } from '../../api/errors'
 import { useFmt } from '../../utils/format'
 import { ITEM_STATUS } from '../requests/api'
 import { pk, portalApi, usePortal } from './api'
 import { useClientId } from './profileContext'
+import { StatusTag } from '../../components/ui/StatusTag'
+import { EmptyState } from '../../components/ui/EmptyState'
 
 /** R12.4: upload against each requested item; rejected items show the reason and can be uploaded again. */
 export default function PortalRequests() {
@@ -32,27 +34,27 @@ export default function PortalRequests() {
   const list = requests.data ?? []
   return (
     <div className="p-portal-page">
-      <Typography.Title level={3} style={{ marginTop: 0 }}>Requests</Typography.Title>
-      {requests.isPending ? null : list.length === 0 ? <Empty description="Your firm has not asked for anything right now." /> : list.map((r) => (
-        <Card key={r.id} style={{ marginBottom: 16 }} title={<span className="p-truncate">{r.title}</span>} extra={r.status === 'COMPLETE' ? <Tag color="green">Complete</Tag> : r.dueDate ? <Tag>Due {f.date(r.dueDate)}</Tag> : null}>
-          {r.instructions && <Typography.Paragraph style={{ whiteSpace: 'pre-wrap' }}>{r.instructions}</Typography.Paragraph>}
+      <h1 className="app-h1 p-portal-title">Requests</h1>
+      {requests.isPending ? null : list.length === 0 ? <EmptyState compact title="Your firm has not asked for anything right now." /> : list.map((r) => (
+        <Card key={r.id} className="app-mb-4" title={<span className="p-truncate">{r.title}</span>} extra={r.status === 'COMPLETE' ? <StatusTag tone="success">Complete</StatusTag> : r.dueDate ? <Tag>Due {f.date(r.dueDate)}</Tag> : null}>
+          {r.instructions && <Typography.Paragraph className="app-pre">{r.instructions}</Typography.Paragraph>}
           <List
             dataSource={r.items}
             renderItem={(i) => {
               const canUpload = r.status !== 'COMPLETE' && i.status !== 'ACCEPTED'
               return (
                 <List.Item>
-                  <div style={{ width: '100%' }}>
+                  <div className="app-w-full">
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
                       <span><strong>{i.name}</strong>{!i.required && <Typography.Text type="secondary"> (optional)</Typography.Text>}</span>
-                      <Tag color={ITEM_STATUS[i.status].color}>{ITEM_STATUS[i.status].label}</Tag>
+                      <StatusTag kind="requestItem" status={i.status}>{ITEM_STATUS[i.status].label}</StatusTag>
                     </div>
                     {i.description && <Typography.Text type="secondary">{i.description}</Typography.Text>}
-                    {i.status === 'REJECTED' && i.rejectionReason && <Alert type="error" showIcon style={{ marginTop: 6 }} title="Please upload this again" description={i.rejectionReason} />}
-                    {i.documentNames.length > 0 && <div style={{ fontSize: 12, marginTop: 4 }}>Sent: {i.documentNames.join(', ')}</div>}
+                    {i.status === 'REJECTED' && i.rejectionReason && <Alert type="error" showIcon className="app-mt-1" title="Please upload this again" description={i.rejectionReason} />}
+                    {i.documentNames.length > 0 && <div className="app-small app-mt-1">Sent: {i.documentNames.join(', ')}</div>}
                     {canUpload && (
                       <Upload multiple showUploadList={false} disabled={!!busy} beforeUpload={(file, files) => { if (file === files[0]) void upload(r.id, i.id, files as File[]); return false }}>
-                        <Button size="small" icon={<UploadOutlined />} style={{ marginTop: 6 }} aria-label={`${i.status === 'PENDING' ? 'Upload' : 'Upload again'}: ${i.name}`}>{i.status === 'PENDING' ? 'Upload' : 'Upload again'}</Button>
+                        <Button size="small" icon={<UploadOutlined />} className="app-mt-1" aria-label={`${i.status === 'PENDING' ? 'Upload' : 'Upload again'}: ${i.name}`}>{i.status === 'PENDING' ? 'Upload' : 'Upload again'}</Button>
                       </Upload>
                     )}
                     {busy?.item === i.id && <Progress size="small" percent={Math.round(busy.p * 100)} />}

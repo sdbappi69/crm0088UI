@@ -1,14 +1,15 @@
+// First: moves tax0088.* browser storage to crm0088.* before any module below reads storage.
+import './config/runLegacyStorageMigration'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import '@fontsource-variable/inter'
-import './styles/global.css'
 import App from './App'
 import { brand } from './config/brand'
+import { startA11yPatches } from './theme/a11yPatches'
 
-// Branding from VITE_APP_NAME and VITE_BRAND_COLOR (src/config/brand.ts): the tab title and the CSS primary color.
+// Branding from VITE_APP_NAME (src/config/brand.ts). Colors and fonts come from src/theme (ThemeProvider).
 document.title = brand.name
-document.documentElement.style.setProperty('--brand-light', brand.color)
-document.documentElement.style.setProperty('--brand-dark', brand.colorDark)
+
+startA11yPatches()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

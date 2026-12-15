@@ -1,18 +1,19 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { App, Button, Empty, List, Segmented, Switch, Table, Tabs, Tag, Typography } from 'antd'
-import { PageHeader } from '../../components/PageHeader'
+import { App, Button, List, Segmented, Switch, Table, Tabs, Tag, Typography } from 'antd'
+import { PageHeader } from '../../components/ui/PageHeader'
 import { useNotificationMutations, useNotificationPrefs, useNotifications, notificationsApi, notificationKeys } from './api'
 import { NOTIFICATION_LABEL, NOTIFICATION_TYPES } from './labels'
 import { useFmt } from '../../utils/format'
 import { useQueryClient } from '@tanstack/react-query'
 import type { NotificationPreferences, NotificationType } from '../../api/types'
+import { EmptyState } from '../../components/ui/EmptyState'
 
 /** R13.1 to R13.4: the full notification list and per-type in-app and email preferences. */
 export default function NotificationsPage() {
   return (
     <div>
-      <PageHeader title="Notifications" subtitle="What happened in your work. Emails only say that something happened, never the details." />
+      <PageHeader eyebrow="Firm" title="Notifications" subtitle="What happened in your work. Emails only say that something happened, never the details." />
       <Tabs
         items={[
           { key: 'all', label: 'Notifications', children: <NotificationList /> },
@@ -31,7 +32,7 @@ function NotificationList() {
   const navigate = useNavigate()
   const f = useFmt()
   return (
-    <div className="p-card" style={{ padding: 16 }}>
+    <div className="p-card">
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 8 }}>
         <Segmented
           aria-label="Show"
@@ -52,7 +53,7 @@ function NotificationList() {
       <List
         loading={list.isPending}
         dataSource={list.data?.items ?? []}
-        locale={{ emptyText: <Empty description={unread ? 'No unread notifications.' : 'No notifications yet.'} /> }}
+        locale={{ emptyText: <EmptyState compact title={unread ? 'No unread notifications.' : 'No notifications yet.'} /> }}
         pagination={{ current: page + 1, pageSize: 20, total: list.data?.total ?? 0, onChange: (p) => setPage(p - 1), hideOnSinglePage: true }}
         renderItem={(n) => (
           <List.Item
@@ -73,7 +74,7 @@ function NotificationList() {
                     if (!n.readAt) read.mutate(n.id)
                     if (n.link) navigate(n.link)
                   }}
-                  style={{ fontWeight: n.readAt ? 400 : 600 }}
+                  className={n.readAt ? 'app-regular' : 'app-unread'}
                 >
                   {n.title}
                 </a>
@@ -81,7 +82,7 @@ function NotificationList() {
               description={
                 <span>
                   <Tag>{NOTIFICATION_LABEL[n.type]}</Tag>
-                  {n.body && <span style={{ marginInlineEnd: 8 }}>{n.body}</span>}
+                  {n.body && <span className="app-me-2">{n.body}</span>}
                   <Typography.Text type="secondary">{f.dateTime(n.createdAt)}</Typography.Text>
                 </span>
               }
@@ -110,7 +111,7 @@ function Preferences() {
   const data = prefs.data ?? {}
   const set = (t: NotificationType, k: 'inApp' | 'email', v: boolean) => save({ ...data, [t]: { ...(data[t] ?? { inApp: true, email: true }), [k]: v } })
   return (
-    <div className="p-card" style={{ padding: 16 }}>
+    <div className="p-card">
       <Table<{ type: NotificationType }>
         rowKey="type"
         loading={prefs.isPending}

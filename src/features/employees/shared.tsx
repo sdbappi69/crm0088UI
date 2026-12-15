@@ -3,10 +3,11 @@ import { Form, Input, Modal, Select, Tag } from 'antd'
 import type { AppUser, Role, UserStatus } from '../../api/types'
 import { useInvalidating, usersApi } from '../admin/api'
 import { useApiError } from '../../api/errors'
-import { STATUS_COLOR, STATUS_LABEL, staffRoleOptions } from './labels'
+import { STATUS_LABEL, staffRoleOptions } from './labels'
+import { StatusTag as Pill } from '../../components/ui/StatusTag'
 
 
-export const StatusTag = ({ s }: { s: UserStatus }) => <Tag color={STATUS_COLOR[s]}>{STATUS_LABEL[s]}</Tag>
+export const StatusTag = ({ s }: { s: UserStatus }) => <Pill kind="user" status={s}>{STATUS_LABEL[s]}</Pill>
 
 export function RoleTags({ ids, roles }: { ids: string[]; roles: Role[] }) {
   return (

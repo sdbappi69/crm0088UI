@@ -9,7 +9,7 @@ import { ExperimentOutlined } from '@ant-design/icons'
 export function DemoTag({ tip = 'Demo: made in the browser, not by the backend.' }: { tip?: ReactNode }) {
   return (
     <Tooltip title={tip}>
-      <Tag className="p-demo-tag" icon={<ExperimentOutlined />} color="gold" style={{ marginInlineEnd: 0 }}>
+      <Tag className="p-demo-tag app-me-0" icon={<ExperimentOutlined />}>
         Demo
       </Tag>
     </Tooltip>

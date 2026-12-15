@@ -1,8 +1,9 @@
 import type { AuthAdapter, AuthUser, SignInInput, SignUpInput } from '../types'
 import { DEMO_USER, DEMO_USERS } from '../../mocks/demoUsers'
 import { MOCK_SCHEMA_VERSION } from '../../mocks/version'
+import { key } from '../../config/storageKeys'
 
-const SESSION_KEY = 'tax0088.session'
+const SESSION_KEY = key('session')
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 function toUser(s: { email: string; name: string }): AuthUser {

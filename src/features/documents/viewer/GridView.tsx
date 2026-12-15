@@ -49,7 +49,7 @@ export function GridView({ rows, header = true, mono = false, label, toolbar }: 
     <div className="p-grid-wrap">
       <div className="p-viewer-tools">
         {toolbar}
-        <span style={{ flex: 1 }} />
+        <span className="app-flex-1" />
         <FindBar term={term} onTerm={(t) => { setTerm(t); setAt(-1) }} index={at} count={matches.length} onStep={(d) => goTo(step(at, matches.length, d))} />
       </div>
       <div ref={scroller} className={`p-grid${mono ? ' p-grid-mono' : ''}`} role="table" aria-label={label} aria-rowcount={body.length} onScroll={(e) => setTop(e.currentTarget.scrollTop)}>

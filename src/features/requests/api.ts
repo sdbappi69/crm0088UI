@@ -20,15 +20,15 @@ export const reqKeys = { all: ['requests'] as const, list: (p: object) => ['requ
 export const useRequests = (p: RequestQuery) => useQuery({ queryKey: reqKeys.list(p), queryFn: () => requestsApi.list(p), placeholderData: keepPreviousData })
 export const useRequest = (id: string | undefined) => useQuery({ queryKey: reqKeys.one(id ?? ''), queryFn: () => requestsApi.get(id!), enabled: !!id, retry: false, refetchInterval: 15_000 })
 
-export const REQUEST_STATUS: Record<RequestStatus, { label: string; color: string }> = {
-  OPEN: { label: 'Open', color: 'blue' },
-  PARTIAL: { label: 'In progress', color: 'gold' },
-  COMPLETE: { label: 'Complete', color: 'green' },
-  CANCELLED: { label: 'Cancelled', color: 'default' },
+export const REQUEST_STATUS: Record<RequestStatus, { label: string }> = {
+  OPEN: { label: 'Open' },
+  PARTIAL: { label: 'In progress' },
+  COMPLETE: { label: 'Complete' },
+  CANCELLED: { label: 'Cancelled' },
 }
 export const ITEM_STATUS = {
-  PENDING: { label: 'Waiting', color: 'default' },
-  RECEIVED: { label: 'Received', color: 'blue' },
-  ACCEPTED: { label: 'Accepted', color: 'green' },
-  REJECTED: { label: 'Rejected', color: 'red' },
+  PENDING: { label: 'Waiting' },
+  RECEIVED: { label: 'Received' },
+  ACCEPTED: { label: 'Accepted' },
+  REJECTED: { label: 'Rejected' },
 } as const

@@ -17,7 +17,7 @@ export default function ForgotPassword() {
   if (!available)
     return (
       <div>
-        <Typography.Title level={2} style={{ marginBottom: 4 }}>Reset your password</Typography.Title>
+        <h1 className="app-h1">Reset your password</h1>
         <Typography.Paragraph type="secondary">Password reset isn't available yet. Ask an Owner or Admin for help.</Typography.Paragraph>
         <Link to="/signin">Back to sign in</Link>
       </div>
@@ -35,7 +35,7 @@ export default function ForgotPassword() {
 
   return (
     <div>
-      <Typography.Title level={2} style={{ marginBottom: 4 }}>Reset your password</Typography.Title>
+      <h1 className="app-h1">Reset your password</h1>
       <Typography.Paragraph type="secondary">Enter your work email and we will send you a reset link.</Typography.Paragraph>
       <Form
         layout="vertical"
@@ -50,9 +50,9 @@ export default function ForgotPassword() {
         <Form.Item name="email" label="Work email" rules={[{ required: true, type: 'email' }]}>
           <Input size="large" prefix={<MailOutlined className="p-muted" />} />
         </Form.Item>
-        <Button type="primary" htmlType="submit" size="large" block loading={loading}>Send reset link</Button>
+        <Button type="primary" htmlType="submit" size="large" block className="p-auth-submit" loading={loading}>Send reset link</Button>
       </Form>
-      <Typography.Paragraph style={{ marginTop: 24, textAlign: 'center' }}>
+      <Typography.Paragraph className="app-center app-mt-6">
         <Link to="/signin">Back to sign in</Link>
       </Typography.Paragraph>
     </div>

@@ -1,14 +1,16 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { Button, Dropdown, Input, Select, Space, Table, Typography } from 'antd'
+import { Button, Dropdown, Select, Table, Typography } from 'antd'
 import { MoreOutlined, UserAddOutlined } from '@ant-design/icons'
-import { PageHeader } from '../../components/PageHeader'
+import { PageHeader } from '../../components/ui/PageHeader'
 import { useRoles, useUsers } from '../admin/api'
 import { useAuth } from '../../auth/AuthProvider'
 import { fromNow } from '../../utils/format'
 import type { AppUser, UserQuery, UserStatus } from '../../api/types'
 import { EmployeeForm, RoleTags, StatusDialog, StatusTag } from './shared'
 import { STATUS_LABEL, staffRoleOptions } from './labels'
+import { SearchInput } from '../../components/ui/SearchInput'
+import { FilterBar } from '../../components/ui/FilterBar'
 
 /** R1.2, R1.6: employees of the firm with their roles and status. */
 export default function Employees() {
@@ -23,6 +25,7 @@ export default function Employees() {
   return (
     <div>
       <PageHeader
+        eyebrow="Firm"
         title="Employees"
         subtitle="Invite people, give them roles and suspend or deactivate access."
         actions={
@@ -31,20 +34,19 @@ export default function Employees() {
           </Button>
         }
       />
-      <div className="p-card" style={{ padding: 16 }}>
-        <Space wrap style={{ marginBottom: 12 }}>
-          <Input.Search allowClear placeholder="Search name or email" aria-label="Search employees" style={{ width: 260 }} onSearch={(q) => setQuery((p) => ({ ...p, q: q || undefined, page: 0 }))} />
+      <FilterBar label="Filter employees" search={<SearchInput value={query.q} placeholder="Search name or email" aria-label="Search employees" onSearch={(q) => setQuery((p) => ({ ...p, q, page: 0 }))} />}>
           <Select
             allowClear
             placeholder="Any status"
             aria-label="Status"
-            style={{ width: 160 }}
+            className="app-w-160"
             value={query.status}
             onChange={(s) => setQuery((p) => ({ ...p, status: s, page: 0 }))}
             options={(Object.keys(STATUS_LABEL) as UserStatus[]).map((s) => ({ value: s, label: STATUS_LABEL[s] }))}
           />
-          <Select allowClear placeholder="Any role" aria-label="Role" style={{ width: 200 }} value={query.roleId} onChange={(r) => setQuery((p) => ({ ...p, roleId: r, page: 0 }))} options={staffRoleOptions(roleList)} />
-        </Space>
+          <Select allowClear placeholder="Any role" aria-label="Role" className="app-w-200" value={query.roleId} onChange={(r) => setQuery((p) => ({ ...p, roleId: r, page: 0 }))} options={staffRoleOptions(roleList)} />
+      </FilterBar>
+      <div className="p-card">
         <Table<AppUser>
           rowKey="id"
           loading={users.isPending}
@@ -63,7 +65,7 @@ export default function Employees() {
               render: (_, u) => (
                 <div style={{ minWidth: 0 }}>
                   <Link to={`/employees/${u.id}`}>{u.name}</Link>
-                  <Typography.Text type="secondary" style={{ display: 'block', fontSize: 12 }}>{u.email}</Typography.Text>
+                  <Typography.Text type="secondary" className="app-block app-small">{u.email}</Typography.Text>
                 </div>
               ),
             },

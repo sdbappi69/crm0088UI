@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { fixed } from '../../../theme/tokens'
 import { Button, InputNumber, Space, Tooltip, Typography } from 'antd'
 import { LeftOutlined, RightOutlined, RotateRightOutlined, ZoomInOutlined, ZoomOutOutlined } from '@ant-design/icons'
 import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist'
@@ -64,7 +65,7 @@ export function PdfDocView({ data, name }: { data: Uint8Array; name: string }) {
         <Space size={4}>
           <Button size="small" icon={<LeftOutlined />} aria-label="Previous page" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} />
           <InputNumber size="small" min={1} max={pages || 1} value={page} onChange={(v) => v && setPage(Math.min(pages, Math.max(1, Number(v))))} aria-label="Page" style={{ width: 64 }} />
-          <Typography.Text type="secondary" style={{ fontSize: 12 }} data-testid="pdf-pages">of {pages || '...'}</Typography.Text>
+          <Typography.Text type="secondary" className="app-small" data-testid="pdf-pages">of {pages || '...'}</Typography.Text>
           <Button size="small" icon={<RightOutlined />} aria-label="Next page" disabled={page >= pages} onClick={() => setPage((p) => p + 1)} />
         </Space>
         <Space size={4}>
@@ -73,7 +74,7 @@ export function PdfDocView({ data, name }: { data: Uint8Array; name: string }) {
           <Tooltip title="Zoom in"><Button size="small" icon={<ZoomInOutlined />} aria-label="Zoom in" disabled={zoom >= ZOOMS[ZOOMS.length - 1]} onClick={() => setZoom((z) => ZOOMS[Math.min(ZOOMS.length - 1, ZOOMS.indexOf(z) + 1)])} /></Tooltip>
           <Tooltip title="Rotate"><Button size="small" icon={<RotateRightOutlined />} aria-label="Rotate" onClick={() => setRotation((r) => (r + 90) % 360)} /></Tooltip>
         </Space>
-        <span style={{ flex: 1 }} />
+        <span className="app-flex-1" />
         <FindBar term={term} onTerm={(t) => { setTerm(t); setAt(-1) }} index={at} count={matches.length} onStep={go} />
       </div>
       {doc && <PdfPage doc={doc} page={page} zoom={zoom} rotation={rotation} label={`${name}, page ${page} of ${pages}`} />}
@@ -108,7 +109,7 @@ function PdfPage({ doc, page, zoom, rotation, label }: { doc: PDFDocumentProxy; 
       const off = document.createElement('canvas')
       off.width = Math.round(vp.width)
       off.height = Math.round(vp.height)
-      task = pg.render({ canvas: off, viewport: vp, background: '#ffffff' })
+      task = pg.render({ canvas: off, viewport: vp, background: fixed.paper.bg })
       task.promise.then(() => {
         if (!alive || !canvas.current) return
         const cv = canvas.current

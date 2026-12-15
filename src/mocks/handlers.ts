@@ -27,4 +27,4 @@ export function handleMockRequest<T>(method: HttpMethod, path: string, opts: { b
 export { BinaryResult } from './server'
 
 // Dev and e2e only: read the mock store (never in a production build, where mocks are not bundled for live use).
-if ((import.meta.env.DEV || import.meta.env.VITE_E2E_HOOKS === 'true') && typeof window !== 'undefined') (window as Window & { __tax0088MockDb?: () => unknown }).__tax0088MockDb = () => db()
+if ((import.meta.env.DEV || import.meta.env.VITE_E2E_HOOKS === 'true') && typeof window !== 'undefined') (window as Window & { __crm0088MockDb?: () => unknown }).__crm0088MockDb = () => db()

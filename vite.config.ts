@@ -1,5 +1,8 @@
 import react from '@vitejs/plugin-react'
+import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
+
+const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }
 
 /** Where /api is forwarded in dev. Override with API_PROXY_TARGET when the backend runs elsewhere. */
 const API_TARGET = process.env.API_PROXY_TARGET || 'http://localhost:8081'
@@ -7,12 +10,13 @@ const API_TARGET = process.env.API_PROXY_TARGET || 'http://localhost:8081'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   // Each e2e dev server sets its own cache (E2E_VITE_CACHE_DIR), so several servers on this project never
   // invalidate each other's optimized dependencies mid-run ("Failed to fetch dynamically imported module").
   cacheDir: process.env.E2E_VITE_CACHE_DIR || 'node_modules/.vite',
-  // Pre-bundle the lazily imported libraries (mock files, viewers) so the dev server never re-optimizes and
+  // Pre-bundle the lazily imported libraries (mock files, viewers, the d3 modules of the dashboard charts) so the dev server never re-optimizes and
   // reloads open pages in the middle of a session or an e2e run.
-  optimizeDeps: { include: ['pdf-lib', 'xlsx', 'jszip', 'docx-preview', 'signature_pad', 'papaparse', 'dayjs'] },
+  optimizeDeps: { include: ['pdf-lib', 'xlsx', 'jszip', 'docx-preview', 'signature_pad', 'papaparse', 'dayjs', 'd3-array', 'd3-scale', 'd3-shape'] },
   server: {
     port: 5174,
     // When the Spring Boot backend runs locally (VITE_USE_MOCKS=false),

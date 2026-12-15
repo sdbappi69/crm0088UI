@@ -9,6 +9,7 @@ import { aiErrorMessage } from '../../ai/errors'
 import { AiIcon } from '../../components/Ai'
 import { fromNow } from '../../utils/format'
 import { ASSISTANT_NAME, brand } from '../../config/brand'
+import { StatusTag } from '../../components/ui/StatusTag'
 
 /** One row per AI feature (AiFeature on the backend). Say exactly what each one sends to the provider. */
 const FEATURES: { key: AiFeatureKey; label: string; sends: string }[] = [
@@ -166,7 +167,7 @@ export default function AiSettingsTab() {
     label: (
       <Space>
         {m.id}
-        {m.recommended && <Tag color="green">Recommended</Tag>}
+        {m.recommended && <StatusTag tone="success">Recommended</StatusTag>}
       </Space>
     ),
   }))
@@ -174,7 +175,7 @@ export default function AiSettingsTab() {
   return (
     <Row gutter={[24, 24]}>
       <Col xs={24} lg={14}>
-        <Space orientation="vertical" size={20} style={{ width: '100%' }}>
+        <Space orientation="vertical" size={20} className="app-w-full">
           <StatusCard s={s} />
 
           {!ollama && (
@@ -185,7 +186,7 @@ export default function AiSettingsTab() {
                     <Space>
                       <LockOutlined className="p-muted" />
                       <span className="p-mono" aria-label="Saved key">sk-...{s.apiKeyLast4}</span>
-                      {s.keyUpdatedAt && <span className="p-muted" style={{ fontSize: 12 }}>saved {fromNow(s.keyUpdatedAt)}{s.keyUpdatedByName ? ` by ${s.keyUpdatedByName}` : ''}</span>}
+                      {s.keyUpdatedAt && <span className="p-muted app-small" >saved {fromNow(s.keyUpdatedAt)}{s.keyUpdatedByName ? ` by ${s.keyUpdatedByName}` : ''}</span>}
                     </Space>
                     <Space>
                       <Button onClick={() => setReplacing(true)}>Replace key</Button>
@@ -202,10 +203,10 @@ export default function AiSettingsTab() {
                       void saveKey()
                     }}
                   >
-                    <Space.Compact style={{ width: '100%' }}>
+                    <Space.Compact className="app-w-full">
                       <Input.Password
                         aria-label="OpenAI API key"
-                        name="tax0088-ai-credential"
+                        name="crm0088-ai-credential"
                         autoComplete="off"
                         data-lpignore="true"
                         data-1p-ignore="true"
@@ -225,7 +226,7 @@ export default function AiSettingsTab() {
                     )}
                   </form>
                 )}
-                <Typography.Paragraph type="secondary" style={{ margin: '8px 0 0', fontSize: 13 }}>
+                <Typography.Paragraph type="secondary" className="app-mt-2 app-mb-0 app-small">
                   Create a key at{' '}
                   <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">
                     platform.openai.com/api-keys
@@ -237,12 +238,12 @@ export default function AiSettingsTab() {
           )}
 
           <Card size="small" title={<Space><AiIcon />Model and features</Space>} extra={<Space><span className="p-muted">Enable AI</span><Switch aria-label="Enable AI" checked={d.enabled} onChange={(v) => set({ enabled: v })} /></Space>}>
-            <div data-assist="settings.ai.model" style={{ marginBottom: 16 }}>
-              <Typography.Text strong style={{ display: 'block', marginBottom: 6 }}>Model</Typography.Text>
+            <div data-assist="settings.ai.model" className="app-mb-4">
+              <Typography.Text strong className="app-block app-mb-1">Model</Typography.Text>
               {models.isError ? (
                 <AutoComplete
                   aria-label="Model"
-                  style={{ width: '100%', maxWidth: 360 }}
+                  className="app-w-full app-max-360"
                   value={d.model ?? ''}
                   onChange={(v: string) => set({ model: v || null })}
                   options={s.recommendedModels.map((m) => ({ value: m }))}
@@ -251,7 +252,7 @@ export default function AiSettingsTab() {
               ) : (
                 <Select
                   aria-label="Model"
-                  style={{ width: '100%', maxWidth: 360 }}
+                  className="app-w-full app-max-360"
                   value={d.model ?? undefined}
                   allowClear
                   open={modelOpen}
@@ -265,28 +266,28 @@ export default function AiSettingsTab() {
                   placeholder="Choose a model"
                 />
               )}
-              {models.isError && <div className="p-muted" style={{ fontSize: 12, marginTop: 4 }}>The model list could not be loaded. Type a model id.</div>}
-              {modelHint && !d.model && <div role="status" style={{ fontSize: 12, marginTop: 4 }}>Choose a model, then press Test connection.</div>}
+              {models.isError && <div className="p-muted app-small app-mt-1">The model list could not be loaded. Type a model id.</div>}
+              {modelHint && !d.model && <div role="status" className="app-small app-mt-1">Choose a model, then press Test connection.</div>}
             </div>
 
-            <Typography.Text strong style={{ display: 'block', marginBottom: 4 }}>Features</Typography.Text>
+            <Typography.Text strong className="app-block app-mb-1">Features</Typography.Text>
             {FEATURES.map((f) => (
               <div key={f.key} className="p-list-item">
                 <div className="p-list-item-main">
                   <div>{f.label}</div>
-                  <div className="p-muted" style={{ fontSize: 12 }}>{f.sends}</div>
+                  <div className="p-muted app-small" >{f.sends}</div>
                 </div>
                 <Switch aria-label={f.label} checked={d.features[f.key]} onChange={(v) => toggleFeature(f.key, v)} />
               </div>
             ))}
 
-            <div style={{ marginTop: 16 }}>
-              <Typography.Text strong style={{ display: 'block', marginBottom: 6 }}>Daily request limit</Typography.Text>
+            <div className="app-mt-4">
+              <Typography.Text strong className="app-block app-mb-1">Daily request limit</Typography.Text>
               <InputNumber aria-label="Daily request limit" min={1} max={2000} precision={0} value={d.dailyRequestLimit} onChange={(v) => set({ dailyRequestLimit: Number(v ?? 1) })} />
-              <span className="p-muted" style={{ marginLeft: 8, fontSize: 12 }}>requests per day for the whole workspace</span>
+              <span className="p-muted app-ms-2 app-small">requests per day for the whole workspace</span>
             </div>
 
-            <Space wrap style={{ marginTop: 20 }}>
+            <Space wrap className="app-mt-5">
               <Button type="primary" loading={busy === 'save'} disabled={!dirty} onClick={save}>Save</Button>
               {testBlocked ? (
                 <Tooltip title={testBlocked}>
@@ -300,8 +301,8 @@ export default function AiSettingsTab() {
               {dirty && <Button onClick={() => setDraft(null)}>Discard changes</Button>}
             </Space>
             {test && (
-              <div role="status" style={{ marginTop: 12 }}>
-                {test.ok ? <CheckCircleFilled style={{ color: '#16a34a' }} /> : <CloseCircleFilled style={{ color: '#ef4444' }} />} {test.text}
+              <div role="status" className="app-mt-3">
+                {test.ok ? <CheckCircleFilled className="app-success-text" /> : <CloseCircleFilled className="app-danger-text" />} {test.text}
               </div>
             )}
           </Card>
@@ -309,13 +310,13 @@ export default function AiSettingsTab() {
       </Col>
       <Col xs={24} lg={10}>
         <Card size="small" title="Privacy">
-          <Typography.Paragraph style={{ fontSize: 13 }}>
+          <Typography.Paragraph className="app-small">
             Requests go from the {brand.name} server to OpenAI with your workspace's key. Your browser never talks to OpenAI.
           </Typography.Paragraph>
-          <Typography.Paragraph style={{ fontSize: 13 }}>
+          <Typography.Paragraph className="app-small">
             OpenAI does not use API inputs for training by default. It may keep them for up to 30 days to monitor for abuse.
           </Typography.Paragraph>
-          <Typography.Paragraph style={{ fontSize: 13, marginBottom: 0 }}>
+          <Typography.Paragraph className="app-small app-mb-0">
             AI never changes your data. Every AI result is a suggestion that a person confirms.
           </Typography.Paragraph>
         </Card>

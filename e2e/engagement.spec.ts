@@ -43,7 +43,7 @@ test('engagement moves through all 8 stages with one return for correction and o
   await drawer.getByLabel('Title').fill('Workflow e2e return')
   await drawer.getByRole('button', { name: 'Create' }).click()
   await expect(page.getByRole('heading', { name: /E-\d{4}-\d+ Workflow e2e return/ })).toBeVisible()
-  const number = (await page.getByRole('heading', { level: 3 }).innerText()).match(/E-\d{4}-\d+/)![0]
+  const number = (await page.getByRole('heading', { level: 1 }).innerText()).match(/E-\d{4}-\d+/)![0]
   const url = page.url()
 
   // 1. Onboarding: forward is hidden until the required checklist item is done.
@@ -113,7 +113,7 @@ test('My Tasks groups work by due date and the dashboard shows firm tiles (R9, R
   await signInAs(page, OWNER)
   await page.goto('/dashboard')
   await expect(page.getByRole('link', { name: /Open engagements/ })).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Workload' }).getByRole('row')).not.toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'Workload' }).getByRole('link', { name: /open tasks/ })).not.toHaveCount(0)
   await page.getByRole('radiogroup', { name: 'Dashboard' }).getByText('My work').click()
   await expect(page.getByRole('link', { name: /My open tasks/ })).toBeVisible()
 
@@ -139,7 +139,7 @@ test('another firm cannot read or change an engagement or task by id (tenant iso
   const ids = await mockDb<{ eng: string; task: string }>(page, `(db) => { const e = db.engagements.find((x) => x.clientId === 'c-jamie'); return { eng: e.id, task: db.tasks.find((t) => t.engagementId === e.id).id } }`)
   const outcome = await page.evaluate(async ({ eng, task }) => {
     type Http = { get: (p: string, q?: object) => Promise<unknown>; post: (p: string, b?: object) => Promise<unknown> }
-    const http = (window as unknown as { __tax0088Http: Http }).__tax0088Http
+    const http = (window as unknown as { __crm0088Http: Http }).__crm0088Http
     const status = (p: Promise<unknown>) => p.then(() => 'ok', (e: { status?: number }) => e.status ?? 'error')
     const list = (await http.get('/engagements', { size: 500 })) as { items: { id: string }[] }
     return {

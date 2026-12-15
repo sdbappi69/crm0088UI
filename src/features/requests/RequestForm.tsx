@@ -55,9 +55,9 @@ export function RequestForm({ onClose, onSaved, clientId, engagementId }: { onCl
           {(fields, { add, remove, move }) => (
             <>
               {fields.map((f, i) => (
-                <div key={f.key} className="p-card" style={{ padding: 10, marginTop: 8 }}>
+                <div key={f.key} className="p-card app-p-2 app-mt-2">
                   <Row gutter={8} align="middle">
-                    <Col flex="auto"><Form.Item name={[f.name, 'name']} rules={[{ required: true, whitespace: true, message: 'Name the item' }]} style={{ marginBottom: 6 }}><Input placeholder="For example: W-2 from each employer" aria-label={`Item ${i + 1} name`} /></Form.Item></Col>
+                    <Col flex="auto"><Form.Item name={[f.name, 'name']} rules={[{ required: true, whitespace: true, message: 'Name the item' }]} className="app-mb-1"><Input placeholder="For example: W-2 from each employer" aria-label={`Item ${i + 1} name`} /></Form.Item></Col>
                     <Col><Space size={0}>
                       <Button type="text" size="small" icon={<ArrowUpOutlined />} aria-label="Move up" disabled={i === 0} onClick={() => move(i, i - 1)} />
                       <Button type="text" size="small" icon={<ArrowDownOutlined />} aria-label="Move down" disabled={i === fields.length - 1} onClick={() => move(i, i + 1)} />
@@ -65,9 +65,9 @@ export function RequestForm({ onClose, onSaved, clientId, engagementId }: { onCl
                     </Space></Col>
                   </Row>
                   <Row gutter={8}>
-                    <Col xs={24} sm={12}><Form.Item name={[f.name, 'description']} style={{ marginBottom: 0 }}><Input placeholder="Details (optional)" aria-label={`Item ${i + 1} details`} /></Form.Item></Col>
-                    <Col xs={14} sm={7}><Form.Item name={[f.name, 'docType']} style={{ marginBottom: 0 }}><Select allowClear placeholder="Type" aria-label={`Item ${i + 1} type`} options={(types.data ?? []).map((x) => ({ value: x.key, label: x.label }))} /></Form.Item></Col>
-                    <Col xs={10} sm={5}><Form.Item name={[f.name, 'required']} valuePropName="checked" style={{ marginBottom: 0 }}><Switch checkedChildren="Required" unCheckedChildren="Optional" /></Form.Item></Col>
+                    <Col xs={24} sm={12}><Form.Item name={[f.name, 'description']} className="app-mb-0"><Input placeholder="Details (optional)" aria-label={`Item ${i + 1} details`} /></Form.Item></Col>
+                    <Col xs={14} sm={7}><Form.Item name={[f.name, 'docType']} className="app-mb-0"><Select allowClear placeholder="Type" aria-label={`Item ${i + 1} type`} options={(types.data ?? []).map((x) => ({ value: x.key, label: x.label }))} /></Form.Item></Col>
+                    <Col xs={10} sm={5}><Form.Item name={[f.name, 'required']} valuePropName="checked" className="app-mb-0"><Switch checkedChildren="Required" unCheckedChildren="Optional" /></Form.Item></Col>
                   </Row>
                 </div>
               ))}
@@ -75,14 +75,14 @@ export function RequestForm({ onClose, onSaved, clientId, engagementId }: { onCl
             </>
           )}
         </Form.List>
-        <Typography.Paragraph strong style={{ marginTop: 16, marginBottom: 4 }}>Reminders</Typography.Paragraph>
+        <Typography.Paragraph strong className="app-mt-4 app-mb-1">Reminders</Typography.Paragraph>
         <Space wrap align="start">
           <Form.Item name={['reminder', 'enabled']} valuePropName="checked" label="Automatic"><Switch /></Form.Item>
           <Form.Item name={['reminder', 'everyDays']} label="Every (days)"><InputNumber min={1} max={30} disabled={!reminderOn} /></Form.Item>
           <Form.Item name={['reminder', 'afterDueEveryDays']} label="After due, every"><InputNumber min={1} max={30} disabled={!reminderOn} /></Form.Item>
           <Form.Item name={['reminder', 'max']} label="At most"><InputNumber min={0} max={20} disabled={!reminderOn} /></Form.Item>
         </Space>
-        <Typography.Paragraph type="secondary" style={{ fontSize: 12 }}>Reminder emails say only that documents are needed and link to the portal.</Typography.Paragraph>
+        <Typography.Paragraph type="secondary" className="app-small">Reminder emails say only that documents are needed and link to the portal.</Typography.Paragraph>
       </Form>
     </Drawer>
   )

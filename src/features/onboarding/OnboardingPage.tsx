@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { Alert, App, Button, Dropdown, Form, Input, InputNumber, Modal, Popconfirm, Segmented, Select, Space, Steps, Table, Tabs, Tag, Typography } from 'antd'
+import { Alert, App, Button, Dropdown, Form, Input, InputNumber, Modal, Popconfirm, Segmented, Select, Space, Steps, Table, Tabs, Typography } from 'antd'
 import { MoreOutlined, PlusOutlined } from '@ant-design/icons'
-import { PageHeader } from '../../components/PageHeader'
+import { PageHeader } from '../../components/ui/PageHeader'
 import { useApiError } from '../../api/errors'
 import { useMut } from '../../api/useMut'
 import { useFmt } from '../../utils/format'
@@ -10,6 +10,7 @@ import { useQuestionnaires, useRequestTemplates, useServiceTypes } from '../admi
 import { useTerms } from '../terms/useTerm'
 import { CONFLICT_STATUS, INVITATION_STATUS, obKeys, onboardingApi, STEP_LABEL, useInvitations, useOnboardingRecords } from './api'
 import type { Invitation, InvitationStatus, OnboardingRecord } from '../../api/types'
+import { StatusTag } from '../../components/ui/StatusTag'
 
 /** R11: invitations and onboarding progress. */
 export default function OnboardingPage() {
@@ -20,7 +21,7 @@ export default function OnboardingPage() {
   const tab = params.get('tab') ?? 'invitations'
   return (
     <>
-      <PageHeader title="Onboarding" subtitle={`Invite new ${t.lc.clients} and follow them from registration to their first documents.`} actions={<Button type="primary" icon={<PlusOutlined />} onClick={() => setInviting(true)}>Invite a {t.lc.client}</Button>} />
+      <PageHeader eyebrow="Client exchange" title="Onboarding" subtitle={`Invite new ${t.lc.clients} and follow them from registration to their first documents.`} actions={<Button type="primary" icon={<PlusOutlined />} onClick={() => setInviting(true)}>Invite a {t.lc.client}</Button>} />
       <div className="p-card">
         <Tabs activeKey={tab} onChange={(k) => setParams({ tab: k }, { replace: true })} items={[
           { key: 'invitations', label: 'Invitations', children: <Invitations onLink={setLink} /> },
@@ -45,7 +46,7 @@ function Invitations({ onLink }: { onLink: (l: { email: string; link: string }) 
   const resend = useMut(onboardingApi.resend, obKeys.all)
   return (
     <>
-      <Select allowClear placeholder="Any status" aria-label="Invitation status" style={{ width: 170, marginBottom: 12 }} value={status} onChange={setStatus} options={Object.entries(INVITATION_STATUS).map(([k, v]) => ({ value: k, label: v.label }))} />
+      <Select allowClear placeholder="Any status" aria-label="Invitation status" className="app-w-170 app-mb-3" value={status} onChange={setStatus} options={Object.entries(INVITATION_STATUS).map(([k, v]) => ({ value: k, label: v.label }))} />
       <Table<Invitation>
         rowKey="id"
         loading={list.isPending}
@@ -53,9 +54,9 @@ function Invitations({ onLink }: { onLink: (l: { email: string; link: string }) 
         scroll={{ x: 700 }}
         pagination={false}
         columns={[
-          { title: 'Name', render: (_, i) => <span>{i.name}<Typography.Text type="secondary" style={{ display: 'block', fontSize: 12 }}>{i.email}</Typography.Text></span> },
+          { title: 'Name', render: (_, i) => <span>{i.name}<Typography.Text type="secondary" className="app-block app-small">{i.email}</Typography.Text></span> },
           { title: 'Type', width: 110, render: (_, i) => (i.type === 'BUSINESS' ? 'Business' : 'Individual') },
-          { title: 'Status', width: 120, render: (_, i) => <Tag color={INVITATION_STATUS[i.status].color}>{INVITATION_STATUS[i.status].label}</Tag> },
+          { title: 'Status', width: 120, render: (_, i) => <StatusTag kind="invitation" status={i.status}>{INVITATION_STATUS[i.status].label}</StatusTag> },
           { title: 'Sent', width: 120, render: (_, i) => f.date(i.createdAt) },
           { title: 'Expires', width: 120, render: (_, i) => (i.status === 'PENDING' ? f.date(i.expiresAt) : '') },
           {
@@ -102,11 +103,11 @@ function Records() {
               progressDot
               current={Math.max(0, ...r.steps.filter((s) => s.done).map((s) => order.indexOf(s.key)))}
               status={r.status === 'CANCELLED' ? 'error' : undefined}
-              items={[...r.steps].sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key)).map((s) => ({ title: <span style={{ fontSize: 11 }}>{STEP_LABEL[s.key] ?? s.key}</span> }))}
+              items={[...r.steps].sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key)).map((s) => ({ title: <span className="app-small">{STEP_LABEL[s.key] ?? s.key}</span> }))}
             />
           ),
         },
-        { title: 'Conflict check', width: 140, render: (_, r) => <Link to={r.clientId ? `/clients/${r.clientId}` : '#'}><Tag color={CONFLICT_STATUS[r.conflictCheck.status].color}>{CONFLICT_STATUS[r.conflictCheck.status].label}</Tag></Link> },
+        { title: 'Conflict check', width: 140, render: (_, r) => <Link to={r.clientId ? `/clients/${r.clientId}` : '#'}><StatusTag kind="conflict" status={r.conflictCheck.status}>{CONFLICT_STATUS[r.conflictCheck.status].label}</StatusTag></Link> },
         {
           title: '', width: 210, align: 'right', render: (_, r) => r.status !== 'COMPLETED' && r.status !== 'CANCELLED' && (
             <Space size={4}>

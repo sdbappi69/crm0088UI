@@ -1,5 +1,7 @@
+import { key } from '../config/storageKeys'
+
 /** sessionStorage prefix for saved assistant conversations (one key per user id). */
-export const ASSISTANT_SESSION_PREFIX = 'tax0088.assistant.'
+export const ASSISTANT_SESSION_PREFIX = key('assistant.')
 
 /** Removes every saved conversation. Called on sign-out and when a different user signs in. */
 export function clearAssistantSessions() {

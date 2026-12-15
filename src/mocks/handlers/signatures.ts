@@ -4,6 +4,7 @@ import { accessibleClientIds, audit, firm, firmId, invalid, notFound, notify, pa
 import { ensureYearFolder, yearSubfolder } from '../domain'
 import { sha256Hex } from '../files'
 import { bytesOf, storeGenerated } from './documents'
+import { fixed } from '../../theme/tokens'
 import { portalClient, portalClientIds } from './portalAccess'
 import type { PortalSignature, SignatureAuditEvent, SignatureAuditTrail, SignatureField, SignatureRequest, Signer } from '../../api/types'
 
@@ -298,7 +299,7 @@ async function complete(s: SigRec) {
       const scale = Math.min(w / png.width, h / png.height)
       page.drawImage(png, { x, y, width: png.width * scale, height: png.height * scale })
     } else if (f.value) {
-      page.drawText(f.value, { x: x + 2, y: y + h * 0.25, size: Math.min(14, h * 0.6), font, color: rgb(0.05, 0.1, 0.35) })
+      page.drawText(f.value, { x: x + 2, y: y + h * 0.25, size: Math.min(14, h * 0.6), font, color: rgb(...fixed.mockPdf.signature) })
     }
   }
   const signedBytes = await pdf.save()

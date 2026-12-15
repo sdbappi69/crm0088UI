@@ -1,7 +1,6 @@
 import type { ClientStatus, EntityType, RelationshipType } from '../../api/types'
 
 export const CLIENT_STATUS_LABEL: Record<ClientStatus, string> = { PROSPECTIVE: 'Prospective', ACTIVE: 'Active', INACTIVE: 'Inactive', ARCHIVED: 'Archived' }
-export const CLIENT_STATUS_COLOR: Record<ClientStatus, string> = { PROSPECTIVE: 'blue', ACTIVE: 'green', INACTIVE: 'orange', ARCHIVED: 'default' }
 export const ENTITY_LABEL: Record<EntityType, string> = {
   SOLE_PROP: 'Sole proprietor', SINGLE_MEMBER_LLC: 'Single-member LLC', LLC: 'LLC', S_CORP: 'S corporation', C_CORP: 'C corporation',
   PARTNERSHIP: 'Partnership', TRUST: 'Trust', ESTATE: 'Estate', NONPROFIT: 'Nonprofit', OTHER: 'Other',

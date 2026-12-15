@@ -2,7 +2,7 @@ import type { AssistantParams, Permission } from '../api/types'
 import type { AvailabilityKey } from '../config/availability'
 
 /**
- * Frontend side of the assistant intent catalog (../tax0088API/src/main/resources/assistant/intents.yml).
+ * Frontend side of the assistant intent catalog (../crm0088API/src/main/resources/assistant/intents.yml).
  * Every backend intent id has exactly one entry here with the same permissions; `npm run check:assistant`
  * fails otherwise. An entry turns validated params into a URL of this app.
  *

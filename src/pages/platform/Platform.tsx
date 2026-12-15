@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Button, Input, Table, Tag, Typography } from 'antd'
+import { Button, Table, Tag, Typography } from 'antd'
 import { LoginOutlined } from '@ant-design/icons'
 import { useQueryClient } from '@tanstack/react-query'
-import { PageHeader } from '../../components/PageHeader'
+import { PageHeader } from '../../components/ui/PageHeader'
 import { platformApi, usePlatformFirms } from '../../features/admin/api'
 import { useAuth } from '../../auth/AuthProvider'
 import { useFmt } from '../../utils/format'
 import { useApiError } from '../../api/errors'
 import type { PlatformFirm } from '../../api/types'
+import { SearchInput } from '../../components/ui/SearchInput'
 
 /**
  * R14.9: the platform administrator sees firms by name and status only. Entering a firm needs an active support
@@ -41,9 +42,9 @@ export default function Platform() {
 
   return (
     <div>
-      <PageHeader title="Firms" subtitle="You see firms, not their data. You can enter a firm only while it has granted support access; the session is read-only and recorded in the firm's audit log." />
-      <div className="p-card" style={{ padding: 16 }}>
-        <Input.Search allowClear placeholder="Search firms" aria-label="Search firms" style={{ maxWidth: 320, marginBottom: 12 }} onChange={(e) => setQ(e.target.value)} />
+      <PageHeader eyebrow="Platform" title="Firms" subtitle="You see firms, not their data. You can enter a firm only while it has granted support access; the session is read-only and recorded in the firm's audit log." />
+      <div className="p-card">
+        <SearchInput placeholder="Search firms" aria-label="Search firms" className="app-mb-3" onSearch={(v) => setQ(v ?? '')} />
         <Table<PlatformFirm>
           rowKey="id"
           loading={firms.isPending}

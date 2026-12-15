@@ -2,12 +2,12 @@ import { expect, test, type Page } from '@playwright/test'
 import { ADMIN, OWNER, signInAs, signOut, INTERN } from './helpers/auth.ts'
 
 /**
- * Theme defaults (mock mode). Preferences are per user (tax0088.prefs.<userId>); tax0088.prefs.active mirrors what is
+ * Theme defaults (mock mode). Preferences are per user (crm0088.prefs.<userId>); crm0088.prefs.active mirrors what is
  * applied and holds the defaults (System) when signed out.
  */
 
 const theme = (page: Page) => page.locator('html')
-const active = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('tax0088.prefs.active') ?? '{}').themeMode)
+const active = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('crm0088.prefs.active') ?? '{}').themeMode)
 
 async function pickTheme(page: Page, label: 'Light' | 'Dark' | 'System') {
   await page.getByRole('button', { name: 'Theme' }).click()
@@ -17,7 +17,7 @@ async function pickTheme(page: Page, label: 'Light' | 'Dark' | 'System') {
 /** The debounced PUT /me/preferences reached the (mock) server. */
 async function savedOnServer(page: Page, email: string, mode: string) {
   await expect
-    .poll(() => page.evaluate((e) => ((window as unknown as { __tax0088MockDb?: () => { users: { email: string; preferences?: { themeMode?: string } }[] } }).__tax0088MockDb?.().users.find((u) => u.email === e)?.preferences?.themeMode), email), { timeout: 15_000 })
+    .poll(() => page.evaluate((e) => ((window as unknown as { __crm0088MockDb?: () => { users: { email: string; preferences?: { themeMode?: string } }[] } }).__crm0088MockDb?.().users.find((u) => u.email === e)?.preferences?.themeMode), email), { timeout: 15_000 })
     .toBe(mode)
 }
 
@@ -81,16 +81,48 @@ test('Reset to defaults sets System', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Reset to defaults' })).toBeDisabled()
 })
 
-test('the old shared tax0088.prefs entry moves to the next user who signs in, then is deleted', async ({ page }) => {
+test('the old shared crm0088.prefs entry moves to the next user who signs in, then is deleted', async ({ page }) => {
   await page.goto('/signin')
   await page.evaluate(() => {
     localStorage.clear()
     sessionStorage.clear()
-    localStorage.setItem('tax0088.prefs', JSON.stringify({ themeMode: 'dark', compact: false, sidebarCollapsed: false, dateFormat: 'MM/DD/YYYY' }))
+    localStorage.setItem('crm0088.prefs', JSON.stringify({ themeMode: 'dark', compact: false, sidebarCollapsed: false, dateFormat: 'MM/DD/YYYY' }))
   })
   await signInAs(page, OWNER, { keepStorage: true })
-  const keys = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('tax0088.prefs')).sort())
-  expect(keys).toEqual(['tax0088.prefs.active', 'tax0088.prefs.u-owner'])
+  const keys = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('crm0088.prefs')).sort())
+  expect(keys).toEqual(['crm0088.prefs.active', 'crm0088.prefs.u-owner'])
   // The server's preferences (System for this user) win over the migrated local copy.
   await expect.poll(() => active(page)).toBe('system')
+})
+
+test('storage from before the rename (tax0088.*) moves once: still signed in, saved theme on the first paint', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  // A real session value, then the browser as the old build left it: only tax0088.* keys, dark theme saved.
+  await signInAs(page, OWNER)
+  const session = await page.evaluate(() => localStorage.getItem('crm0088.session'))
+  expect(session).toBeTruthy()
+  await page.addInitScript((s) => {
+    const w = window as unknown as { __firstTheme?: string | null }
+    // The theme the index.html early script applied, before React or the migration could change it.
+    new MutationObserver((_m, o) => {
+      if (w.__firstTheme === undefined) w.__firstTheme = document.documentElement.getAttribute('data-theme')
+      o.disconnect()
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-theme'] })
+    if (sessionStorage.getItem('e2e.legacySeeded')) return
+    localStorage.clear()
+    sessionStorage.clear()
+    sessionStorage.setItem('e2e.legacySeeded', '1')
+    localStorage.setItem('tax0088.session', s as string)
+    localStorage.setItem('tax0088.prefs.active', JSON.stringify({ themeMode: 'dark' }))
+    localStorage.setItem('tax0088.mock.gen', '1')
+  }, session)
+
+  await page.goto('/dashboard')
+  await expect(page).toHaveURL(/\/dashboard$/)
+  await expect(page.getByRole('button', { name: /account menu/i })).toBeVisible()
+  expect(await page.evaluate(() => (window as unknown as { __firstTheme?: string | null }).__firstTheme)).toBe('dark')
+  const left = await page.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)].filter((k) => k.startsWith('tax0088.')))
+  expect(left).toEqual([])
+  expect(await page.evaluate(() => localStorage.getItem('crm0088.session'))).toBe(session)
+  expect(await page.evaluate(() => localStorage.getItem('crm0088.migratedFrom'))).toBe('tax0088')
 })

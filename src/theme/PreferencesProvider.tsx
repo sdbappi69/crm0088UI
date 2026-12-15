@@ -1,28 +1,42 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { App as AntApp, ConfigProvider } from 'antd'
-import enUS from 'antd/locale/en_US'
 import type { UserPreferences } from '../api/types'
-import { buildTheme } from './tokens'
-import { brand } from '../config/brand'
+import { key } from '../config/storageKeys'
 
 /**
- * Preferences are stored per user (tax0088.prefs.<userId>). tax0088.prefs.active mirrors whatever is applied right
+ * User preferences (theme mode, density, sidebar, date format). The theme itself is applied by ThemeProvider.
+ *
+ * Preferences are stored per user (crm0088.prefs.<userId>). crm0088.prefs.active mirrors whatever is applied right
  * now, so the early script in index.html can set the theme before React loads; signed out it holds the
- * defaults (theme System). tax0088.prefs is the old shared entry, moved to the next user who signs in.
+ * defaults (theme System). crm0088.prefs is the old shared entry, moved to the next user who signs in.
  */
-const ACTIVE_KEY = 'tax0088.prefs.active'
-const LEGACY_KEY = 'tax0088.prefs'
-const userKey = (userId: string) => `tax0088.prefs.${userId}`
+const ACTIVE_KEY = key('prefs.active')
+const LEGACY_KEY = key('prefs')
+const userKey = (userId: string) => key(`prefs.${userId}`)
 const SAVE_DEBOUNCE_MS = 500
 
-export const defaultPrefs: UserPreferences = {
+/**
+ * The server's preferences plus the ones kept only in this browser (per user): reduceTransparency solid-fills the
+ * glass layer. Local-only keys never go to PUT /me/preferences and survive the server's answer.
+ */
+export interface Prefs extends UserPreferences {
+  reduceTransparency?: boolean
+}
+const LOCAL_ONLY = ['reduceTransparency'] as const
+const serverPart = (p: Prefs): UserPreferences => {
+  const out = { ...p }
+  for (const k of LOCAL_ONLY) delete out[k]
+  return out
+}
+
+export const defaultPrefs: Prefs = {
   themeMode: 'system',
   compact: false,
   sidebarCollapsed: false,
   dateFormat: 'MM/DD/YYYY',
+  reduceTransparency: false,
 }
 
-function read(key: string): UserPreferences | null {
+function read(key: string): Prefs | null {
   try {
     const raw = localStorage.getItem(key)
     return raw ? { ...defaultPrefs, ...JSON.parse(raw) } : null
@@ -34,18 +48,18 @@ function read(key: string): UserPreferences | null {
 /** Preferences applied right now, and whose they are (null = signed out). Changed together, never apart. */
 interface Applied {
   owner: string | null
-  prefs: UserPreferences
+  prefs: Prefs
 }
 
 type ServerSaver = (p: UserPreferences) => Promise<unknown>
 
 interface PrefsContextValue {
-  prefs: UserPreferences
+  prefs: Prefs
   isDark: boolean
   /** Apply instantly and keep in this browser. */
-  update: (patch: Partial<UserPreferences>) => void
+  update: (patch: Partial<Prefs>) => void
   /** Apply and save to the user's profile on the server (no-op when signed out). */
-  save: (patch?: Partial<UserPreferences>) => Promise<void>
+  save: (patch?: Partial<Prefs>) => Promise<void>
   /** Replace everything, used when server preferences load after sign-in. */
   hydrate: (p: UserPreferences) => void
   /**
@@ -75,7 +89,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   const [applied, setApplied] = useState<Applied>(() => ({ owner: null, prefs: read(ACTIVE_KEY) ?? defaultPrefs }))
   const prefs = applied.prefs
   const setPrefs = useCallback(
-    (fn: UserPreferences | ((p: UserPreferences) => UserPreferences)) =>
+    (fn: Prefs | ((p: Prefs) => Prefs)) =>
       setApplied((a) => ({ ...a, prefs: typeof fn === 'function' ? fn(a.prefs) : fn })),
     [],
   )
@@ -102,12 +116,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     })
   }, [])
 
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light')
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark ? '#0b1116' : brand.color)
-  }, [isDark])
-
-  const update = useCallback((patch: Partial<UserPreferences>) => setPrefs((p) => ({ ...p, ...patch })), [setPrefs])
+  const update = useCallback((patch: Partial<Prefs>) => setPrefs((p) => ({ ...p, ...patch })), [setPrefs])
   /** True once the user changed a preference since signing in: a slower server answer must not undo it. */
   const edited = useRef(false)
   // Server preferences: applied only when they differ, so an unchanged theme never re-renders the app.
@@ -115,8 +124,9 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     (p: UserPreferences) => {
       if (edited.current) return
       setPrefs((cur) => {
-        const next = { ...defaultPrefs, ...p }
-        return (Object.keys(next) as (keyof UserPreferences)[]).every((k) => next[k] === cur[k]) ? cur : next
+        const next: Prefs = { ...defaultPrefs, ...serverPart(p) }
+        for (const k of LOCAL_ONLY) next[k] = cur[k]
+        return (Object.keys(next) as (keyof Prefs)[]).every((k) => next[k] === cur[k]) ? cur : next
       })
     },
     [setPrefs],
@@ -137,7 +147,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
    * Optimistic: applied (and kept in localStorage) right away. The server PUT is debounced by 500 ms
    * so a burst of toggles is one request. If it fails (offline, backend down) the local value stays.
    */
-  const save = useCallback(async (patch: Partial<UserPreferences> = {}) => {
+  const save = useCallback(async (patch: Partial<Prefs> = {}) => {
     const next = { ...latest.current, ...patch }
     latest.current = next
     edited.current = true
@@ -146,19 +156,14 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     if (timer.current) clearTimeout(timer.current)
     timer.current = setTimeout(() => {
       timer.current = null
-      saver.current?.(latest.current).catch(() => undefined)
+      saver.current?.(serverPart(latest.current)).catch(() => undefined)
     }, SAVE_DEBOUNCE_MS)
   }, [setPrefs])
 
-  const themeConfig = useMemo(() => buildTheme(isDark, prefs.compact), [isDark, prefs.compact])
   const value = useMemo(() => ({ prefs, isDark, update, save, hydrate, bindUser, setServerSaver }), [prefs, isDark, update, save, hydrate, bindUser, setServerSaver])
 
   return (
-    <PrefsContext.Provider value={value}>
-      <ConfigProvider theme={themeConfig} locale={enUS}>
-        <AntApp>{children}</AntApp>
-      </ConfigProvider>
-    </PrefsContext.Provider>
+    <PrefsContext.Provider value={value}>{children}</PrefsContext.Provider>
   )
 }
 

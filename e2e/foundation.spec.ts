@@ -92,7 +92,7 @@ test('idle timeout warns a minute early and signs out (R14.4)', async ({ page })
   await page.clock.install()
   await signInAs(page, OWNER)
   // The shell (and its idle timer) must be up before time jumps.
-  await expect(page.getByRole('heading', { name: /Welcome/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Good (morning|afternoon|evening)/ })).toBeVisible()
   await page.mouse.move(10, 10)
   await page.clock.fastForward('14:01')
   const dialog = page.getByRole('dialog', { name: /Are you still there/ })

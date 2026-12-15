@@ -6,8 +6,12 @@ import type { Permission } from '../api/types'
 import { ALL_PERMISSIONS, DEFAULT_MATRIX, deniedReason, PERMISSION_VERB, permissionsFor, rolesWith, type SystemRoleKey } from './permissions'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const backendDir = resolve(here, '../../../tax0088API/src/main/java/com/tax0088/security')
+// The API repo root; CRM0088_API_DIR overrides the default sibling folder for unusual layouts.
+const apiDir = process.env.CRM0088_API_DIR ? resolve(process.env.CRM0088_API_DIR) : resolve(here, '../../../crm0088API')
+const backendDir = resolve(apiDir, 'src/main/java/com/crm0088/security')
 const javaReady = existsSync(resolve(backendDir, 'RolePermissions.java')) && readFileSync(resolve(backendDir, 'Permission.java'), 'utf8').includes('CLIENTS_VIEW')
+// CI has no API checkout, so the cross check skips there; say so, so a wrong path can never skip silently again.
+if (!javaReady) console.warn(`permissions.test: backend cross check SKIPPED, no RolePermissions.java in ${backendDir} (set CRM0088_API_DIR)`)
 
 /** The permission names in the EnumSet.of(...) assigned to a variable in RolePermissions.java. */
 function javaSet(src: string, name: string): string[] {

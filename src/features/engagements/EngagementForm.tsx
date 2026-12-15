@@ -47,8 +47,8 @@ export function EngagementForm({ clientId, onClose, onSaved }: { clientId?: stri
           />
         </Form.Item>
         <Space.Compact block>
-          <Form.Item name="year" label={t.year} rules={[{ required: true, message: `Enter the ${t.lc.year}` }]} style={{ width: 140 }}>
-            <InputNumber min={1990} max={2100} style={{ width: '100%' }} />
+          <Form.Item name="year" label={t.year} rules={[{ required: true, message: `Enter the ${t.lc.year}` }]} className="app-w-140">
+            <InputNumber min={1990} max={2100} className="app-w-full" />
           </Form.Item>
         </Space.Compact>
         <Form.Item name="title" label="Title" rules={[{ required: true, whitespace: true, message: 'Enter a title' }]}><Input maxLength={200} /></Form.Item>
@@ -57,7 +57,7 @@ export function EngagementForm({ clientId, onClose, onSaved }: { clientId?: stri
         </Form.Item>
         <Space wrap size={16}>
           <Form.Item name="dueDate" label="Due date"><DatePicker /></Form.Item>
-          <Form.Item name="priority" label="Priority"><Select style={{ width: 140 }} options={Object.entries(PRIORITY).map(([k, v]) => ({ value: k, label: v.label }))} /></Form.Item>
+          <Form.Item name="priority" label="Priority"><Select className="app-w-140" options={Object.entries(PRIORITY).map(([k, v]) => ({ value: k, label: v.label }))} /></Form.Item>
         </Space>
         <Form.Item name="caseNumber" label={legal ? 'Case or matter number' : 'Reference number'}><Input maxLength={60} /></Form.Item>
         <Form.Item name="instructions" label="Instructions for the team"><Input.TextArea autoSize={{ minRows: 2 }} maxLength={4000} /></Form.Item>

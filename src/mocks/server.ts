@@ -12,6 +12,7 @@ import { db, newId, nowIso, persist, ready, type ClientRec, type FirmRec, type U
 import { deniedReason } from './permissions'
 import { MOCK_SCHEMA_VERSION } from './version'
 import { termsFor } from '../features/terms/presets'
+import { key } from '../config/storageKeys'
 
 /* ---------- errors (Spring ProblemDetail) ---------- */
 
@@ -96,7 +97,7 @@ async function dispatch<T>(method: HttpMethod, path: string, opts: { body?: unkn
 
 /* ---------- the signed-in user ---------- */
 
-const SESSION_KEY = 'tax0088.session'
+const SESSION_KEY = key('session')
 
 export function sessionEmail(): string | null {
   try {

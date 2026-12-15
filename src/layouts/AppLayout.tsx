@@ -17,6 +17,8 @@ import { NotificationBell } from '../features/notifications/NotificationBell'
 import { GlobalClientSearch } from '../features/clients/GlobalClientSearch'
 import { IdleTimeout } from '../features/session/IdleTimeout'
 import { SupportBanner } from './SupportBanner'
+import { DemoBanner } from '../components/DemoBanner'
+import { MS_SIGNOUT_KEY, microsoftMenuItems, signOutOfMicrosoft, useMicrosoftAccount } from '../auth/microsoftAccount'
 import { canOpenUrl } from '../auth/routePermissions'
 import { useCan } from '../auth/permissions'
 
@@ -67,6 +69,7 @@ function AppShell({ assistantOn }: { assistantOn: boolean }) {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const { me, signOut, roleNames } = useAuth()
+  const microsoftAccount = useMicrosoftAccount()
   const navigate = useNavigate()
   const location = useLocation()
   const t = useTerms()
@@ -141,9 +144,11 @@ function AppShell({ assistantOn }: { assistantOn: boolean }) {
       ...(canOpenUrl('/settings', held) ? [{ key: '/settings', icon: <SettingOutlined />, label: 'Firm settings' }] : []),
       { type: 'divider' as const },
       { key: 'signout', icon: <LogoutOutlined />, label: 'Sign out', danger: true },
+      ...microsoftMenuItems(microsoftAccount),
     ],
     onClick: async ({ key }: { key: string }) => {
-      if (key === 'signout') {
+      if (key === MS_SIGNOUT_KEY) await signOutOfMicrosoft(signOut)
+      else if (key === 'signout') {
         await signOut()
         navigate('/signin')
       } else navigate(key)
@@ -218,6 +223,7 @@ function AppShell({ assistantOn }: { assistantOn: boolean }) {
         {siderBottom}
       </Drawer>
       <Layout>
+        <DemoBanner />
         <SupportBanner />
         <Header className={`app-header${scrolled ? ' app-scrolled' : ''}`}>
           {isMobile && <Button type="text" icon={<MenuOutlined />} onClick={() => setDrawerOpen(true)} aria-label="Open menu" />}

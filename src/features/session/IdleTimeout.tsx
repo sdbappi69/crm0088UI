@@ -3,9 +3,10 @@ import { Button, Modal, Typography } from 'antd'
 import { ClockCircleOutlined } from '@ant-design/icons'
 import { useAuth } from '../../auth/AuthProvider'
 import { IdleTimer } from './idleTimer'
+import { key } from '../../config/storageKeys'
 
 /** Shown on the sign-in page after an idle sign-out. */
-export const IDLE_FLAG = 'tax0088.idleSignedOut'
+export const IDLE_FLAG = key('idleSignedOut')
 
 const EVENTS = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'scroll'] as const
 

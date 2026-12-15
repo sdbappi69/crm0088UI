@@ -1,3 +1,5 @@
+// First: moves tax0088.* browser storage to crm0088.* before any module below reads storage.
+import './config/runLegacyStorageMigration'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'

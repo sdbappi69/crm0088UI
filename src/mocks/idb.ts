@@ -1,8 +1,10 @@
+import { MOCK_IDB_NAME } from '../config/storageKeys'
+
 /**
  * A very small IndexedDB key-value wrapper for the mock server. Two stores: "kv" (the mock database object) and
  * "blobs" (file bytes). Under unit tests (jsdom, no indexedDB) every call is a no-op and the mock lives in memory.
  */
-const DB_NAME = 'tax0088-mock'
+const DB_NAME = MOCK_IDB_NAME
 const STORES = ['kv', 'blobs'] as const
 type Store = (typeof STORES)[number]
 

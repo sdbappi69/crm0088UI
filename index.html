@@ -16,7 +16,8 @@
         var reduce = false;
         try {
           // Only the active entry: the signed-in user's preferences, or the defaults (System) when signed out.
-          var p = JSON.parse(localStorage.getItem('tax0088.prefs.active') || '{}');
+          // tax0088.* is the name before the Dec 2026 rename, until main.tsx has migrated it.
+          var p = JSON.parse(localStorage.getItem('crm0088.prefs.active') || localStorage.getItem('tax0088.prefs.active') || '{}');
           var m = p.themeMode || 'system';
           var dark = m === 'dark' || (m === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
           mode = dark ? 'dark' : 'light';

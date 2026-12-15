@@ -19,7 +19,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parse } from 'yaml'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const ymlPath = resolve(process.env.ASSISTANT_INTENTS ?? join(root, '../tax0088API/src/main/resources/assistant/intents.yml'))
+const ymlPath = resolve(process.env.ASSISTANT_INTENTS ?? join(root, '../crm0088API/src/main/resources/assistant/intents.yml'))
 const outPath = join(root, 'src/assistant/catalog.generated.json')
 
 let yml

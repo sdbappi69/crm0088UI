@@ -6,7 +6,20 @@ onboarding, dashboards, settings) and a mobile-first client portal. Built on the
 sign-in, roles and permissions, Light/Dark/System theme, and an API layer that runs against a mock API in the
 browser or the real backend. The AI module from the seed is switched off for Phase 1.
 
-The matching backend is `../tax0088API` (Spring Boot, MongoDB).
+The matching backend is `../crm0088API` (Spring Boot, MongoDB).
+
+## Renamed from tax0088 (Dec 2026)
+
+The project was called tax0088. Package `crm0088-ui`, browser storage keys `crm0088.*`, the mock IndexedDB
+`crm0088-mock`, the dev and e2e window hooks `__crm0088*`, and the antd CSS variable key `crm0088`. The API repo is
+`../crm0088API`.
+
+- Storage migrates once, on the first load after the upgrade (`src/config/migrateLegacyStorage.ts`, run before
+  anything else reads storage): every `tax0088.*` key moves to `crm0088.*`, so users stay signed in and keep their
+  theme, compact mode, date format and portal profile. An existing `crm0088.*` key is never overwritten.
+- Mock data reseeds: the old mock database (`tax0088-mock`) and its edits are dropped, and fresh sample data is
+  written to `crm0088-mock`.
+- All storage names live in `src/config/storageKeys.ts`; use `key('name')` rather than spelling out the prefix.
 
 ## Run it
 
@@ -96,7 +109,7 @@ Outfit for the wordmark). Light and dark are both full themes.
 
 **Where values live.** `src/theme/tokens.ts` is the only file with raw colors, fonts, radii, shadows, spacing and
 motion. From it:
-- `antdTheme.ts` builds the antd `ThemeConfig` (seed, alias and component tokens, CSS variables with key `tax0088`);
+- `antdTheme.ts` builds the antd `ThemeConfig` (seed, alias and component tokens, CSS variables with key `crm0088`);
 - `cssVars.ts` writes the same values as `--app-*` custom properties on `<html>` (for `global.css` and the
   building blocks); `index.html` repeats the canvas and text colors in the no-flash script (a unit test keeps
   them equal);
@@ -270,7 +283,7 @@ onboarding. Public: `/onboard/:token` (invitation link, no sign-in).
 - Mock mode (default, `VITE_USE_MOCKS=true`): `npm run dev`. The whole API runs in the browser with demo data in
   IndexedDB. Sign in as `owner@demo.local`, `admin@demo.local`, `supervisor@demo.local`, `caseworker@demo.local`,
   `associate@demo.local`, `intern@demo.local` or the client `client@demo.local` (any password).
-- Live API: start `../tax0088API` on port 8081, then run with `VITE_USE_MOCKS=false npm run dev`. Vite forwards
+- Live API: start `../crm0088API` on port 8081, then run with `VITE_USE_MOCKS=false npm run dev`. Vite forwards
   `/api` to http://localhost:8081. Routes listed in `src/api/liveRoutes.ts` go to the backend; with
   `VITE_MOCK_FALLBACK=false` nothing falls back to demo data.
 - Dependency check of the shipped packages: `npm run audit:prod` (`npm audit --omit=dev`).

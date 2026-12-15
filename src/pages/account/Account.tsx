@@ -12,6 +12,7 @@ import { useAvailable } from '../../config/availability'
 import { demoApi } from '../../api/endpoints'
 import { DemoTitle } from '../../demo/Demo'
 import { useDemoMessage } from '../../demo/useDemoMessage'
+import { LEGACY_STORAGE_PREFIX, STORAGE_PREFIX } from '../../config/storageKeys'
 
 function ThemeCard({ mode, active, onClick }: { mode: ThemeMode; active: boolean; onClick: () => void }) {
   const half = (m: 'light' | 'dark') => (
@@ -138,8 +139,10 @@ function Profile() {
             <Button
               danger
               onClick={() => {
-                Object.keys(localStorage).filter((k) => k.startsWith('tax0088.')).forEach((k) => localStorage.removeItem(k))
-                Object.keys(sessionStorage).filter((k) => k.startsWith('tax0088.')).forEach((k) => sessionStorage.removeItem(k))
+                // Also any leftover keys from before the rename (src/config/migrateLegacyStorage.ts).
+                const ours = (k: string) => k.startsWith(STORAGE_PREFIX) || k.startsWith(LEGACY_STORAGE_PREFIX)
+                Object.keys(localStorage).filter(ours).forEach((k) => localStorage.removeItem(k))
+                Object.keys(sessionStorage).filter(ours).forEach((k) => sessionStorage.removeItem(k))
                 window.location.href = '/'
               }}
             >

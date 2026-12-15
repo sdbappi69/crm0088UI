@@ -12,11 +12,11 @@
 set -eu
 
 # The values of THIS project. The copy of this script in a new project gets the new values here.
-OLD_NAME=tax0088
+OLD_NAME=crm0088
 OLD_DISPLAY="CRM0088"
-OLD_PASCAL=Tax0088
-OLD_PACKAGE=tax0088
-OLD_DB=tax0088_db
+OLD_PASCAL=Crm0088
+OLD_PACKAGE=crm0088
+OLD_DB=crm0088_db
 OLD_API_PORT=8081
 OLD_UI_PORT=5174
 
@@ -110,6 +110,8 @@ replace_port() {
 D_DISPLAY=$(esc "$DISPLAY_NAME")
 
 # Rewrites one text file in place (sed -i.bak works with both BSD and GNU sed).
+# Order matters: an all-caps display name can equal the upper-case id, so <UPPER>_ (env vars) is
+# replaced first, then the display name, then any other upper-case id, then the Pascal prefix (class names).
 rewrite() {
   f="$1"
   sed -i.rename-bak \
@@ -118,8 +120,10 @@ rewrite() {
     -e "s|com/$OLD_PACKAGE\$|com/$PACKAGE|g" \
     -e "s|$OLD_DB|$DB|g" \
     -e "s|${OLD_PASCAL}Application|${PASCAL}Application|g" \
-    -e "s|$OLD_UPPER|$UPPER|g" \
+    -e "s|${OLD_UPPER}_|${UPPER}_|g" \
     -e "s|$OLD_DISPLAY|$D_DISPLAY|g" \
+    -e "s|$OLD_UPPER|$UPPER|g" \
+    -e "s|$OLD_PASCAL|$PASCAL|g" \
     -e "s|$OLD_NAME|$NAME|g" \
     "$f"
   rm -f "$f.rename-bak"

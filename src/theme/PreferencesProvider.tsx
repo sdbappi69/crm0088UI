@@ -1,16 +1,17 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { UserPreferences } from '../api/types'
+import { key } from '../config/storageKeys'
 
 /**
  * User preferences (theme mode, density, sidebar, date format). The theme itself is applied by ThemeProvider.
  *
- * Preferences are stored per user (tax0088.prefs.<userId>). tax0088.prefs.active mirrors whatever is applied right
+ * Preferences are stored per user (crm0088.prefs.<userId>). crm0088.prefs.active mirrors whatever is applied right
  * now, so the early script in index.html can set the theme before React loads; signed out it holds the
- * defaults (theme System). tax0088.prefs is the old shared entry, moved to the next user who signs in.
+ * defaults (theme System). crm0088.prefs is the old shared entry, moved to the next user who signs in.
  */
-const ACTIVE_KEY = 'tax0088.prefs.active'
-const LEGACY_KEY = 'tax0088.prefs'
-const userKey = (userId: string) => `tax0088.prefs.${userId}`
+const ACTIVE_KEY = key('prefs.active')
+const LEGACY_KEY = key('prefs')
+const userKey = (userId: string) => key(`prefs.${userId}`)
 const SAVE_DEBOUNCE_MS = 500
 
 /**

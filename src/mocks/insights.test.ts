@@ -3,6 +3,7 @@ import type { AdminDashboard, AdminInsights, MyDashboard, MyInsights } from '../
 import type { Query } from '../api/http'
 import { handleMockRequest } from './handlers'
 import { MOCK_SCHEMA_VERSION } from './version'
+import { key } from '../config/storageKeys'
 import { mondayOf, onTimeOf, perDay, perWeek, plusDays, weekStartsEnding, weekStartsFor, zoneDate } from './insights'
 
 describe('insights calendar (America/New_York)', () => {
@@ -46,7 +47,7 @@ describe('insights calendar (America/New_York)', () => {
 })
 
 describe('mock dashboard insights agree with the dashboard counts', () => {
-  const as = (email: string) => localStorage.setItem('tax0088.session', JSON.stringify({ email, name: email, v: MOCK_SCHEMA_VERSION }))
+  const as = (email: string) => localStorage.setItem(key('session'), JSON.stringify({ email, name: email, v: MOCK_SCHEMA_VERSION }))
   const get = <T,>(path: string, query: Query = {}) => handleMockRequest<T>('GET', path, { query })
   const sum = (xs: { count: number }[]) => xs.reduce((a, x) => a + x.count, 0)
 

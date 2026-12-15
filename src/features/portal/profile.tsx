@@ -1,12 +1,13 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { PortalProfileContext } from './profileContext'
 import { useAuth } from '../../auth/AuthProvider'
+import { key } from '../../config/storageKeys'
 
 /**
  * The client profile the portal shows (R6.6): a client login may be linked to several profiles (for example
  * personal and a business). The choice is kept per user in this browser; every portal call names the profile.
  */
-const keyFor = (userId: string) => `tax0088.portal.profile.${userId}`
+const keyFor = (userId: string) => key(`portal.profile.${userId}`)
 
 export function PortalProfileProvider({ children }: { children: ReactNode }) {
   const { me } = useAuth()

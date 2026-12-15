@@ -1,7 +1,7 @@
 # Phase 2 roadmap
 
-Items planned after the Phase 1 go-live. Each item says which side has work: backend (tax0088API), frontend
-(tax0088UI) or both.
+Items planned after the Phase 1 go-live. Each item says which side has work: backend (crm0088API), frontend
+(crm0088UI) or both.
 
 ## Self-service signup (SaaS)
 

@@ -1,3 +1,5 @@
+import { key } from '../config/storageKeys'
+
 /**
  * The mock store for demo actions (src/config/availability.ts), kept in sessionStorage so changes last for the
  * browser session. Mock routes write it; it never reaches the backend.
@@ -8,7 +10,7 @@ export interface DemoState {
   profiles?: Record<string, { name?: string; phone?: string }>
 }
 
-const KEY = 'tax0088.demo.store'
+const KEY = key('demo.store')
 
 export function readDemo(): DemoState {
   try {

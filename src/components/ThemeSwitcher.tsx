@@ -10,7 +10,7 @@ const options: { value: ThemeMode; label: string; icon: React.ReactNode }[] = [
 ]
 
 /** Header icon button with a Light / Dark / System menu. Saves to the user profile. */
-export function ThemeSwitcher() {
+export function ThemeSwitcher({ className }: { className?: string } = {}) {
   const { prefs, isDark, save } = usePrefs()
   return (
     <Dropdown
@@ -23,7 +23,7 @@ export function ThemeSwitcher() {
       }}
     >
       <Tooltip title="Theme">
-        <Button type="text" shape="circle" aria-label="Theme" icon={prefs.themeMode === 'system' ? <DesktopOutlined /> : isDark ? <MoonOutlined /> : <SunOutlined />} />
+        <Button type="text" shape="circle" className={className} aria-label="Theme" icon={prefs.themeMode === 'system' ? <DesktopOutlined /> : isDark ? <MoonOutlined /> : <SunOutlined />} />
       </Tooltip>
     </Dropdown>
   )

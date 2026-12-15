@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { RouterProvider } from 'react-router'
 import { PreferencesProvider } from './theme/PreferencesProvider'
 import { PreferencesSync } from './theme/PreferencesSync'
+import { ThemeProvider } from './theme/ThemeProvider'
 import { AuthProvider } from './auth/AuthProvider'
 import { router } from './router'
 import { ApiError } from './api/http'
@@ -19,16 +20,18 @@ const queryClient = new QueryClient({
 })
 
 // Dev only: lets e2e tests drive the cache (e2e/dashboard-refresh.spec.ts). Not present in production builds.
-if ((import.meta.env.DEV || import.meta.env.VITE_E2E_HOOKS === 'true')) (window as Window & { __tax0088QueryClient?: QueryClient }).__tax0088QueryClient = queryClient
+if ((import.meta.env.DEV || import.meta.env.VITE_E2E_HOOKS === 'true')) (window as Window & { __crm0088QueryClient?: QueryClient }).__crm0088QueryClient = queryClient
 
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <PreferencesProvider>
         <AuthProvider>
-          <PreferencesSync />
-          <ApiStatusBanner />
-          <RouterProvider router={router} />
+          <ThemeProvider>
+            <PreferencesSync />
+            <ApiStatusBanner />
+            <RouterProvider router={router} />
+          </ThemeProvider>
         </AuthProvider>
       </PreferencesProvider>
     </QueryClientProvider>

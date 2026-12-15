@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { useSearchParams } from 'react-router'
 import { Card, Skeleton, Tabs } from 'antd'
-import { PageHeader } from '../../components/PageHeader'
+import { PageHeader } from '../../components/ui/PageHeader'
 import { AiIcon } from '../../components/Ai'
 import { useAiStatus } from '../../api/hooks'
 import { usePermissionCheck } from '../../auth/permissions'
@@ -51,7 +51,7 @@ export default function Settings() {
   const blockedKey = unavailableKeyForUrl(`/settings?tab=${tab}`)
   return (
     <>
-      <PageHeader title="Settings" subtitle="How your firm works: people's roles, templates, security and data." />
+      <PageHeader eyebrow="Firm" title="Settings" subtitle="How your firm works: people's roles, templates, security and data." />
       <Card>
         {blockedKey && can(TAB_PERMISSIONS['/settings'][tab] ?? []) ? (
           <RequireAvailable k={blockedKey}>{null}</RequireAvailable>

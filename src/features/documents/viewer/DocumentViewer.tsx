@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Alert, App, Button, Descriptions, Empty, Input, List, Modal, Popconfirm, Result, Space, Spin, Tabs, Tag, Tooltip, Typography } from 'antd'
+import { Alert, App, Button, Descriptions, Input, List, Modal, Popconfirm, Result, Space, Spin, Tabs, Tag, Tooltip, Typography } from 'antd'
 import { CloudDownloadOutlined, CompressOutlined, ExpandOutlined, LockOutlined, PrinterOutlined } from '@ant-design/icons'
 import { useAuth } from '../../../auth/AuthProvider'
 import { useCan } from '../../../auth/permissions'
@@ -16,6 +16,8 @@ import { PdfDocView } from './PdfDocView'
 import { ImageView } from './ImageView'
 import { CsvView, DocxView, TextView, XlsxView } from './OfficeViews'
 import type { Doc } from '../../../api/types'
+import { StatusTag } from '../../../components/ui/StatusTag'
+import { EmptyState } from '../../../components/ui/EmptyState'
 
 const SCAN_TEXT: Record<string, string> = {
   PENDING: 'This file is still being checked for viruses. The preview opens when the check is done.',
@@ -95,8 +97,8 @@ export default function DocumentViewer({ id, onClose, portal = false }: { id: st
       className="p-viewer-modal"
       title={
         <Space wrap size={8} style={{ paddingRight: 32 }}>
-          <span className="p-truncate" style={{ maxWidth: 420 }}>{d?.name ?? 'Document'}</span>
-          {d?.visibility === 'INTERNAL' && <Tag icon={<LockOutlined />} color="orange">Internal</Tag>}
+          <span className="p-truncate app-max-420">{d?.name ?? 'Document'}</span>
+          {d?.visibility === 'INTERNAL' && <StatusTag tone="warning" icon={<LockOutlined />}>Internal</StatusTag>}
           {d && <Tag>v{d.currentVersion}</Tag>}
           {d && scan === 'CLEAN' && canDownload && <Button size="small" icon={<CloudDownloadOutlined />} onClick={download}>Download</Button>}
           {d && previewable && canPrint && PRINTABLE.includes(kind) && <Button size="small" icon={<PrinterOutlined />} onClick={print} disabled={!content.data}>Print</Button>}
@@ -190,7 +192,7 @@ function SidePanel({ doc }: { doc: Doc }) {
                 dataSource={[...doc.versions].sort((a, b) => b.version - a.version)}
                 renderItem={(v) => (
                   <List.Item>
-                    <List.Item.Meta title={<span>v{v.version} {v.version === doc.currentVersion && <Tag color="green">Current</Tag>}</span>} description={`${f.dateTime(v.uploadedAt)}, ${v.uploadedByName}, ${formatBytes(v.sizeBytes)}`} />
+                    <List.Item.Meta title={<span>v{v.version} {v.version === doc.currentVersion && <StatusTag tone="success">Current</StatusTag>}</span>} description={`${f.dateTime(v.uploadedAt)}, ${v.uploadedByName}, ${formatBytes(v.sizeBytes)}`} />
                   </List.Item>
                 )}
               />
@@ -227,12 +229,12 @@ function Comments({ doc }: { doc: Doc }) {
   const remove = useDocMutation((cid: string) => documentsApi.removeComment(doc.id, cid))
   return (
     <div>
-      <Typography.Paragraph type="secondary" style={{ fontSize: 12 }}>Internal: only staff see these comments.</Typography.Paragraph>
+      <Typography.Paragraph type="secondary" className="app-small">Internal: only staff see these comments.</Typography.Paragraph>
       <Input.TextArea rows={2} value={text} maxLength={2000} onChange={(e) => setText(e.target.value)} placeholder="Add a comment" aria-label="New comment" />
       <Button
         size="small"
         type="primary"
-        style={{ marginTop: 6, marginBottom: 8 }}
+        className="app-mt-1 app-mb-2"
         disabled={!text.trim()}
         loading={add.isPending}
         onClick={() => add.mutateAsync(text.trim()).then(() => { setText(''); message.success('Comment added') }).catch((e) => showError(e))}
@@ -240,7 +242,7 @@ function Comments({ doc }: { doc: Doc }) {
         Add comment
       </Button>
       {comments.data && comments.data.length === 0 ? (
-        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No comments yet." />
+        <EmptyState compact title="No comments yet." />
       ) : (
         <List
           size="small"
@@ -254,7 +256,7 @@ function Comments({ doc }: { doc: Doc }) {
                 </Popconfirm>,
               ] : []}
             >
-              <List.Item.Meta title={<span>{c.authorName} <Typography.Text type="secondary" style={{ fontSize: 12, fontWeight: 400 }}>{f.dateTime(c.createdAt)}</Typography.Text></span>} description={<span style={{ whiteSpace: 'pre-wrap' }}>{c.body}</span>} />
+              <List.Item.Meta title={<span>{c.authorName} <Typography.Text type="secondary" className="app-small app-regular">{f.dateTime(c.createdAt)}</Typography.Text></span>} description={<span className="app-pre">{c.body}</span>} />
             </List.Item>
           )}
         />

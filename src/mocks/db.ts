@@ -50,6 +50,7 @@ import type {
 import { idb } from './idb'
 import { clearBlobMemory } from './files'
 import { MOCK_SCHEMA_VERSION } from './version'
+import { key } from '../config/storageKeys'
 
 type Tenant<T> = T & { firmId: string }
 
@@ -174,7 +175,7 @@ export interface Db {
   ai: Record<string, AiSettings>
 }
 
-const GEN_KEY = 'tax0088.mock.gen'
+const GEN_KEY = key('mock.gen')
 
 let current: Db | null = null
 let loading: Promise<Db> | null = null

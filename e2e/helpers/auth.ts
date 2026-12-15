@@ -44,23 +44,23 @@ export async function signOut(page: Page) {
 }
 
 /** The assistant's name in the default build (VITE_APP_NAME unset). */
-export const ASSISTANT = 'Tax0088 AI'
+export const ASSISTANT = 'CRM0088 AI'
 
 /** Dev-only request log and query client (src/api/http.ts, src/App.tsx). */
 export type Rec = { method: string; path: string; body?: string }
 export type DevWindow = Window & {
-  __tax0088Requests?: Rec[]
-  __tax0088QueryClient?: { getQueryCache: () => { getAll: () => { state: unknown }[] }; getMutationCache: () => { getAll: () => { state: unknown }[] } }
+  __crm0088Requests?: Rec[]
+  __crm0088QueryClient?: { getQueryCache: () => { getAll: () => { state: unknown }[] }; getMutationCache: () => { getAll: () => { state: unknown }[] } }
 }
 
 export async function startRecording(page: Page) {
-  await page.evaluate(() => ((window as DevWindow).__tax0088Requests = []))
+  await page.evaluate(() => ((window as DevWindow).__crm0088Requests = []))
 }
 
-export const recorded = (page: Page) => page.evaluate(() => (window as DevWindow).__tax0088Requests ?? [])
+export const recorded = (page: Page) => page.evaluate(() => (window as DevWindow).__crm0088Requests ?? [])
 
 /** The staff side menu. */
 export const sideMenu = (page: Page) => page.getByRole('navigation').getByRole('menu', { name: 'Main menu' })
 
 /** Reads the mock store with a function given as source text (E2E hooks builds only). */
-export const mockDb = <T,>(page: Page, fn: string) => page.evaluate((src) => new Function('db', `return (${src})(db)`)((window as unknown as { __tax0088MockDb: () => unknown }).__tax0088MockDb()), fn) as Promise<T>
+export const mockDb = <T,>(page: Page, fn: string) => page.evaluate((src) => new Function('db', `return (${src})(db)`)((window as unknown as { __crm0088MockDb: () => unknown }).__crm0088MockDb()), fn) as Promise<T>

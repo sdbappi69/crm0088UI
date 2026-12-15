@@ -24,7 +24,7 @@ export function TinField({ client }: { client: Client }) {
       <Typography.Text code data-testid="tin-value" aria-live="polite">{r.value ?? masked}</Typography.Text>
       {r.value ? (
         <>
-          <Typography.Text type="secondary" style={{ fontSize: 12 }}>Hides in {r.secondsLeft}s</Typography.Text>
+          <Typography.Text type="secondary" className="app-small">Hides in {r.secondsLeft}s</Typography.Text>
           <Button size="small" icon={<EyeInvisibleOutlined />} onClick={r.hide}>Hide</Button>
         </>
       ) : (

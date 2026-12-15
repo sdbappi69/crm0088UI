@@ -110,22 +110,22 @@ export function UploadDialog({ open, clientId, folder, existing, onClose }: Prop
           {files.length > 0 && (
             <List
               size="small"
-              style={{ marginTop: 12 }}
+              className="app-mt-3"
               dataSource={files}
               renderItem={(f, i) => (
                 <List.Item actions={[<Button key="r" size="small" type="link" onClick={() => setFiles(files.filter((_, j) => j !== i))} disabled={upload.isPending}>Remove</Button>]}>
                   <div style={{ minWidth: 0, flex: 1 }}>
-                    <Typography.Text ellipsis style={{ maxWidth: 360 }}>{f.name}</Typography.Text> <Typography.Text type="secondary">{formatBytes(f.size)}</Typography.Text>
+                    <Typography.Text ellipsis className="app-max-360">{f.name}</Typography.Text> <Typography.Text type="secondary">{formatBytes(f.size)}</Typography.Text>
                     {progress !== null && <Progress percent={Math.round(progress * 100)} size="small" />}
                   </div>
                 </List.Item>
               )}
             />
           )}
-          {sameName.length > 0 && <Alert style={{ marginTop: 12 }} type="info" showIcon title={`Already in this folder: ${sameName.join(', ')}. Both copies will be kept.`} />}
-          {tooBig.length > 0 && <Alert style={{ marginTop: 12 }} type="error" showIcon title={`Too large (over ${limits.maxFileMb} MB): ${tooBig.map((f) => f.name).join(', ')}`} />}
-          {files.length > limits.maxFiles && <Alert style={{ marginTop: 12 }} type="error" showIcon title={`Pick at most ${limits.maxFiles} files at once.`} />}
-          <Form layout="vertical" style={{ marginTop: 12 }}>
+          {sameName.length > 0 && <Alert className="app-mt-3" type="info" showIcon title={`Already in this folder: ${sameName.join(', ')}. Both copies will be kept.`} />}
+          {tooBig.length > 0 && <Alert className="app-mt-3" type="error" showIcon title={`Too large (over ${limits.maxFileMb} MB): ${tooBig.map((f) => f.name).join(', ')}`} />}
+          {files.length > limits.maxFiles && <Alert className="app-mt-3" type="error" showIcon title={`Pick at most ${limits.maxFiles} files at once.`} />}
+          <Form layout="vertical" className="app-mt-3">
             <Form.Item label="Document type (optional)">
               <Select allowClear showSearch optionFilterProp="label" value={docType} onChange={setDocType} options={(types.data ?? []).map((t) => ({ value: t.key, label: t.label }))} placeholder="Pick a type" />
             </Form.Item>

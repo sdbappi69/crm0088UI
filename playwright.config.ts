@@ -14,6 +14,10 @@ const live = process.env.E2E_LIVE === '1'
 const MOCK_URL = `http://localhost:${UI_PORT + 10}`
 const FLAGS_OFF_URL = `http://localhost:${UI_PORT + 11}`
 const LIVE_URL = `http://localhost:${UI_PORT + 12}`
+// The development server (mock mode): the only one with /dev/style-guide. Used by the a11y and visual projects.
+const DEV_URL = `http://localhost:${UI_PORT + 13}`
+// Visual regression only when asked for (npm run test:visual), so normal runs never depend on font rasterization.
+const visual = process.env.VISUAL === '1'
 
 const server = (port: number, env: Record<string, string>) => ({
   // A production build served by vite preview: far lighter than a dev server under parallel load, and it is
@@ -39,12 +43,19 @@ export default defineConfig({
   webServer: [
     server(UI_PORT + 10, { VITE_USE_MOCKS: 'true' }),
     server(UI_PORT + 11, { VITE_USE_MOCKS: 'true', VITE_DEMO_FEATURES: 'false', VITE_AI_ENABLED: 'false', VITE_APP_NAME: 'Acme Desk', VITE_BRAND_COLOR: '#1d4ed8' }),
+    {
+      command: `npx vite --port ${UI_PORT + 13} --strictPort --bypass-lock`,
+      url: DEV_URL,
+      reuseExistingServer: !process.env.CI,
+      timeout: 240_000,
+      env: { VITE_AUTH_PROVIDER: 'mock', VITE_USE_MOCKS: 'true', VITE_E2E_HOOKS: 'true' },
+    },
     ...(live ? [server(UI_PORT + 12, { VITE_USE_MOCKS: 'false', VITE_MOCK_FALLBACK: 'false', VITE_API_BASE_URL: '/api' })] : []),
   ],
   projects: [
     {
       name: 'desktop',
-      testIgnore: /(live|flags-off|portal)\.spec\.ts/,
+      testIgnore: /(live|flags-off|portal|a11y|visual)\.spec\.ts/,
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
     },
     {
@@ -57,6 +68,20 @@ export default defineConfig({
       testMatch: /flags-off\.spec\.ts/,
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, baseURL: FLAGS_OFF_URL },
     },
+    {
+      name: 'a11y',
+      testMatch: /a11y\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'], baseURL: DEV_URL },
+    },
+    ...(visual
+      ? [
+          {
+            name: 'visual',
+            testMatch: /visual\.spec\.ts/,
+            use: { ...devices['Desktop Chrome'], baseURL: DEV_URL, deviceScaleFactor: 1 },
+          },
+        ]
+      : []),
     // Only with E2E_LIVE=1, so the default run never points tests at a live server that was not started.
     ...(live
       ? [

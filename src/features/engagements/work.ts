@@ -27,11 +27,11 @@ export function groupByDue<T extends { dueDate: string | null }>(list: T[], toda
   return out
 }
 
-export const PRIORITY: Record<Priority, { label: string; color: string }> = {
-  LOW: { label: 'Low', color: 'default' },
-  NORMAL: { label: 'Normal', color: 'blue' },
-  HIGH: { label: 'High', color: 'orange' },
-  URGENT: { label: 'Urgent', color: 'red' },
+export const PRIORITY: Record<Priority, { label: string }> = {
+  LOW: { label: 'Low' },
+  NORMAL: { label: 'Normal' },
+  HIGH: { label: 'High' },
+  URGENT: { label: 'Urgent' },
 }
 
 /** Task statuses that need a reason when a person moves a task into them. */

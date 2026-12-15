@@ -157,12 +157,12 @@ async function mock<T>(method: HttpMethod, path: string, body: unknown, query?: 
 }
 
 /**
- * Dev-only, opt-in hook for the e2e privacy checks: when a test sets window.__tax0088Requests = [], every API
+ * Dev-only, opt-in hook for the e2e privacy checks: when a test sets window.__crm0088Requests = [], every API
  * call is appended (method, path, JSON body). The body of PUT /settings/ai/key is never recorded.
  */
 function recordForTests(method: HttpMethod, path: string, body: unknown) {
   if (!(import.meta.env.DEV || import.meta.env.VITE_E2E_HOOKS === 'true')) return
-  const log = (window as unknown as { __tax0088Requests?: { method: string; path: string; body?: string }[] }).__tax0088Requests
+  const log = (window as unknown as { __crm0088Requests?: { method: string; path: string; body?: string }[] }).__crm0088Requests
   if (!log) return
   const secret = method === 'PUT' && path.startsWith('/settings/ai/key')
   log.push({ method, path, body: body === undefined ? undefined : secret ? '[not recorded]' : JSON.stringify(body) })
@@ -334,4 +334,4 @@ export { isLiveRoute } from './liveRoutes'
 
 // Dev and e2e only: lets privacy tests call the API as the signed-in user, for example to prove a client gets 404
 // for an internal document id. Never in a production build without VITE_E2E_HOOKS.
-if ((import.meta.env.DEV || import.meta.env.VITE_E2E_HOOKS === 'true') && typeof window !== 'undefined') (window as Window & { __tax0088Http?: typeof http }).__tax0088Http = http
+if ((import.meta.env.DEV || import.meta.env.VITE_E2E_HOOKS === 'true') && typeof window !== 'undefined') (window as Window & { __crm0088Http?: typeof http }).__crm0088Http = http

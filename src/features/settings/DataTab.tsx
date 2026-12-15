@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Alert, App, Button, Empty, Input, Modal, Table, Tag, Typography } from 'antd'
+import { Alert, App, Button, Input, Modal, Table, Typography } from 'antd'
 import { CloudDownloadOutlined, DeleteOutlined, ExportOutlined } from '@ant-design/icons'
 import { saveBlob } from '../../api/http'
 import { useApiError } from '../../api/errors'
@@ -10,13 +10,15 @@ import { useFmt } from '../../utils/format'
 import { useTerms } from '../terms/useTerm'
 import { dataApi, dataKeys, useExports, useRetentionDue } from './dataApi'
 import type { ExportJob, RetentionDue } from '../../api/types'
+import { StatusTag } from '../../components/ui/StatusTag'
+import { EmptyState } from '../../components/ui/EmptyState'
 
-const STATUS: Record<ExportJob['status'], { label: string; color: string }> = {
-  QUEUED: { label: 'Queued', color: 'default' },
-  RUNNING: { label: 'Preparing', color: 'processing' },
-  READY: { label: 'Ready', color: 'green' },
-  EXPIRED: { label: 'Expired', color: 'default' },
-  FAILED: { label: 'Failed', color: 'red' },
+const STATUS: Record<ExportJob['status'], { label: string }> = {
+  QUEUED: { label: 'Queued' },
+  RUNNING: { label: 'Preparing' },
+  READY: { label: 'Ready' },
+  EXPIRED: { label: 'Expired' },
+  FAILED: { label: 'Failed' },
 }
 const size = (n: number) => (n > 1_048_576 ? `${(n / 1_048_576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`)
 
@@ -52,7 +54,7 @@ function Exports() {
   }
   return (
     <section aria-labelledby="data-export">
-      <Typography.Title level={5} id="data-export" style={{ marginTop: 0 }}>Export all firm data</Typography.Title>
+      <Typography.Title level={5} id="data-export" className="app-mt-0">Export all firm data</Typography.Title>
       <Typography.Paragraph type="secondary">
         A ZIP with every record as JSON and the current version of every document. SSN and EIN are not included. The download stays available for 24 hours.
       </Typography.Paragraph>
@@ -66,11 +68,11 @@ function Exports() {
         dataSource={list.data?.items ?? []}
         pagination={false}
         scroll={{ x: 720 }}
-        locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No exports yet" /> }}
+        locale={{ emptyText: <EmptyState compact title="No exports yet" /> }}
         columns={[
           { title: 'Started', render: (_, j) => f.dateTime(j.createdAt), width: 180 },
           { title: 'By', dataIndex: 'requestedByName', width: 160 },
-          { title: 'Status', width: 110, render: (_, j) => <Tag color={STATUS[j.status].color}>{STATUS[j.status].label}</Tag> },
+          { title: 'Status', width: 110, render: (_, j) => <StatusTag kind="exportJob" status={j.status}>{STATUS[j.status].label}</StatusTag> },
           { title: 'Contents', render: (_, j) => (j.status === 'READY' ? `${j.recordCount} records, ${j.fileCount} files, ${size(j.sizeBytes)}` : j.error ?? '') },
           { title: 'Available until', width: 180, render: (_, j) => (j.status === 'READY' && j.expiresAt ? f.dateTime(j.expiresAt) : '') },
           { title: '', width: 130, render: (_, j) => j.status === 'READY' && <Button size="small" icon={<CloudDownloadOutlined />} loading={busy === j.id} onClick={() => get(j)}>Download</Button> },
@@ -103,7 +105,7 @@ function Retention() {
       .catch(showError)
   return (
     <section aria-labelledby="data-retention">
-      <Typography.Title level={5} id="data-retention" style={{ marginTop: 0 }}>Due for disposal</Typography.Title>
+      <Typography.Title level={5} id="data-retention" className="app-mt-0">Due for disposal</Typography.Title>
       <Typography.Paragraph type="secondary">
         {t.clients} whose records are past the firm's retention period. Disposing removes their documents for good; the {t.lc.client} record and the audit trail stay.
       </Typography.Paragraph>
@@ -115,7 +117,7 @@ function Retention() {
         pagination={false}
         scroll={{ x: 640 }}
         rowSelection={{ selectedRowKeys: selected, onChange: (k) => setSelected(k as string[]), getCheckboxProps: (r) => ({ 'aria-label': `Select ${r.displayName}` }) }}
-        locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Nothing is due for disposal" /> }}
+        locale={{ emptyText: <EmptyState compact title="Nothing is due for disposal" /> }}
         columns={[
           { title: t.client, render: (_, r) => `${r.clientNumber} ${r.displayName}` },
           { title: 'Due since', width: 130, render: (_, r) => f.date(r.dueSince) },
@@ -123,7 +125,7 @@ function Retention() {
           { title: 'Why', dataIndex: 'reason' },
         ]}
       />
-      <Button danger icon={<DeleteOutlined />} disabled={!selected.length} style={{ marginTop: 12 }} onClick={() => { setTyped(''); setConfirming(true) }}>
+      <Button danger icon={<DeleteOutlined />} disabled={!selected.length} className="app-mt-3" onClick={() => { setTyped(''); setConfirming(true) }}>
         Dispose {selected.length || ''} selected
       </Button>
       <Modal

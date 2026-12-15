@@ -9,6 +9,7 @@ import { useApiError } from '../../api/errors'
 import { useFmt } from '../../utils/format'
 import { actionLabel, AUDIT_ACTIONS } from '../audit/labels'
 import type { AuditEvent, AuditQuery, DocTypeDef, LoginRecord, SupportGrant } from '../../api/types'
+import { StatusTag } from '../../components/ui/StatusTag'
 
 /** R4.6: document types used to categorize files. */
 export function DocTypesTab() {
@@ -23,7 +24,7 @@ function DocTypesEditor({ saved }: { saved: DocTypeDef[] }) {
   const { message } = App.useApp()
   const dirty = JSON.stringify(rows) !== JSON.stringify(saved)
   return (
-    <div style={{ maxWidth: 680 }}>
+    <div className="app-max-680">
       <Typography.Paragraph type="secondary">Types people pick when they upload or categorize a document. Removing a type keeps it on documents that already use it.</Typography.Paragraph>
       <Table<DocTypeDef & { i: number }>
         rowKey="i"
@@ -36,7 +37,7 @@ function DocTypesEditor({ saved }: { saved: DocTypeDef[] }) {
           { title: '', width: 50, render: (_, r) => <Button type="text" danger icon={<DeleteOutlined />} aria-label={`Remove ${r.label}`} onClick={() => setRows(rows.filter((_, j) => j !== r.i))} /> },
         ]}
       />
-      <Space style={{ marginTop: 12 }}>
+      <Space className="app-mt-3">
         <Button icon={<PlusOutlined />} onClick={() => setRows([...rows, { key: '', label: '' }])}>Add type</Button>
         <Button
           type="primary"
@@ -62,7 +63,7 @@ export function SupportTab() {
   const revoke = useInvalidating(supportGrantsApi.revoke, [adminKeys.coll('support-grants')])
   const active = (q.data ?? []).filter((g) => dayjs(g.expiresAt).isAfter(dayjs()))
   return (
-    <div style={{ maxWidth: 820 }}>
+    <div className="app-max-820">
       <Typography.Paragraph type="secondary">
         Platform support cannot see your firm unless you grant access here. A grant lasts at most 72 hours, gives read-only access and every request made with it is in your audit log.
       </Typography.Paragraph>
@@ -128,7 +129,7 @@ export function SecurityTab() {
   const f = useFmt()
   return (
     <div>
-      <Space style={{ marginBottom: 12 }}>
+      <Space className="app-mb-3">
         <Switch checked={flagged} onChange={(v) => { setFlagged(v); setPage({ ...page, page: 0 }) }} aria-label="Only unusual sign-ins" />
         <span>Only unusual sign-ins</span>
       </Space>
@@ -141,10 +142,10 @@ export function SecurityTab() {
         columns={[
           { title: 'When', dataIndex: 'at', width: 180, render: (v: string) => f.dateTime(v) },
           { title: 'Email', dataIndex: 'email' },
-          { title: 'Result', render: (_, r) => (r.success ? <Tag color="green">Signed in</Tag> : <Tag color="red">Failed</Tag>) },
+          { title: 'Result', render: (_, r) => (r.success ? <StatusTag tone="success">Signed in</StatusTag> : <StatusTag tone="danger">Failed</StatusTag>) },
           { title: 'IP address', dataIndex: 'ip' },
           { title: 'Device', dataIndex: 'userAgent', ellipsis: true },
-          { title: 'Note', render: (_, r) => (r.flagged ? <span style={{ color: 'var(--p-warning, #d97706)' }}><WarningFilled /> {r.reason ?? 'Unusual sign-in'}</span> : r.reason) },
+          { title: 'Note', render: (_, r) => (r.flagged ? <span className="p-flag-text"><WarningFilled aria-hidden /> {r.reason ?? 'Unusual sign-in'}</span> : r.reason) },
         ]}
       />
     </div>
@@ -161,14 +162,14 @@ export function AuditTab({ initial }: { initial?: AuditQuery }) {
   const set = (patch: Partial<AuditQuery>) => setQuery((p) => ({ ...p, ...patch, page: 0 }))
   return (
     <div>
-      <Space wrap style={{ marginBottom: 12 }}>
-        <Select allowClear showSearch={{ optionFilterProp: 'label' }} placeholder="Anyone" aria-label="Person" style={{ width: 200 }} value={query.actorId} onChange={(v) => set({ actorId: v })} options={(users.data?.items ?? []).map((u) => ({ value: u.id, label: u.name }))} />
+      <Space wrap className="app-mb-3">
+        <Select allowClear showSearch={{ optionFilterProp: 'label' }} placeholder="Anyone" aria-label="Person" className="app-w-200" value={query.actorId} onChange={(v) => set({ actorId: v })} options={(users.data?.items ?? []).map((u) => ({ value: u.id, label: u.name }))} />
         <Select
           allowClear
           showSearch={{ optionFilterProp: 'label' }}
           placeholder="Any action"
           aria-label="Action"
-          style={{ width: 240 }}
+          className="app-w-240"
           value={query.action}
           onChange={(v) => set({ action: v })}
           options={[...Object.keys(AUDIT_ACTIONS).map((a) => ({ value: a, label: AUDIT_ACTIONS[a] })), { value: 'CLIENT_*', label: 'Any client change' }, { value: 'DOCUMENT_*', label: 'Any document action' }]}
@@ -185,7 +186,7 @@ export function AuditTab({ initial }: { initial?: AuditQuery }) {
           placeholder={query.clientId ? 'Any document' : 'Pick a client first'}
           aria-label="Document"
           disabled={!query.clientId}
-          style={{ width: 240 }}
+          className="app-w-240"
           value={query.documentId}
           onChange={(v) => set({ documentId: v })}
           options={(docs.data?.items ?? []).map((d) => ({ value: d.id, label: d.name }))}

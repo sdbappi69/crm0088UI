@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { App, Button, Empty, Input, Modal, Popconfirm, Select, Space, Switch, Tag, Tree, Typography } from 'antd'
+import { App, Button, Input, Modal, Popconfirm, Select, Space, Switch, Tree, Typography } from 'antd'
 import { ArrowDownOutlined, ArrowUpOutlined, DeleteOutlined, FolderOutlined, LockOutlined, PlusOutlined } from '@ant-design/icons'
 import type { DataNode } from 'antd/es/tree'
 import { folderTemplatesApi, useCrud, useFolderTemplates, useServiceTypes } from '../admin/api'
@@ -7,13 +7,15 @@ import { useApiError } from '../../api/errors'
 import { useTerms } from '../terms/useTerm'
 import type { FolderTemplate, FolderTemplateNode } from '../../api/types'
 import { at, siblingsOf, treeOps, type Path } from './folderTree'
+import { StatusTag } from '../../components/ui/StatusTag'
+import { EmptyState } from '../../components/ui/EmptyState'
 
 /** R4.1, R4.2: the folder structure every client (and every year) starts with. Internal folders are never shown to clients. */
 export function FolderTemplatesTab() {
   const list = useFolderTemplates()
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const current = list.data?.find((x) => x.id === (selectedId ?? list.data?.find((y) => y.isDefault)?.id ?? list.data?.[0]?.id))
-  if (!list.data?.length && !list.isPending) return <Empty description="No folder templates." />
+  if (!list.data?.length && !list.isPending) return <EmptyState compact title="No folder templates." />
   if (!current) return null
   return <Editor key={JSON.stringify(current)} current={current} all={list.data ?? []} onSelect={setSelectedId} />
 }
@@ -41,7 +43,7 @@ function Editor({ current, all, onSelect: setSelectedId }: { current: FolderTemp
         title: (
           <span>
             {n.name === '{year}' ? <i>{t.year} folder (one per year)</i> : n.name}
-            {n.visibility === 'INTERNAL' && <Tag color="orange" style={{ marginInlineStart: 6 }}>Internal</Tag>}
+            {n.visibility === 'INTERNAL' && <StatusTag tone="warning">Internal</StatusTag>}
           </span>
         ),
         children: toData(n.children, path),
@@ -50,10 +52,10 @@ function Editor({ current, all, onSelect: setSelectedId }: { current: FolderTemp
 
   return (
     <div>
-      <Space wrap style={{ marginBottom: 12 }}>
+      <Space wrap className="app-mb-3">
         <Select
           aria-label="Folder template"
-          style={{ minWidth: 260 }}
+          className="app-minw-260"
           value={current.id}
           onChange={(id) => setSelectedId(id)}
           options={all.map((x) => ({ value: x.id, label: `${x.name}${x.isDefault ? ' (default)' : ''}` }))}
@@ -78,14 +80,14 @@ function Editor({ current, all, onSelect: setSelectedId }: { current: FolderTemp
         )}
       </Space>
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(260px, 1fr) minmax(260px, 1fr)', gap: 16 }} className="p-folder-editor">
-        <div className="p-card" style={{ padding: 12 }}>
-          <Space wrap style={{ marginBottom: 8 }}>
+        <div className="p-card app-p-3">
+          <Space wrap className="app-mb-2">
             <Input aria-label="Template name" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} style={{ width: 220 }} />
             <Select
               aria-label="Service type"
               allowClear
               placeholder="Any service"
-              style={{ width: 180 }}
+              className="app-w-180"
               value={draft.serviceTypeKey ?? undefined}
               onChange={(v) => setDraft({ ...draft, serviceTypeKey: v ?? null })}
               options={(st.data ?? []).map((s) => ({ value: s.key, label: s.name }))}
@@ -100,15 +102,15 @@ function Editor({ current, all, onSelect: setSelectedId }: { current: FolderTemp
             onSelect={(k) => setSel(k.length ? String(k[0]).split('-').map(Number) : null)}
             treeData={toData(tree)}
           />
-          <Space style={{ marginTop: 8 }}>
+          <Space className="app-mt-2">
             <Button size="small" icon={<PlusOutlined />} onClick={() => setNewName('')}>
               {sel ? 'Add subfolder' : 'Add top folder'}
             </Button>
           </Space>
         </div>
-        <div className="p-card" style={{ padding: 12 }}>
+        <div className="p-card app-p-3">
           {selected && sel ? (
-            <Space direction="vertical" style={{ width: '100%' }}>
+            <Space direction="vertical" className="app-w-full">
               <Typography.Text strong>Folder</Typography.Text>
               <Input aria-label="Folder name" value={selected.name} onChange={(e) => setTree(treeOps.set(tree, sel, { name: e.target.value }))} disabled={selected.name === '{year}'} />
               <Space>
@@ -130,7 +132,7 @@ function Editor({ current, all, onSelect: setSelectedId }: { current: FolderTemp
           )}
         </div>
       </div>
-      <Space style={{ marginTop: 12 }}>
+      <Space className="app-mt-3">
         <Button
           type="primary"
           disabled={!dirty}

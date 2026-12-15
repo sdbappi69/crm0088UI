@@ -20,6 +20,6 @@ export const obKeys = { all: ['onboarding'] as const, inv: (p: object) => ['onbo
 export const useInvitations = (p: { status?: InvitationStatus }) => useQuery({ queryKey: obKeys.inv(p), queryFn: () => onboardingApi.invitations({ ...p, size: 100 }), placeholderData: keepPreviousData })
 export const useOnboardingRecords = (p: { status?: OnboardingStatus }) => useQuery({ queryKey: obKeys.rec(p), queryFn: () => onboardingApi.records({ ...p, size: 100 }), placeholderData: keepPreviousData })
 
-export const INVITATION_STATUS: Record<InvitationStatus, { label: string; color: string }> = { PENDING: { label: 'Waiting', color: 'blue' }, ACCEPTED: { label: 'Registered', color: 'green' }, EXPIRED: { label: 'Expired', color: 'orange' }, REVOKED: { label: 'Revoked', color: 'default' } }
+export const INVITATION_STATUS: Record<InvitationStatus, { label: string }> = { PENDING: { label: 'Waiting' }, ACCEPTED: { label: 'Registered' }, EXPIRED: { label: 'Expired' }, REVOKED: { label: 'Revoked' } }
 export const STEP_LABEL: Record<string, string> = { INVITED: 'Invited', REGISTERED: 'Registered', INTAKE_SUBMITTED: 'Questionnaire', LETTER_SIGNED: 'Engagement letter', DOCS_REQUESTED: 'Documents requested', COMPLETED: 'Completed' }
-export const CONFLICT_STATUS = { NOT_REQUIRED: { label: 'Not required', color: 'default' }, PENDING: { label: 'Check pending', color: 'gold' }, CLEARED: { label: 'Cleared', color: 'green' }, CONFLICT: { label: 'Conflict', color: 'red' } } as const
+export const CONFLICT_STATUS = { NOT_REQUIRED: { label: 'Not required' }, PENDING: { label: 'Check pending' }, CLEARED: { label: 'Cleared' }, CONFLICT: { label: 'Conflict' } } as const

@@ -22,9 +22,9 @@ function CustomFieldInput({ f }: { f: CustomField }) {
   const rules = f.required ? [{ required: true, message: `${f.label} is required` }] : []
   switch (f.type) {
     case 'NUMBER':
-      return <Form.Item name={name} label={f.label} rules={rules}><InputNumber style={{ width: '100%' }} /></Form.Item>
+      return <Form.Item name={name} label={f.label} rules={rules}><InputNumber className="app-w-full" /></Form.Item>
     case 'DATE':
-      return <Form.Item name={name} label={f.label} rules={rules} getValueProps={(v) => ({ value: v ? dayjs(v) : null })} normalize={(v) => (v ? dayjs(v).format('YYYY-MM-DD') : null)}><DatePicker style={{ width: '100%' }} /></Form.Item>
+      return <Form.Item name={name} label={f.label} rules={rules} getValueProps={(v) => ({ value: v ? dayjs(v) : null })} normalize={(v) => (v ? dayjs(v).format('YYYY-MM-DD') : null)}><DatePicker className="app-w-full" /></Form.Item>
     case 'SELECT':
       return <Form.Item name={name} label={f.label} rules={rules}><Select allowClear options={f.options.map((o) => ({ value: o, label: o }))} /></Form.Item>
     case 'BOOLEAN':
@@ -42,10 +42,10 @@ function Contacts({ name, label, type }: { name: 'emails' | 'phones'; label: str
         <div>
           <Typography.Text>{label}</Typography.Text>
           {fields.map((f) => (
-            <Row key={f.key} gutter={8} align="top" style={{ marginTop: 6 }}>
+            <Row key={f.key} gutter={8} align="top" className="app-mt-1">
               <Col span={6}><Form.Item name={[f.name, 'label']} noStyle><Input aria-label={`${label} label`} placeholder="Label" /></Form.Item></Col>
               <Col span={13}>
-                <Form.Item name={[f.name, 'value']} rules={type === 'email' ? [{ type: 'email', message: 'Enter a valid email' }] : []} style={{ marginBottom: 0 }}>
+                <Form.Item name={[f.name, 'value']} rules={type === 'email' ? [{ type: 'email', message: 'Enter a valid email' }] : []} className="app-mb-0">
                   <Input aria-label={label} placeholder={type === 'email' ? 'name@example.com' : '(555) 555-0100'} inputMode={type === 'email' ? 'email' : 'tel'} />
                 </Form.Item>
               </Col>
@@ -125,7 +125,7 @@ export function ClientForm({ open, client, onClose, onSaved }: { open: boolean; 
               <Col xs={24} sm={9}><Form.Item name={['individual', 'lastName']} label="Last name" rules={[{ required: true, whitespace: true, message: 'Enter the last name' }]}><Input autoComplete="off" /></Form.Item></Col>
             </Row>
             <Row gutter={12}>
-              <Col xs={24} sm={12}><Form.Item name="dob" label="Date of birth"><DatePicker style={{ width: '100%' }} disabledDate={(d) => d.isAfter(dayjs())} /></Form.Item></Col>
+              <Col xs={24} sm={12}><Form.Item name="dob" label="Date of birth"><DatePicker className="app-w-full" disabledDate={(d) => d.isAfter(dayjs())} /></Form.Item></Col>
               <Col xs={24} sm={12}>
                 <Form.Item
                   name="ssn"
@@ -168,10 +168,10 @@ export function ClientForm({ open, client, onClose, onSaved }: { open: boolean; 
         <Contacts name="phones" label="Phone" type="phone" />
         <Form.List name="addresses">
           {(items, { add, remove }) => (
-            <div style={{ marginTop: 12 }}>
+            <div className="app-mt-3">
               <Typography.Text>Addresses</Typography.Text>
               {items.map((f) => (
-                <div key={f.key} className="p-card" style={{ padding: 10, marginTop: 6 }}>
+                <div key={f.key} className="p-card app-p-2 app-mt-1">
                   <Row gutter={8}>
                     <Col span={18}><Form.Item name={[f.name, 'line1']} label="Street" rules={[{ required: true, message: 'Enter the street' }]}><Input /></Form.Item></Col>
                     <Col span={6}><Form.Item name={[f.name, 'label']} label="Label"><Input /></Form.Item></Col>

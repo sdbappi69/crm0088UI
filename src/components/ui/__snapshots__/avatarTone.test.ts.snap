@@ -1,0 +1,9 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`avatar tone > is stable for an id 1`] = `
+[
+  4,
+  5,
+  3,
+]
+`;

@@ -26,6 +26,7 @@ import { setSeeder, type Db, type DocRec, type FirmRec, type SeedFile, type User
 import { DEFAULT_MATRIX, SYSTEM_ROLE_KEYS, SYSTEM_ROLE_NAME, type SystemRoleKey } from './permissions'
 import { blindIndex, createClientFolders, createEngagement, digits, displayNameOf, ensureYearFolder, newItem, record, rollUp, roleIdByKey, sealTin, setEngagementState, stageTask, templateFor } from './domain'
 import { contentTypeOf, sha256Hex } from './files'
+import { fixed } from '../theme/tokens'
 import { DEMO_FIRM_NAME, SECOND_FIRM_NAME } from './demoUsers'
 
 const DAY = 86_400_000
@@ -212,7 +213,7 @@ function firmConfig(d: Db, f: FirmRec) {
   d.ai[fid] = defaultAiSettings()
 }
 
-function firm(id: string, name: string, industry: Industry, color: string, conflict: boolean): FirmRec {
+function firm(id: string, name: string, industry: Industry, color: string | null, conflict: boolean): FirmRec {
   return {
     id,
     name,
@@ -366,6 +367,9 @@ function advance(_d: Db, fid: string, e: ReturnType<typeof createEngagement>, to
     const actor = actors[i % actors.length]
     t.checklist.forEach((c) => Object.assign(c, { done: true, doneBy: actor.id, doneAt: ago(day) }))
     t.status = 'COMPLETED'
+    // The person who finished the stage stays its assignee (the completed-by-me chart counts it).
+    t.assigneeUserId = actor.id
+    t.assigneeRoleId = null
     t.updatedAt = ago(day)
     const next = tpl.stages[i + 1]
     record(fid, { engagementId: e.id, actorId: actor.id, actorName: actor.name, action: 'FORWARDED', fromStage: s.key, toStage: next.key, fromStatus: 'IN_PROGRESS', toStatus: 'ASSIGNED', toRoleId: roleIdByKey(fid, next.defaultRoleKey), at: ago(day) })
@@ -374,7 +378,10 @@ function advance(_d: Db, fid: string, e: ReturnType<typeof createEngagement>, to
   const stage = tpl.stages[target]
   setEngagementState(e, { stageKey: to, status, assigneeUserId: assignee?.id ?? null, assigneeRoleId: assignee ? null : roleIdByKey(fid, stage.defaultRoleKey) })
   if (status === 'COMPLETED' || status === 'ARCHIVED') {
-    stageTask(e.id, to)!.status = status
+    const last = stageTask(e.id, to)!
+    last.status = status
+    // Finished on the same day as the engagement, not at seed time.
+    last.updatedAt = ago(day)
     e.completedAt = ago(day)
   }
 }
@@ -383,8 +390,9 @@ async function seed(d: Db) {
   docSeq = 0
   const year = thisYear()
   const prev = year - 1
-  const prime = firm('f-prime', DEMO_FIRM_NAME, 'ACCOUNTING', '#0d9488', false)
-  const harbor = firm('f-harbor', SECOND_FIRM_NAME, 'LAW', '#1d4ed8', true)
+  // Prime Point uses the default brand (null: the build's VITE_BRAND_COLOR); Harbor has its own so branding shows.
+  const prime = firm('f-prime', DEMO_FIRM_NAME, 'ACCOUNTING', null, false)
+  const harbor = firm('f-harbor', SECOND_FIRM_NAME, 'LAW', fixed.demoFirmBrand.harbor, true)
   d.firms.push(prime, harbor)
   firmConfig(d, prime)
   firmConfig(d, harbor)
@@ -496,6 +504,18 @@ async function seed(d: Db) {
   const eMarcus = mk('c-marcus', 'INDIVIDUAL_TAX', `${prev - 1} Amended return (1040-X)`, -200, 'LOW', 400)
   advance(d, P, eMarcus, 'DONE', 'ARCHIVED', null, [admin, admin, intern, admin, cw, sup, admin], 400)
   createEngagement(harbor, hOwner, { clientId: 'c-h-avery', serviceTypeKey: 'OTHER', year, title: 'Estate planning', dueDate: dateIn(45), caseNumber: 'HLG-2026-014', assigneeUserId: hAtty.id }, ago(20))
+  // Work finished in the last weeks, so the dashboard charts (completed per week, on time) have history. Created
+  // after every open engagement above so their numbers stay the same; due dates make two of them finish late.
+  const done = (clientId: string, service: string, y: number, title: string, startDaysAgo: number, due: number, actors: UserRec[]) => {
+    const e = createEngagement(prime, owner, { clientId, serviceTypeKey: service, year: y, title, dueDate: dateIn(due) }, ago(startDaysAgo))
+    advance(d, P, e, 'DONE', 'COMPLETED', null, actors, startDaysAgo)
+  }
+  done('c-trust', 'BUSINESS_TAX', prev - 1, `${prev - 1} Trust return (1041)`, 19, 10, [admin, admin, intern, admin, cw, sup, admin])
+  done('c-arjun', 'INDIVIDUAL_TAX', prev, `${prev} Individual return (1040)`, 26, 20, [admin, admin, intern, admin, cw2, sup, admin])
+  done('c-dental', 'PAYROLL_SERVICE', year, `${year} Q3 payroll filings`, 32, -20, [admin, cw, sup])
+  done('c-carter-llc', 'BOOKKEEPING', year, `${year} Q3 bookkeeping close`, 46, -30, [admin, assoc, sup])
+  done('c-greenway', 'TAX_PLANNING', year, `${year} Year-end tax planning`, 60, -40, [admin, sup, sup])
+  done('c-linda', 'INDIVIDUAL_TAX', prev - 1, `${prev - 1} Amended return (1040-X)`, 82, -75, [admin, admin, intern, admin, cw2, sup, admin])
   // A standalone task with a subtask (R8.1).
   const now0 = ago(3)
   d.tasks.push(

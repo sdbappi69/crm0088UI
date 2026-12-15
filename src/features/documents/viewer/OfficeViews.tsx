@@ -36,7 +36,7 @@ export function DocxView({ blob }: { blob: Blob }) {
   return (
     <div className="p-docxview">
       <div className="p-viewer-tools">
-        <span style={{ flex: 1 }} />
+        <span className="app-flex-1" />
         <FindBar term={term} onTerm={setTerm} index={at} count={marks.length} onStep={go} />
       </div>
       {state === 'loading' && <Spin style={{ margin: 24 }} />}

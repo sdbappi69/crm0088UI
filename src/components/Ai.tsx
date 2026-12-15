@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Tag, Tooltip } from 'antd'
 import { useAiActive } from '../ai/useAiActive'
+import { StatusTag } from './ui/StatusTag'
 
 export function AiIcon({ size = 14 }: { size?: number }) {
   return (
@@ -19,10 +20,10 @@ export function AiIcon({ size = 14 }: { size?: number }) {
 export function AiBadge({ label = 'AI', tip, flag = false }: { label?: string; tip?: ReactNode; flag?: boolean }) {
   const active = useAiActive()
   if (!active) {
-    return flag ? <Tag color="orange" className="p-flag-tag" style={{ marginInlineEnd: 0 }}>{label}</Tag> : null
+    return flag ? <StatusTag tone="warning" className="p-flag-tag">{label}</StatusTag> : null
   }
   const tag = (
-    <Tag className="p-ai-tag" icon={<AiIcon size={12} />} style={{ marginInlineEnd: 0 }}>
+    <Tag className="p-ai-tag app-me-0" icon={<AiIcon size={12} />}>
       {label}
     </Tag>
   )

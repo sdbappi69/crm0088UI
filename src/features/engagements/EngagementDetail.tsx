@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { Button, Checkbox, Descriptions, Empty, Input, List, Result, Space, Steps, Tag, Timeline, Tooltip, Typography } from 'antd'
+import { Button, Checkbox, Descriptions, Input, List, Result, Space, Steps, Timeline, Tooltip, Typography } from 'antd'
 import { CheckCircleFilled, FileOutlined } from '@ant-design/icons'
-import { PageHeader } from '../../components/PageHeader'
+import { PageHeader } from '../../components/ui/PageHeader'
+import { StatusTag } from '../../components/ui/StatusTag'
+import { EmptyState } from '../../components/ui/EmptyState'
 import { usePermissionCheck, useCan } from '../../auth/permissions'
 import { useMut } from '../../api/useMut'
 import { useFmt } from '../../utils/format'
@@ -14,7 +16,7 @@ import { engagementsApi, engKeys, tasksApi, useEngagement, useEngagementComments
 import { ActionDialog } from './ActionDialog'
 import { useWorkflowError } from './useWorkflowError'
 import { PRIORITY } from './work'
-import { ACTION_LABEL, ACTION_PERMISSION, ALL_ACTIONS, actionState, STATUS_COLOR, STATUS_LABEL } from './workflow'
+import { ACTION_LABEL, ACTION_PERMISSION, ALL_ACTIONS, actionState, STATUS_LABEL } from './workflow'
 import type { EngagementAction, HistoryEntry, Task } from '../../api/types'
 
 /** Primary actions first; the rest follow in contract order. */
@@ -70,26 +72,26 @@ export default function EngagementDetail({ id }: { id: string }) {
   return (
     <>
       <PageHeader
-        title={<>{e.engagementNumber} <Typography.Text type="secondary" style={{ fontSize: 'inherit', fontWeight: 400 }}>{e.title}</Typography.Text></>}
+        title={<>{e.engagementNumber} <span className="app-muted">{e.title}</span></>}
         breadcrumbs={[{ title: t.engagements, to: '/engagements' }, { title: e.engagementNumber }]}
       />
-      <div className="p-card" style={{ marginBottom: 16 }}>
+      <div className="p-card app-mb-4">
         <Descriptions size="small" column={{ xs: 1, sm: 2, lg: 4 }}>
           <Descriptions.Item label={t.client}><Link to={`/clients/${e.clientId}`}>{e.clientName}</Link></Descriptions.Item>
           <Descriptions.Item label="Service">{services.data?.find((s) => s.key === e.serviceTypeKey)?.name ?? e.serviceTypeKey}</Descriptions.Item>
           <Descriptions.Item label={t.year}>{e.year}</Descriptions.Item>
-          <Descriptions.Item label="Status"><Tag color={STATUS_COLOR[e.status]} data-testid="eng-status">{STATUS_LABEL[e.status]}</Tag></Descriptions.Item>
+          <Descriptions.Item label="Status"><StatusTag kind="task" status={e.status} data-testid="eng-status">{STATUS_LABEL[e.status]}</StatusTag></Descriptions.Item>
           <Descriptions.Item label="Stage"><span data-testid="eng-stage">{e.stageName}</span></Descriptions.Item>
           <Descriptions.Item label="Assigned to">{assignee}</Descriptions.Item>
           <Descriptions.Item label="Due">{e.dueDate ? f.date(e.dueDate) : 'No due date'}</Descriptions.Item>
-          <Descriptions.Item label="Priority"><Tag color={PRIORITY[e.priority].color}>{PRIORITY[e.priority].label}</Tag></Descriptions.Item>
+          <Descriptions.Item label="Priority"><StatusTag kind="priority" status={e.priority}>{PRIORITY[e.priority].label}</StatusTag></Descriptions.Item>
           {e.caseNumber && <Descriptions.Item label="Reference">{e.caseNumber}</Descriptions.Item>}
         </Descriptions>
-        {e.instructions && <Typography.Paragraph style={{ marginTop: 8, whiteSpace: 'pre-wrap' }}>{e.instructions}</Typography.Paragraph>}
+        {e.instructions && <Typography.Paragraph className="app-pre app-mt-2">{e.instructions}</Typography.Paragraph>}
       </div>
 
       {stages.length > 0 && (
-        <div className="p-card eng-steps" style={{ marginBottom: 16 }}>
+        <div className="p-card eng-steps app-mb-4">
           <Steps
             size="small"
             current={here}
@@ -100,7 +102,7 @@ export default function EngagementDetail({ id }: { id: string }) {
         </div>
       )}
 
-      <div className="p-card" style={{ marginBottom: 16 }}>
+      <div className="p-card app-mb-4">
         <Space wrap aria-label="Workflow actions" role="toolbar">
           {allowed.length === 0 && <Typography.Text type="secondary">{finished ? 'This work is finished.' : 'No workflow action is available to you at this point.'}</Typography.Text>}
           {allowed.map((a) => (
@@ -111,8 +113,8 @@ export default function EngagementDetail({ id }: { id: string }) {
 
       <div className="eng-grid">
         <div>
-          <section className="p-card" style={{ marginBottom: 16 }} aria-labelledby="eng-tasks">
-            <Typography.Title level={5} id="eng-tasks" style={{ marginTop: 0 }}>Stage tasks</Typography.Title>
+          <section className="p-card app-mb-4" aria-labelledby="eng-tasks">
+            <Typography.Title level={5} id="eng-tasks" className="app-mt-0">Stage tasks</Typography.Title>
             <List
               loading={tasks.isPending}
               dataSource={[...stageTasks].sort((a, b) => stages.findIndex((s) => s.key === a.stageKey) - stages.findIndex((s) => s.key === b.stageKey))}
@@ -135,12 +137,12 @@ function StageTask({ task, current, canEdit, assignee, onToggle }: { task: Task;
   const done = task.status === 'COMPLETED'
   return (
     <List.Item className={current ? 'eng-task-current' : undefined} aria-current={current ? 'step' : undefined}>
-      <div style={{ width: '100%' }}>
+      <div className="app-w-full">
         <Space wrap size={6}>
-          {done && <CheckCircleFilled style={{ color: 'var(--p-success, #16a34a)' }} aria-hidden />}
+          {done && <CheckCircleFilled className="eng-done-icon" aria-hidden />}
           <Typography.Text strong={current}>{task.title}</Typography.Text>
-          <Tag color={STATUS_COLOR[task.status]}>{STATUS_LABEL[task.status]}</Tag>
-          {assignee && <Typography.Text type="secondary" style={{ fontSize: 12 }}>{assignee}</Typography.Text>}
+          <StatusTag kind="task" status={task.status}>{STATUS_LABEL[task.status]}</StatusTag>
+          {assignee && <Typography.Text type="secondary" className="app-small">{assignee}</Typography.Text>}
         </Space>
         {task.checklist.length > 0 && (
           <ul className="eng-checklist" aria-label={`${task.title} checklist`}>
@@ -162,9 +164,9 @@ function History({ id }: { id: string }) {
   const h = useEngagementHistory(id)
   const f = useFmt()
   return (
-    <section className="p-card" style={{ marginBottom: 16 }} aria-labelledby="eng-history">
-      <Typography.Title level={5} id="eng-history" style={{ marginTop: 0 }}>History</Typography.Title>
-      {(h.data ?? []).length === 0 ? <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No history yet" /> : (
+    <section className="p-card app-mb-4" aria-labelledby="eng-history">
+      <Typography.Title level={5} id="eng-history" className="app-mt-0">History</Typography.Title>
+      {(h.data ?? []).length === 0 ? <EmptyState compact title="No history yet" description={null} /> : (
         <Timeline
           items={(h.data ?? []).map((x, i) => ({
             key: i,
@@ -172,12 +174,12 @@ function History({ id }: { id: string }) {
             children: (
               <>
                 <div><strong>{x.actorName}</strong> {HISTORY_TEXT[x.action]}</div>
-                <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                <Typography.Text type="secondary" className="app-small">
                   {f.dateTime(x.at)}
                   {x.fromStage !== x.toStage && x.toStage ? `, stage ${x.fromStage ?? ''} to ${x.toStage}` : ''}
                   {x.toStatus && x.fromStatus !== x.toStatus ? `, ${STATUS_LABEL[x.toStatus]}` : ''}
                 </Typography.Text>
-                {x.reason && <div style={{ fontStyle: 'italic' }}>{x.reason}</div>}
+                {x.reason && <div className="app-italic">{x.reason}</div>}
               </>
             ),
           }))}
@@ -193,14 +195,14 @@ function Comments({ id }: { id: string }) {
   const [text, setText] = useState('')
   const add = useMut((body: string) => engagementsApi.comment(id, body), engKeys.sub(id, 'comments'))
   return (
-    <section className="p-card" style={{ marginBottom: 16 }} aria-labelledby="eng-comments">
-      <Typography.Title level={5} id="eng-comments" style={{ marginTop: 0 }}>Internal comments</Typography.Title>
+    <section className="p-card app-mb-4" aria-labelledby="eng-comments">
+      <Typography.Title level={5} id="eng-comments" className="app-mt-0">Internal comments</Typography.Title>
       <List
         dataSource={c.data ?? []}
         locale={{ emptyText: 'No comments yet' }}
-        renderItem={(x) => <List.Item><List.Item.Meta title={<Space size={8}><span>{x.authorName}</span><Typography.Text type="secondary" style={{ fontSize: 12 }}>{f.dateTime(x.createdAt)}</Typography.Text></Space>} description={<span style={{ whiteSpace: 'pre-wrap' }}>{x.body}</span>} /></List.Item>}
+        renderItem={(x) => <List.Item><List.Item.Meta title={<Space size={8}><span>{x.authorName}</span><Typography.Text type="secondary" className="app-small">{f.dateTime(x.createdAt)}</Typography.Text></Space>} description={<span className="app-pre">{x.body}</span>} /></List.Item>}
       />
-      <Space.Compact block style={{ marginTop: 8 }}>
+      <Space.Compact block className="app-mt-2">
         <Input.TextArea value={text} onChange={(ev) => setText(ev.target.value)} autoSize={{ minRows: 1, maxRows: 6 }} placeholder="Add a comment for the team" aria-label="Comment" maxLength={4000} />
         <Button type="primary" disabled={!text.trim()} loading={add.isPending} onClick={() => add.mutateAsync(text.trim()).then(() => setText(''))}>Post</Button>
       </Space.Compact>
@@ -213,14 +215,14 @@ function Linked({ clientId, engagementId }: { clientId: string; engagementId: st
   const reqs = useRequests({ engagementId, size: 50 })
   const f = useFmt()
   return (
-    <section className="p-card" style={{ marginBottom: 16 }} aria-labelledby="eng-linked">
-      <Typography.Title level={5} id="eng-linked" style={{ marginTop: 0 }}>Documents and requests</Typography.Title>
+    <section className="p-card app-mb-4" aria-labelledby="eng-linked">
+      <Typography.Title level={5} id="eng-linked" className="app-mt-0">Documents and requests</Typography.Title>
       <List
         size="small"
         header={<Typography.Text type="secondary">Requests</Typography.Text>}
         dataSource={reqs.data?.items ?? []}
         locale={{ emptyText: 'No requests' }}
-        renderItem={(r) => <List.Item><Link to={`/requests/${r.id}`}>{r.title}</Link><Tag color={REQUEST_STATUS[r.status].color}>{REQUEST_STATUS[r.status].label}</Tag></List.Item>}
+        renderItem={(r) => <List.Item><Link to={`/requests/${r.id}`}>{r.title}</Link><StatusTag kind="request" status={r.status}>{REQUEST_STATUS[r.status].label}</StatusTag></List.Item>}
       />
       <List
         size="small"

@@ -146,7 +146,7 @@ export function WorkflowTemplatesTab() {
             {(fields, { add, remove, move }, { errors }) => (
               <>
                 {fields.map((f, i) => (
-                  <div key={f.key} className="p-card" style={{ padding: 12, marginBottom: 10 }}>
+                  <div key={f.key} className="p-card app-p-3 app-mb-2">
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <Typography.Text strong>Stage {i + 1}</Typography.Text>
                       <Space size={0}>
@@ -168,7 +168,7 @@ export function WorkflowTemplatesTab() {
                           <Typography.Text type="secondary">Checklist</Typography.Text>
                           {items.map((it) => (
                             <Space key={it.key} align="baseline" style={{ display: 'flex' }}>
-                              <Form.Item name={[it.name, 'text']} rules={[{ required: true, whitespace: true, message: 'Enter the item' }]} style={{ flex: 1, minWidth: 260 }}><Input placeholder="Checklist item" /></Form.Item>
+                              <Form.Item name={[it.name, 'text']} rules={[{ required: true, whitespace: true, message: 'Enter the item' }]} className="app-flex-1 app-minw-260"><Input placeholder="Checklist item" /></Form.Item>
                               <Form.Item name={[it.name, 'required']} valuePropName="checked"><Switch checkedChildren="Required" unCheckedChildren="Optional" /></Form.Item>
                               <RemoveButton label="Remove item" onClick={() => ops.remove(it.name)} />
                             </Space>
@@ -275,7 +275,7 @@ export function MessageTemplatesTab() {
       empty={{ name: '', body: '' }}
       columns={[
         { title: 'Name', dataIndex: 'name', width: 240 },
-        { title: 'Message', dataIndex: 'body', render: (v: string) => <Typography.Paragraph ellipsis={{ rows: 2 }} style={{ margin: 0 }}>{v}</Typography.Paragraph> },
+        { title: 'Message', dataIndex: 'body', render: (v: string) => <Typography.Paragraph ellipsis={{ rows: 2 }} className="app-m-0">{v}</Typography.Paragraph> },
       ]}
       fields={(form) => (
         <>
@@ -328,7 +328,7 @@ export function QuestionnairesTab() {
             {(items, { add, remove, move }) => (
               <>
                 {items.map((f, i) => (
-                  <div key={f.key} className="p-card" style={{ padding: 12, marginBottom: 8 }}>
+                  <div key={f.key} className="p-card app-p-3 app-mb-2">
                     <Row gutter={8}>
                       <Col xs={24} md={9}><Form.Item name={[f.name, 'label']} label={`Question ${i + 1}`} rules={[{ required: true, whitespace: true }]}><Input /></Form.Item></Col>
                       <Col xs={12} md={5}><Form.Item name={[f.name, 'key']} label="Key" rules={[{ required: true }, { pattern: /^[a-zA-Z][a-zA-Z0-9_]*$/, message: 'Letters, digits, _' }]}><Input /></Form.Item></Col>

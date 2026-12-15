@@ -1,7 +1,7 @@
 import { useNavigate, useParams, useSearchParams, Link } from 'react-router'
-import { App, Button, Descriptions, Popconfirm, Result, Select, Space, Table, Tag, Timeline, Tooltip, Typography } from 'antd'
+import { App, Button, Descriptions, Popconfirm, Result, Select, Space, Table, Timeline, Tooltip, Typography } from 'antd'
 import { BellOutlined, CheckCircleOutlined, CloseCircleOutlined, CloudDownloadOutlined, PlusOutlined } from '@ant-design/icons'
-import { PageHeader } from '../../components/PageHeader'
+import { PageHeader } from '../../components/ui/PageHeader'
 import { useCan } from '../../auth/permissions'
 import { useApiError } from '../../api/errors'
 import { saveBlob } from '../../api/http'
@@ -12,6 +12,7 @@ import { documentsApi } from '../documents/api'
 import { useTerms } from '../terms/useTerm'
 import { SIG_STATUS, sigKeys, signaturesApi, SIGNER_STATUS, useAuditTrail, useSignature, useSignatures } from './api'
 import type { SignatureRequest, SignatureStatus, Signer } from '../../api/types'
+import { StatusTag } from '../../components/ui/StatusTag'
 
 /** R10: signature requests list (/signatures) and detail (/signatures/:id). */
 export default function SignaturesPage() {
@@ -37,10 +38,10 @@ function SignaturesList() {
   }
   return (
     <>
-      <PageHeader title="E-Signatures" subtitle="Send PDFs for signature and keep the signed copy with its audit trail." actions={<Button type="primary" icon={<PlusOutlined />} onClick={() => navigate(`/signatures/new${clientId ? `?clientId=${clientId}` : ''}`)}>New request</Button>} />
+      <PageHeader eyebrow="Client exchange" title="E-Signatures" subtitle="Send PDFs for signature and keep the signed copy with its audit trail." actions={<Button type="primary" icon={<PlusOutlined />} onClick={() => navigate(`/signatures/new${clientId ? `?clientId=${clientId}` : ''}`)}>New request</Button>} />
       <div className="p-card">
-        <Space wrap style={{ marginBottom: 12 }}>
-          <Select allowClear placeholder="Any status" aria-label="Status" style={{ width: 190 }} value={status} onChange={(v) => set('status', v)} options={Object.entries(SIG_STATUS).map(([k, v]) => ({ value: k, label: v.label }))} />
+        <Space wrap className="app-mb-3">
+          <Select allowClear placeholder="Any status" aria-label="Status" className="app-w-190" value={status} onChange={(v) => set('status', v)} options={Object.entries(SIG_STATUS).map(([k, v]) => ({ value: k, label: v.label }))} />
           <ClientPicker value={clientId} onChange={(v) => set('clientId', v)} style={{ width: 280 }} placeholder={`Any ${t.lc.client}`} />
         </Space>
         <Table<SignatureRequest>
@@ -53,7 +54,7 @@ function SignaturesList() {
           columns={[
             { title: 'Request', render: (_, r) => <Link to={`/signatures/${r.id}`} onClick={(e) => e.stopPropagation()}>{r.title}</Link> },
             { title: t.client, dataIndex: 'clientName' },
-            { title: 'Status', width: 170, render: (_, r) => <Tag color={SIG_STATUS[r.status].color}>{SIG_STATUS[r.status].label}</Tag> },
+            { title: 'Status', width: 170, render: (_, r) => <StatusTag kind="signature" status={r.status}>{SIG_STATUS[r.status].label}</StatusTag> },
             { title: 'Signed', width: 90, render: (_, r) => `${r.signers.filter((s) => s.status === 'SIGNED').length}/${r.signers.length}` },
             { title: 'Created', width: 130, render: (_, r) => f.date(r.createdAt) },
           ]}
@@ -84,6 +85,7 @@ function SignatureDetail({ id }: { id: string }) {
   return (
     <>
       <PageHeader
+        eyebrow="Client exchange"
         title={s.title}
         breadcrumbs={[{ title: 'E-Signatures', to: '/signatures' }, { title: s.title }]}
         actions={
@@ -100,10 +102,10 @@ function SignatureDetail({ id }: { id: string }) {
           </Space>
         }
       />
-      <div className="p-card" style={{ marginBottom: 16 }}>
+      <div className="p-card app-mb-4">
         <Descriptions size="small" column={{ xs: 1, sm: 2, lg: 3 }}>
           <Descriptions.Item label={t.client}><Link to={`/clients/${s.clientId}`}>{s.clientName}</Link></Descriptions.Item>
-          <Descriptions.Item label="Status"><Tag color={SIG_STATUS[s.status].color}>{SIG_STATUS[s.status].label}</Tag></Descriptions.Item>
+          <Descriptions.Item label="Status"><StatusTag kind="signature" status={s.status}>{SIG_STATUS[s.status].label}</StatusTag></Descriptions.Item>
           <Descriptions.Item label="Expires">{s.expiresAt ? f.dateTime(s.expiresAt) : 'Not set'}</Descriptions.Item>
           <Descriptions.Item label="Order">{s.sequential ? 'One after another' : 'All at once'}</Descriptions.Item>
           <Descriptions.Item label="Reminders sent">{s.remindersSent}</Descriptions.Item>
@@ -111,7 +113,7 @@ function SignatureDetail({ id }: { id: string }) {
         </Descriptions>
         {s.message && <Typography.Paragraph type="secondary" style={{ whiteSpace: 'pre-wrap', marginTop: 8 }}>{s.message}</Typography.Paragraph>}
       </div>
-      <div className="p-card" style={{ marginBottom: 16 }}>
+      <div className="p-card app-mb-4">
         <Typography.Title level={5}>Signers</Typography.Title>
         <Table<Signer>
           rowKey="id"
@@ -121,20 +123,20 @@ function SignatureDetail({ id }: { id: string }) {
           scroll={{ x: 720 }}
           columns={[
             ...(s.sequential ? [{ title: '#', dataIndex: 'order', width: 40 }] : []),
-            { title: 'Name', render: (_: unknown, g: Signer) => <span>{g.name}<Typography.Text type="secondary" style={{ display: 'block', fontSize: 12 }}>{g.email}</Typography.Text></span> },
-            { title: 'Status', width: 120, render: (_: unknown, g: Signer) => <Tag color={SIGNER_STATUS[g.status].color}>{SIGNER_STATUS[g.status].label}</Tag> },
+            { title: 'Name', render: (_: unknown, g: Signer) => <span>{g.name}<Typography.Text type="secondary" className="app-block app-small">{g.email}</Typography.Text></span> },
+            { title: 'Status', width: 120, render: (_: unknown, g: Signer) => <StatusTag kind="signer" status={g.status}>{SIGNER_STATUS[g.status].label}</StatusTag> },
             { title: 'Consent', width: 160, render: (_: unknown, g: Signer) => (g.consentAt ? f.dateTime(g.consentAt) : '') },
             { title: 'Signed', width: 160, render: (_: unknown, g: Signer) => (g.signedAt ? f.dateTime(g.signedAt) : g.declinedAt ? <Tooltip title={g.declineReason}>Declined {f.date(g.declinedAt)}</Tooltip> : '') },
-            { title: 'Verification', render: (_: unknown, g: Signer) => <Typography.Text type="secondary" style={{ fontSize: 12 }}>{[g.identityVerification, g.ip].filter(Boolean).join(', ')}</Typography.Text> },
+            { title: 'Verification', render: (_: unknown, g: Signer) => <Typography.Text type="secondary" className="app-small">{[g.identityVerification, g.ip].filter(Boolean).join(', ')}</Typography.Text> },
           ]}
         />
       </div>
       <div className="p-card">
-        <Space style={{ marginBottom: 12 }}>
-          <Typography.Title level={5} style={{ margin: 0 }}>Audit trail</Typography.Title>
+        <Space className="app-mb-3">
+          <Typography.Title level={5} className="app-m-0">Audit trail</Typography.Title>
           {trail.data && (trail.data.valid
-            ? <Tag color="green" icon={<CheckCircleOutlined />} data-testid="trail-valid">Verified: no event was changed</Tag>
-            : <Tag color="red" icon={<CloseCircleOutlined />} data-testid="trail-valid">Broken: the trail was changed</Tag>)}
+            ? <StatusTag tone="success" icon={<CheckCircleOutlined />} data-testid="trail-valid">Verified: no event was changed</StatusTag>
+            : <StatusTag tone="danger" icon={<CloseCircleOutlined />} data-testid="trail-valid">Broken: the trail was changed</StatusTag>)}
         </Space>
         <Timeline
           items={(trail.data?.events ?? []).map((e) => ({
@@ -142,7 +144,7 @@ function SignatureDetail({ id }: { id: string }) {
               <div>
                 <Typography.Text strong>{e.type.charAt(0) + e.type.slice(1).toLowerCase().replace(/_/g, ' ')}</Typography.Text> <Typography.Text type="secondary">{f.dateTime(e.at)}, {e.actorName}</Typography.Text>
                 <div>{e.detail}</div>
-                <Typography.Text type="secondary" style={{ fontSize: 11 }} code>{e.hash.slice(0, 24)}</Typography.Text>
+                <Typography.Text type="secondary" className="app-small" code>{e.hash.slice(0, 24)}</Typography.Text>
               </div>
             ),
           }))}

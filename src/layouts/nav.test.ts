@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildNav, navItems } from './nav'
+import { buildNav, groupNav, NAV_ORDER, navItems } from './nav'
 import { permissionsFor } from '../mocks/permissions'
 import { TERM_PRESETS } from '../features/terms/presets'
 import { canOpenUrl } from '../auth/routePermissions'
@@ -34,5 +34,14 @@ describe('staff menu (X1)', () => {
     expect(canOpenUrl('/settings?tab=support', admin)).toBe(false)
     expect(canOpenUrl('/settings?tab=roles', permissionsFor('FIRM_OWNER'))).toBe(true)
     expect(canOpenUrl('/signatures/new', permissionsFor('ASSOCIATE'))).toBe(false)
+  })
+
+  it('section labels keep the X1 order and drop empty sections', () => {
+    const owner = groupNav(buildNav(permissionsFor('FIRM_OWNER'), TERM_PRESETS.ACCOUNTING)) as { label: string; children: { key: string }[] }[]
+    expect(owner.map((g) => g.label)).toEqual(['Practice', 'Client exchange', 'Firm'])
+    expect(owner.flatMap((g) => g.children.map((c) => c.key))).toEqual([...NAV_ORDER])
+    const caseworker = groupNav(buildNav(permissionsFor('CASEWORKER'), TERM_PRESETS.ACCOUNTING)) as { label: string; children: { key: string }[] }[]
+    expect(caseworker.flatMap((g) => g.children.map((c) => c.key))).toEqual(buildNav(permissionsFor('CASEWORKER'), TERM_PRESETS.ACCOUNTING).map((i) => i?.key))
+    expect(groupNav([])).toEqual([])
   })
 })

@@ -10,12 +10,12 @@ test('the brand comes from the build settings', async ({ page }) => {
   await page.goto('/signin')
   await expect(page).toHaveTitle('Acme Desk')
   await expect(page.getByText('Welcome to Acme Desk.')).toBeVisible()
-  const primary = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--brand-light').trim())
+  const primary = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--app-brand').trim().toLowerCase())
   expect(primary).toBe('#1d4ed8')
 })
 
 test('VITE_AI_ENABLED=false: no AI anywhere, and no AI requests', async ({ page }) => {
-  await page.addInitScript(() => ((window as Window & { __tax0088Requests?: unknown[] }).__tax0088Requests = []))
+  await page.addInitScript(() => ((window as Window & { __crm0088Requests?: unknown[] }).__crm0088Requests = []))
   await signInAs(page, OWNER)
   await expect(page.getByRole('button', { name: 'Acme Desk AI', exact: true })).toHaveCount(0)
   await page.keyboard.press('Control+k')

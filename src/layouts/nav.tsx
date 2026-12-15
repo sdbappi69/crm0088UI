@@ -47,6 +47,23 @@ export function buildNav(held: readonly Permission[], t: Pick<Terminology, 'clie
     .map((i) => ({ key: i.key, icon: i.icon, label: i.label }))
 }
 
+/**
+ * Non-interactive section labels over the menu, in eyebrow style. They never change the X1 order: each section is a
+ * consecutive run of NAV_ORDER. A section whose items are all hidden is dropped.
+ */
+export const NAV_SECTIONS: { label: string; keys: readonly (typeof NAV_ORDER)[number][] }[] = [
+  { label: 'Practice', keys: ['/dashboard', '/clients', '/engagements', '/tasks'] },
+  { label: 'Client exchange', keys: ['/documents', '/messages', '/requests', '/signatures', '/onboarding'] },
+  { label: 'Firm', keys: ['/employees', '/notifications', '/settings'] },
+]
+
+/** The menu items wrapped in their section groups (antd Menu type: 'group'), same items, same order. */
+export function groupNav(items: Item[]): Item[] {
+  return NAV_SECTIONS.map((s) => ({ section: s, children: items.filter((i) => s.keys.includes(i?.key as (typeof NAV_ORDER)[number])) }))
+    .filter((g) => g.children.length > 0)
+    .map((g) => ({ type: 'group' as const, key: `section:${g.section.label}`, label: g.section.label, children: g.children }))
+}
+
 /** Which menu item to highlight for a given URL. */
 export function selectedKey(pathname: string) {
   return NAV_ORDER.find((k) => pathname === k || pathname.startsWith(`${k}/`)) ?? '/dashboard'

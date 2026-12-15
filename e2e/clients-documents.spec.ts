@@ -100,7 +100,7 @@ test('a client never gets an internal document, even by id (R6.7)', async ({ pag
   await signInAs(page, CLIENT)
   const internalId = await mockDb<string>(page, `(db) => db.documents.find((d) => d.clientId === 'c-jamie' && d.visibility === 'INTERNAL').id`)
   const outcome = await page.evaluate(async (id) => {
-    const http = (window as unknown as { __tax0088Http: { get: (p: string, q?: object) => Promise<unknown> } }).__tax0088Http
+    const http = (window as unknown as { __crm0088Http: { get: (p: string, q?: object) => Promise<unknown> } }).__crm0088Http
     const tryGet = (p: string, q?: object) => http.get(p, q).then(() => 'ok', (e: { status?: number }) => e.status ?? 'error')
     const list = (await http.get('/portal/documents', { clientId: 'c-jamie' }).catch(() => ({ items: [] }))) as { items?: { id: string }[] } | { id: string }[]
     const items = Array.isArray(list) ? list : list.items ?? []

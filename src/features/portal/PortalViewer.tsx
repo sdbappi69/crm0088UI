@@ -17,7 +17,7 @@ export default function PortalViewer({ doc, onClose }: { doc: { id: string; name
     <Modal open onCancel={onClose} footer={null} width="min(1100px, 100vw)" centered destroyOnHidden className="p-viewer-modal" title={<span className="p-truncate" style={{ maxWidth: 'calc(100vw - 180px)', display: 'inline-block' }}>{doc.name}</span>}>
       <div className="p-viewer p-viewer-portal">
         <div className="p-viewer-stage">
-          <div style={{ marginBottom: 8 }}><Button size="small" icon={<CloudDownloadOutlined />} onClick={download}>Download</Button></div>
+          <div className="app-mb-2"><Button size="small" icon={<CloudDownloadOutlined />} onClick={download}>Download</Button></div>
           {kind === 'legacy' || kind === 'none' ? (
             <Result status="info" title="Preview not available" subTitle="Download the file to open it." />
           ) : content.isError ? (

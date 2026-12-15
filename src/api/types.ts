@@ -1,5 +1,5 @@
 /**
- * API contract (DTOs). These mirror the Spring Boot request and response bodies (../tax0088API) exactly, as agreed
+ * API contract (DTOs). These mirror the Spring Boot request and response bodies (../crm0088API) exactly, as agreed
  * in the shared Phase 1 contract. Keep field names identical on the backend so switching from mocks to the real API
  * needs no UI changes. Ids are strings; instants are ISO-8601 (2026-12-13T07:00:00Z), dates are 2026-04-15.
  */
@@ -9,7 +9,7 @@ export type ISODateTime = string
 
 export type ThemeMode = 'light' | 'dark' | 'system'
 
-/** Same names as the backend enum com.tax0088.security.Permission. */
+/** Same names as the backend enum com.crm0088.security.Permission. */
 export type Permission =
   | 'CLIENTS_VIEW'
   | 'CLIENTS_VIEW_ALL'

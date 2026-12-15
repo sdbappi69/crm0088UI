@@ -6,7 +6,7 @@ const aiMarks = (page: Page) => page.locator('.p-ai-tag, .p-ai-icon, .p-ai-panel
 
 for (const email of [OWNER, CASEWORKER, INTERN]) {
   test(`${email}: nothing AI is rendered`, async ({ page }) => {
-    await page.addInitScript(() => ((window as Window & { __tax0088Requests?: unknown[] }).__tax0088Requests = []))
+    await page.addInitScript(() => ((window as Window & { __crm0088Requests?: unknown[] }).__crm0088Requests = []))
     await signInAs(page, email)
     await expect(page.getByRole('button', { name: ASSISTANT, exact: true })).toHaveCount(0)
     await page.keyboard.press('Control+k')

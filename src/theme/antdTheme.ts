@@ -26,7 +26,7 @@ export function buildAntdTheme(mode: Mode, brandColor: string | null | undefined
   const s = shadow[mode]
   return {
     algorithm,
-    cssVar: { key: 'tax0088' },
+    cssVar: { key: 'crm0088' },
     hashed: false,
     token: {
       colorPrimary: brand.brand,

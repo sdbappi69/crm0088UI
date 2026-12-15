@@ -139,7 +139,7 @@ test('another firm cannot read or change an engagement or task by id (tenant iso
   const ids = await mockDb<{ eng: string; task: string }>(page, `(db) => { const e = db.engagements.find((x) => x.clientId === 'c-jamie'); return { eng: e.id, task: db.tasks.find((t) => t.engagementId === e.id).id } }`)
   const outcome = await page.evaluate(async ({ eng, task }) => {
     type Http = { get: (p: string, q?: object) => Promise<unknown>; post: (p: string, b?: object) => Promise<unknown> }
-    const http = (window as unknown as { __tax0088Http: Http }).__tax0088Http
+    const http = (window as unknown as { __crm0088Http: Http }).__crm0088Http
     const status = (p: Promise<unknown>) => p.then(() => 'ok', (e: { status?: number }) => e.status ?? 'error')
     const list = (await http.get('/engagements', { size: 500 })) as { items: { id: string }[] }
     return {

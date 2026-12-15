@@ -20,7 +20,7 @@ const queryClient = new QueryClient({
 })
 
 // Dev only: lets e2e tests drive the cache (e2e/dashboard-refresh.spec.ts). Not present in production builds.
-if ((import.meta.env.DEV || import.meta.env.VITE_E2E_HOOKS === 'true')) (window as Window & { __tax0088QueryClient?: QueryClient }).__tax0088QueryClient = queryClient
+if ((import.meta.env.DEV || import.meta.env.VITE_E2E_HOOKS === 'true')) (window as Window & { __crm0088QueryClient?: QueryClient }).__crm0088QueryClient = queryClient
 
 export default function App() {
   return (

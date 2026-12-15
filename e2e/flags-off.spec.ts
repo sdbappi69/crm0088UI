@@ -15,7 +15,7 @@ test('the brand comes from the build settings', async ({ page }) => {
 })
 
 test('VITE_AI_ENABLED=false: no AI anywhere, and no AI requests', async ({ page }) => {
-  await page.addInitScript(() => ((window as Window & { __tax0088Requests?: unknown[] }).__tax0088Requests = []))
+  await page.addInitScript(() => ((window as Window & { __crm0088Requests?: unknown[] }).__crm0088Requests = []))
   await signInAs(page, OWNER)
   await expect(page.getByRole('button', { name: 'Acme Desk AI', exact: true })).toHaveCount(0)
   await page.keyboard.press('Control+k')

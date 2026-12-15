@@ -26,10 +26,10 @@ import { termsFor } from '../features/terms/presets'
 
 export const digits = (v: string | null | undefined) => (v ?? '').replace(/\D/g, '')
 
-/** Mock blind index: a keyed FNV-1a hash of the digits. The backend uses HMAC-SHA256 with TAX0088_BLIND_INDEX_KEY. */
+/** Mock blind index: a keyed FNV-1a hash of the digits. The backend uses HMAC-SHA256 with CRM0088_BLIND_INDEX_KEY. */
 export function blindIndex(firmId: string, tin: string): string {
   let h = 0x811c9dc5
-  for (const c of `tax0088-mock-key:${firmId}:${digits(tin)}`) {
+  for (const c of `crm0088-mock-key:${firmId}:${digits(tin)}`) {
     h ^= c.charCodeAt(0)
     h = Math.imul(h, 0x01000193) >>> 0
   }

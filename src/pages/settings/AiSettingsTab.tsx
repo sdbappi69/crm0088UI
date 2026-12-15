@@ -206,7 +206,7 @@ export default function AiSettingsTab() {
                     <Space.Compact className="app-w-full">
                       <Input.Password
                         aria-label="OpenAI API key"
-                        name="tax0088-ai-credential"
+                        name="crm0088-ai-credential"
                         autoComplete="off"
                         data-lpignore="true"
                         data-1p-ignore="true"

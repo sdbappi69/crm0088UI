@@ -17,7 +17,7 @@ async function pickTheme(page: Page, label: 'Light' | 'Dark' | 'System') {
 /** The debounced PUT /me/preferences reached the (mock) server. */
 async function savedOnServer(page: Page, email: string, mode: string) {
   await expect
-    .poll(() => page.evaluate((e) => ((window as unknown as { __tax0088MockDb?: () => { users: { email: string; preferences?: { themeMode?: string } }[] } }).__tax0088MockDb?.().users.find((u) => u.email === e)?.preferences?.themeMode), email), { timeout: 15_000 })
+    .poll(() => page.evaluate((e) => ((window as unknown as { __crm0088MockDb?: () => { users: { email: string; preferences?: { themeMode?: string } }[] } }).__crm0088MockDb?.().users.find((u) => u.email === e)?.preferences?.themeMode), email), { timeout: 15_000 })
     .toBe(mode)
 }
 

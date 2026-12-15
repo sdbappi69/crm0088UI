@@ -147,7 +147,7 @@ test('onboarding: invite, register from the link, fill the questionnaire in the 
   await dlg.getByRole('button', { name: 'Send invitation' }).click()
   const link = await page.getByTestId('invite-link').innerText()
   expect(link).toMatch(/\/onboard\/[0-9a-f]{48}$/)
-  const outbox = await page.evaluate(() => (window as unknown as { __tax0088MockDb: () => { outbox: { to: string; body: string }[] } }).__tax0088MockDb().outbox.filter((m) => m.to === 'dana.whitfield@example.com'))
+  const outbox = await page.evaluate(() => (window as unknown as { __crm0088MockDb: () => { outbox: { to: string; body: string }[] } }).__crm0088MockDb().outbox.filter((m) => m.to === 'dana.whitfield@example.com'))
   expect(outbox).toHaveLength(1)
   expect(outbox[0].body).not.toMatch(/Dana|Whitfield|questionnaire/i)
 

@@ -1,5 +1,6 @@
 import { env } from '../config/env'
 import { isLiveRoute } from './liveRoutes'
+import { isMicrosoftSessionProblem, redirectToMicrosoftLogin } from '../auth/easyAuth'
 
 /**
  * Single entry point for every backend call.
@@ -111,7 +112,22 @@ async function baseHeaders(accept: string): Promise<Record<string, string>> {
   if (token) headers.Authorization = `Bearer ${token}`
   if (context.tenantId) headers['X-Tenant-Id'] = context.tenantId
   if (env.authProvider === 'mock' && context.userEmail) headers['X-User-Email'] = context.userEmail
+  // Easy Auth answers an expired session with 401 instead of a redirect fetch cannot follow.
+  if (env.platformAuth === 'easyauth') headers['X-Requested-With'] = 'XMLHttpRequest'
   return headers
+}
+
+/* ---------- Azure App Service Authentication (VITE_PLATFORM_AUTH=easyauth) ---------- */
+const sameOriginApi = () => env.apiBaseUrl.startsWith('/') && !env.apiBaseUrl.startsWith('//')
+
+/** A same-origin API call that failed at the network level: behind Easy Auth that is a swallowed 302 to Microsoft. */
+function onNetworkFailure(e: unknown) {
+  if (env.platformAuth === 'easyauth' && sameOriginApi() && e instanceof TypeError) redirectToMicrosoftLogin()
+}
+
+/** A 401 without the API's own persona problem: the Microsoft session expired. Other modes are unchanged. */
+function onProblem(err: ApiError) {
+  if (env.platformAuth === 'easyauth' && isMicrosoftSessionProblem(err.status, err.type)) redirectToMicrosoftLogin()
 }
 
 async function send(path: string, init: RequestInit): Promise<Response> {
@@ -119,6 +135,7 @@ async function send(path: string, init: RequestInit): Promise<Response> {
   try {
     res = await fetch(`${env.apiBaseUrl}${path}`, init)
   } catch (e) {
+    onNetworkFailure(e)
     setReachable(false)
     throw new ApiError(0, `Cannot reach the API at ${env.apiBaseUrl}.`, e, { network: true })
   }
@@ -130,7 +147,11 @@ async function send(path: string, init: RequestInit): Promise<Response> {
     throw new ApiError(0, `Cannot reach the API at ${env.apiBaseUrl}.`, undefined, { network: true })
   }
   setReachable(true)
-  if (!res.ok) throw await problemError(res)
+  if (!res.ok) {
+    const err = await problemError(res)
+    onProblem(err)
+    throw err
+  }
   return res
 }
 
@@ -260,13 +281,18 @@ export function uploadFiles<T>(path: string, files: File[], fields: Record<strin
       Object.entries(headers).forEach(([k, v]) => xhr.setRequestHeader(k, v))
       xhr.upload.onprogress = (e) => e.lengthComputable && opts.onProgress?.(e.loaded / e.total)
       xhr.onerror = () => {
+        onNetworkFailure(new TypeError('Network request failed'))
         setReachable(false)
         reject(new ApiError(0, `Cannot reach the API at ${env.apiBaseUrl}.`, undefined, { network: true }))
       }
       xhr.onload = async () => {
         setReachable(true)
         const res = new Response(xhr.responseText, { status: xhr.status, headers: { 'Content-Type': xhr.getResponseHeader('Content-Type') ?? '' } })
-        if (!res.ok) return reject(await problemError(res))
+        if (!res.ok) {
+          const err = await problemError(res)
+          onProblem(err)
+          return reject(err)
+        }
         resolve((xhr.responseText ? JSON.parse(xhr.responseText) : undefined) as T)
       }
       opts.signal?.addEventListener('abort', () => xhr.abort())

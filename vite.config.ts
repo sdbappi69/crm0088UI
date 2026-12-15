@@ -1,14 +1,14 @@
 import react from '@vitejs/plugin-react'
 import { readFileSync } from 'node:fs'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv, type UserConfig } from 'vite'
+import { assertDeployableBuild } from './src/config/deployGuard.ts'
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }
 
 /** Where /api is forwarded in dev. Override with API_PROXY_TARGET when the backend runs elsewhere. */
 const API_TARGET = process.env.API_PROXY_TARGET || 'http://localhost:8081'
 
-// https://vite.dev/config/
-export default defineConfig({
+const config: UserConfig = {
   plugins: [react()],
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   // Each e2e dev server sets its own cache (E2E_VITE_CACHE_DIR), so several servers on this project never
@@ -38,4 +38,12 @@ export default defineConfig({
     // antd + React core is about 320 KB gzipped; pages and the mock API load on demand.
     chunkSizeWarningLimit: 1100,
   },
+}
+
+// https://vite.dev/config/
+export default defineConfig(({ command, mode }) => {
+  // Every build checks it may be deployed (mock sign-in only behind Easy Auth, never the mock API); local modes are exempt.
+  // loadEnv merges the .env files of the mode with VITE_* variables of the process (which win), like the build does.
+  if (command === 'build') assertDeployableBuild(mode, loadEnv(mode, process.cwd(), 'VITE_'))
+  return config
 })

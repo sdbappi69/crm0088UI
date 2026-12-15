@@ -10,6 +10,7 @@ import { clearAssistantSessions } from '../assistant/session'
 import { aiStatusQuery, qk } from '../api/hooks'
 import { ApiError, onApiProblem } from '../api/http'
 import { reportAiOutage } from '../ai/outage'
+import { microsoftAccountQuery } from './easyAuth'
 
 type Status = 'loading' | 'signedOut' | 'signedIn'
 
@@ -141,6 +142,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let cancelled = false
+    // Azure demo: ask App Service Authentication once who is signed in with Microsoft (shown in the user menu).
+    if (env.platformAuth === 'easyauth') void qc.prefetchQuery(microsoftAccountQuery)
     ;(async () => {
       const a = await loadAdapter()
       if (cancelled) return
@@ -155,7 +158,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true
     }
-  }, [afterSignIn])
+  }, [afterSignIn, qc])
 
   const value = useMemo<AuthContextValue>(
     () => ({

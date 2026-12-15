@@ -5,6 +5,7 @@ import { AppLogo } from '../components/ui/AppLogo'
 import { Glass } from '../components/ui/Glass'
 import { ThemeSegmented } from '../components/ThemeSwitcher'
 import { env } from '../config/env'
+import { DemoBanner } from '../components/DemoBanner'
 
 const points = [
   { icon: <LockOutlined />, title: 'Private by design', text: 'Encrypted at rest, with role-based access for every person.' },
@@ -62,6 +63,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
         <span className="app-eyebrow">Secure client workspace</span>
       </div>
       <main className="p-auth-main">
+        <DemoBanner />
         <div className="p-auth-top">
           <ThemeSegmented />
         </div>

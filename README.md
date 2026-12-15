@@ -42,6 +42,7 @@ npm run lint
 npm run typecheck
 npm test
 npm run build
+npm run build:azure-demo
 npm run check:assistant
 npm run audit:prod
 npx playwright test
@@ -319,6 +320,56 @@ Then `cd ../../acme/acmeUI && npm install`, and `git init`. Keep the UI folder n
 
 ## Hosting
 
-The build is a static site. `public/staticwebapp.config.json` has the SPA fallback for Azure Static Web Apps
-(free plan). `.env.production` keeps mock data on for a demo build; set `VITE_USE_MOCKS=false` when the backend is
-live, and use Entra sign-in.
+The build is a static site. Three build modes, each with its own `.env.<mode>` file:
+
+- `npm run build` (`.env.production`): the real API (`VITE_USE_MOCKS=false`) and Entra sign-in
+  (`VITE_AUTH_PROVIDER=entra`; set the `VITE_ENTRA_*` values first).
+- `npm run build:azure-demo` (`.env.azure-demo`): the Azure demo, see below.
+- `npm run build:mock-demo` (`.env.mock-demo`): the self-contained mock demo (in-browser mock data, no backend), for
+  example on Azure Static Web Apps (`public/staticwebapp.config.json` has the SPA fallback). This used to be the plain
+  `npm run build`.
+
+**Deploy guard.** Every `vite build` runs `src/config/deployGuard.ts` (from `vite.config.ts`). Outside the explicit
+local modes (`development`, `test`, `e2e` for Playwright, `mock-demo`) the build stops when sign-in is the mock
+(any email works) without `VITE_PLATFORM_AUTH=easyauth`, or when the mock API is on (`VITE_USE_MOCKS` not `false`).
+
+## Azure demo build
+
+```bash
+npm run build:azure-demo
+```
+
+A client demo on Azure App Service with fictional data only. The API jar serves this build at `/` and the API at
+`/api` (same origin, no CORS): the API repo's `scripts/package-with-ui.sh ../crm0088UI` runs `npm ci` and this
+build, copies `dist/` into the jar and packages it (see the API README, "Deploying to Azure (demo)").
+
+`.env.azure-demo` sets:
+
+| Variable | Value | Why |
+|---|---|---|
+| `VITE_USE_MOCKS`, `VITE_MOCK_FALLBACK` | `false` | every screen talks to the real API |
+| `VITE_API_BASE_URL` | `/api` | same origin as the UI |
+| `VITE_AUTH_PROVIDER` | `mock` | the persona sign-in, so the demo can show every role |
+| `VITE_PLATFORM_AUTH` | `easyauth` | Azure App Service Authentication guards the whole site |
+| `VITE_DEMO_BANNER` | `true` | the "Demo environment. All data is fictional." banner and the demo persona picker |
+| `VITE_DEMO_FEATURES`, `VITE_AI_ENABLED` | `false` | no browser-only demo actions, no AI |
+
+**Why mock sign-in is allowed here, and only here.** Mock sign-in trusts any email, so on its own it must never be
+deployed. In the Azure demo, App Service Authentication ("Easy Auth", Microsoft Entra ID with MFA, only invited and
+assigned people) stands in front of every page and every API call, so only those people ever see the persona picker,
+and the API refuses requests without the Easy Auth principal and records the Microsoft account on every audit event.
+The deploy guard enforces the pairing at build time, and the API refuses to start dev auth on Azure without it.
+
+**What easyauth mode changes** (`VITE_PLATFORM_AUTH=easyauth`, `src/auth/easyAuth.ts`):
+
+- API calls send `X-Requested-With: XMLHttpRequest`, so an expired Microsoft session answers 401 instead of a
+  redirect fetch cannot follow.
+- A 401 that is not the API's own persona problem (the platform 401, or a bare 401 from Easy Auth), or a network
+  error on a same-origin `/api` call (a swallowed redirect), sends the page to
+  `/.auth/login/aad?post_login_redirect_uri=<current page>`, at most once per 30 seconds (remembered in
+  sessionStorage), so a broken setup never loops. The persona 401 (no or unknown persona) stays in the app.
+- `GET /.auth/me` once at startup: the user menu shows "Signed in with Microsoft as <email>".
+- The user menu keeps "Sign out" (back to the persona picker) and adds "Sign out of Microsoft" (clears the app
+  session, then `/.auth/logout?post_logout_redirect_uri=/`).
+- The sign-in page lists the API's demo personas (`src/config/demoPersonas.ts`, from the API's
+  `docs/demo/DEMO_LOGINS.md`) and hides the "Continue with Microsoft" placeholder.

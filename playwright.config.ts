@@ -22,7 +22,8 @@ const visual = process.env.VISUAL === '1'
 const server = (port: number, env: Record<string, string>) => ({
   // A production build served by vite preview: far lighter than a dev server under parallel load, and it is
   // what users get. VITE_E2E_HOOKS keeps the test hooks (request log, mock store) in this build only.
-  command: `npx vite build --outDir node_modules/.e2e-dist-${port} --emptyOutDir --logLevel warn && npx vite preview --outDir node_modules/.e2e-dist-${port} --port ${port} --strictPort --bypass-lock`,
+  // --mode e2e: an explicit local mode, so the deploy guard (src/config/deployGuard.ts) allows mock sign-in and data.
+  command: `npx vite build --mode e2e --outDir node_modules/.e2e-dist-${port} --emptyOutDir --logLevel warn && npx vite preview --outDir node_modules/.e2e-dist-${port} --port ${port} --strictPort --bypass-lock`,
   url: `http://localhost:${port}`,
   reuseExistingServer: !process.env.CI,
   timeout: 240_000,
